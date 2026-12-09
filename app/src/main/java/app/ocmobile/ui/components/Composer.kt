@@ -127,7 +127,7 @@ fun rememberComposerState() = remember { ComposerState() }
 @Composable
 fun ComposerHost(
     state: ComposerState,
-    nav: Nav,
+    nav: Nav?,
     busy: Boolean,
     onSend: () -> Unit,
     onStop: () -> Unit,
@@ -432,8 +432,8 @@ fun ComposerHost(
         FloatItem("Camera", Ic.Camera) { openCamera() },
         FloatItem("Photos", Ic.Image) { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         FloatItem("Files", Ic.FileUp) { files.launch(arrayOf("*/*")) },
-        FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav.push(Route.Connectors) },
-        FloatItem("Skills", Ic.Scroll) { nav.push(Route.Skills) },
+        FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav?.push(Route.Connectors) },
+        FloatItem("Skills", Ic.Scroll) { nav?.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
     ))
     if (state.showAdd && look.kimiLike) {
@@ -464,8 +464,8 @@ fun ComposerHost(
         )
     }
     var allModels by remember { mutableStateOf(false) }
-    if (state.showModel && look.kimiLike && !allModels) KimiModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav.push(Route.Team) })
-    else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav.push(Route.Team) })
+    if (state.showModel && look.kimiLike && !allModels) KimiModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav?.push(Route.Team) })
+    else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav?.push(Route.Team) })
 }
 
 /**
@@ -611,7 +611,7 @@ private fun AddSheet(
                     SettingsGroup {
                         SettingsRow("Permission", subtitle = permLabel[prefs.permissionMode], icon = Ic.FastForward, circleIcon = true, chevron = true, onClick = { page = "perm" })
                         SettingsRow("Agent", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, circleIcon = true, chevron = true, onClick = { page = "agent" })
-                        SettingsRow("Devices", icon = Ic.Laptop, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Code) } })
+                        SettingsRow("Devices", icon = Ic.Laptop, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Code) } })
                         if (onVoice != null) SettingsRow("Call", icon = Ic.Phone, circleIcon = true, chevron = true, onClick = { go(onVoice) })
                     }
                     Spacer(Modifier.height(14.dp))
@@ -619,11 +619,11 @@ private fun AddSheet(
                         SettingsRow("Plan mode", icon = Ic.ListCheck, circleIcon = true, trailing = {
                             OcSwitch(prefs.agent == "plan") { prefs.agent = if (it) "plan" else "build" }
                         })
-                        SettingsRow("Sub-agents", subtitle = teamLabel(), icon = Ic.Users, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Team) } })
-                        SettingsRow("Add a sub-agent", subtitle = "A name, a role and a model", icon = Ic.Plus, circleIcon = true, onClick = { go { app.ocmobile.data.Team.addRequested = true; nav.push(Route.Team) } })
-                        SettingsRow("Connectors", icon = Ic.Puzzle, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Connectors) } })
-                        SettingsRow("Skills", icon = Ic.Scroll, circleIcon = true, chevron = true, onClick = { go { nav.push(Route.Skills) } })
-                        SettingsRow("Scheduled", icon = Ic.Clock2, circleIcon = true, chevron = true, onClick = { go { nav.root(Route.Scheduled) } })
+                        SettingsRow("Sub-agents", subtitle = teamLabel(), icon = Ic.Users, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Team) } })
+                        SettingsRow("Add a sub-agent", subtitle = "A name, a role and a model", icon = Ic.Plus, circleIcon = true, onClick = { go { app.ocmobile.data.Team.addRequested = true; nav?.push(Route.Team) } })
+                        SettingsRow("Connectors", icon = Ic.Puzzle, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Connectors) } })
+                        SettingsRow("Skills", icon = Ic.Scroll, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Skills) } })
+                        SettingsRow("Scheduled", icon = Ic.Clock2, circleIcon = true, chevron = true, onClick = { go { nav?.root(Route.Scheduled) } })
                         SettingsRow("Memory", icon = Ic.Sparkle, circleIcon = true, trailing = {
                             OcSwitch(prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); app.ocmobile.data.Memory.sync() }
                         })
@@ -642,8 +642,8 @@ private fun AddSheet(
                     PickRow(if (t) "Switch agent" else "Agent", { page = "agent" }, icon = Ic.Bot, trailing = if (t) "tab · " + prefs.agent else prefs.agent.replaceFirstChar { it.uppercase() }, chevron = !t)
                     PickRow(if (t) "Toggle plan mode" else "Plan mode", { prefs.agent = if (prefs.agent == "plan") "build" else "plan" }, icon = Ic.ListCheck, selected = !t && prefs.agent == "plan", trailing = if (t) (if (prefs.agent == "plan") "on" else "off") else null)
                     if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
-                    PickRow(if (t) "Connectors (MCP)" else "Connectors", { onDismiss(); nav.push(Route.Connectors) }, icon = Ic.Puzzle, chevron = !t)
-                    PickRow("Skills", { onDismiss(); nav.push(Route.Skills) }, icon = Ic.Scroll, chevron = !t)
+                    PickRow(if (t) "Connectors (MCP)" else "Connectors", { onDismiss(); nav?.push(Route.Connectors) }, icon = Ic.Puzzle, chevron = !t)
+                    PickRow("Skills", { onDismiss(); nav?.push(Route.Skills) }, icon = Ic.Scroll, chevron = !t)
                 }
             }
         }

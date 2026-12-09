@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
             app.ocmobile.data.ShareInbox.take(this, i)
             Graph.chats.openRequest.value = "route:home"
         }
+
         // debug build only: adb am start --es dev_edition kimi --es dev_route settings|home|drawer
         if (BuildConfig.DEBUG) {
             i?.getStringExtra("dev_edition")?.let { Graph.prefs.edition = it }
