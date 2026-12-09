@@ -107,6 +107,8 @@ class Prefs(ctx: Context) {
     var quickPhrases by str("quick_phrases", "Continue\nExplain simpler\nFix it")
     var quickOn by bool("quick_on", false)
     var fontStyle by str("font_style", "default")     // default | system
+    /** The user accepted the Gilroy free-font EULA, so it can be downloaded as a glyph fallback. */
+    var gilroyEula by bool("gilroy_eula", false)
     var textSize by str("text_size", "medium")        // small | medium | large
     var codeFont by str("code_font", "mono")          // mono | system
     var wrapLines by bool("wrap_lines", false)

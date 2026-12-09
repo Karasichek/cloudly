@@ -124,6 +124,63 @@ private fun gsf(w: Int) = Font(
 )
 val GoogleSansFlex = FontFamily(gsf(400), gsf(500), gsf(600), gsf(700))
 
+/** Headings and wordmarks: Google Sans Flex at WGHT 800 / ROND 100, with Gilroy (if the user accepted its EULA) and Onest as glyph fallbacks. */
+val GoogleSansFlexHeavy: FontFamily by lazy { heavyFamily() }
+
+/** Where the Gilroy free font is kept once the user accepts its EULA and it is downloaded. */
+fun gilroyFile(): java.io.File = java.io.File(Graph.app.filesDir, "fonts/gilroy.otf")
+
+/**
+ * A single native typeface with a fallback chain (API 29+): Google Sans Flex 800 → Gilroy → Onest.
+ * Compose's FontFamily matches one font by weight and never falls back per glyph, so the chain is built
+ * on the platform side. Below 29 the plain variable font is used.
+ */
+private fun heavyFamily(): FontFamily = runCatching {
+    if (android.os.Build.VERSION.SDK_INT < 29) return@runCatching FontFamily(gsf(800))
+    val ctx = Graph.app
+    val base = nativeFont(ctx, R.font.google_sans_flex, "'wght' 800, 'ROND' 100") ?: return@runCatching FontFamily(gsf(800))
+    val chain = android.graphics.Typeface.CustomFallbackBuilder(android.graphics.fonts.FontFamily.Builder(base).build())
+    val gilroy = gilroyFile()
+    if (Graph.prefs.gilroyEula && gilroy.isFile) {
+        android.graphics.fonts.Font.Builder(gilroy).build().let { chain.addCustomFallback(android.graphics.fonts.FontFamily.Builder(it).build()) }
+    }
+    nativeFont(ctx, R.font.onest, null)?.let { chain.addCustomFallback(android.graphics.fonts.FontFamily.Builder(it).build()) }
+    androidx.compose.ui.text.font.FontFamily(chain.build())
+}.getOrElse { FontFamily(gsf(800)) }
+
+/**
+ * Downloads the official Gilroy free archive and keeps ExtraBold for the fallback chain. Only called
+ * after the user accepted the Radomir Tinkov free-font EULA; the font is licensed to that user, not
+ * redistributed with the app.
+ */
+suspend fun installGilroy() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    val ctx = Graph.app
+    val zip = java.io.File(ctx.cacheDir, "Gilroy-FREE.zip")
+    app.ocmobile.runtime.Downloader.fetch("https://www.tinkov.info/downloads/Gilroy-FREE.zip", zip, null) { _, _ -> }
+    val dest = gilroyFile()
+    dest.parentFile?.mkdirs()
+    var found = false
+    java.util.zip.ZipInputStream(zip.inputStream().buffered()).use { zin ->
+        var e = zin.nextEntry
+        while (e != null && !found) {
+            if (e.name.substringAfterLast('/') == "Gilroy-ExtraBold.otf") {
+                dest.outputStream().use { zin.copyTo(it) }
+                found = true
+            }
+            e = zin.nextEntry
+        }
+    }
+    zip.delete()
+    if (!found) { dest.delete(); error("The archive did not contain Gilroy-ExtraBold.otf") }
+}
+
+private fun nativeFont(ctx: android.content.Context, res: Int, variation: String?): android.graphics.fonts.Font? = runCatching {
+    // shortcut: cached by resource id, not by font version; clear the app cache after changing a bundled font
+    val f = java.io.File(ctx.cacheDir, "font-$res.ttf")
+    if (!f.exists()) ctx.resources.openRawResource(res).use { input -> f.outputStream().use { input.copyTo(it) } }
+    android.graphics.fonts.Font.Builder(f).apply { variation?.let { setFontVariationSettings(it) } }.build()
+}.getOrNull()
+
 private fun onest(w: Int) = Font(
     R.font.onest, FontWeight(w),
     variationSettings = FontVariation.Settings(FontVariation.weight(w)),
@@ -162,7 +219,7 @@ object Oc {
     val heading: FontFamily
         @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
             "terminal" -> FontFamily.Monospace
-            "desktop", "chatgpt", "kimi", "cloud" -> GoogleSansFlex
+            "desktop", "chatgpt", "kimi", "cloud" -> GoogleSansFlexHeavy
             else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
         })
     val body: FontFamily

@@ -26,6 +26,7 @@ Note: the Termux package metadata labels `libtalloc` as GPL-3.0; the talloc libr
 |---|---|---|---|
 | Ubuntu Base | 24.04 | multiple free licenses, see the image | <https://cdimage.ubuntu.com/ubuntu-base/> |
 | OpenCode | 1.19.4 | MIT | <https://github.com/anomalyco/opencode> |
+| Gilroy free font (optional) | 1.000 | Proprietary free EULA, © 2016 Radomir Tinkov | <https://www.tinkov.info>, downloaded only after the user accepts its EULA |
 
 ## Build-only (not in the APK)
 

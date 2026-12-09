@@ -409,6 +409,23 @@ fun AppearanceScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(app.ocmobile.ui.components.rememberKeptScroll("AppearanceScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
             SettingsGroup {
                 SettingsRow("Font", subtitle = if (prefs.fontStyle == "default") "Default (serif replies)" else "System", icon = Ic.FontSize, onClick = { dialog = "font" })
+                SettingsRow(
+                    "Gilroy fallback",
+                    subtitle = when {
+                        !prefs.gilroyEula -> "Off: Google Sans Flex and Onest only"
+                        app.ocmobile.ui.theme.gilroyFile().isFile -> "On: symbols missing from Google Sans Flex"
+                        else -> "Downloading…"
+                    },
+                    icon = Ic.FontSize,
+                    trailing = {
+                        OcSwitch(prefs.gilroyEula) { on ->
+                            if (on) dialog = "gilroy" else {
+                                prefs.gilroyEula = false
+                                runCatching { app.ocmobile.ui.theme.gilroyFile().delete() }
+                            }
+                        }
+                    },
+                )
                 SettingsRow("Text size", subtitle = TEXT_SIZES.firstOrNull { it.first == prefs.textSize }?.second ?: "Medium", icon = Ic.File, onClick = { dialog = "size" })
                 if (app.ocmobile.ui.components.Winter.season) SettingsRow("Winter", subtitle = if (prefs.winter) "On: icons, snow, frost, the New Year" else "Off", icon = Ic.Sparkle, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Winter) })
                 SettingsRow("Display size", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
@@ -470,6 +487,23 @@ fun AppearanceScreen(nav: Nav) {
         "scale" -> ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
         "code" -> ChoiceDialog("Code font", listOf(Triple("mono", "Monospace", null), Triple("system", "System", null)), prefs.codeFont, { prefs.codeFont = it }) { dialog = null }
         "codeSize" -> ChoiceDialog("Code text size", CODE_SIZES.map { Triple(it.first, it.second, null) }, prefs.codeSize, { prefs.codeSize = it }) { dialog = null }
+        "gilroy" -> OcDialog(
+            "Gilroy fallback", { dialog = null }, confirmText = "I agree",
+            onConfirm = {
+                dialog = null
+                prefs.gilroyEula = true
+                Graph.scope.launch {
+                    runCatching { app.ocmobile.ui.theme.installGilroy() }
+                        .onSuccess { Graph.chats.toasts.tryEmit("Gilroy is ready. Restart cl0udly to use it.") }
+                        .onFailure { Graph.chats.toasts.tryEmit("Could not download Gilroy: ${it.message}") }
+                }
+            },
+        ) {
+            Txt(
+                "Gilroy is used only for symbols Google Sans Flex does not have. It is downloaded from tinkov.info and licensed to you by Radomir Tinkov: personal and commercial use, no redistribution, no modification. The full EULA is in the downloaded archive.",
+                size = 15.sp, color = c.textDim, lineHeight = 21.sp,
+            )
+        }
     }
 }
 
