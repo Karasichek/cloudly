@@ -37,15 +37,15 @@
 
 | Personal assistant | Chat | Agent output |
 |---|---|---|
-| <img src="docs/screenshots/1.jpg" width="240" alt="Personal assistant in the light theme"> | <img src="docs/screenshots/2.jpg" width="240" alt="Chat screen in the dark theme"> | <img src="docs/screenshots/3.jpg" width="240" alt="Agent response in the dark theme"> |
+| <img src="docs/screenshots/personal-assistant-light.png" width="240" alt="Personal assistant in the light theme"> | <img src="docs/screenshots/claude-chat.png" width="240" alt="Chat screen in the dark theme"> | <img src="docs/screenshots/can-do-anything-dark.png" width="240" alt="Agent response in the dark theme"> |
 
 | Customisable | Can use GitHub | Deep research |
 |---|---|---|
-| <img src="docs/screenshots/4.jpg" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/5.jpg" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/6.jpg" width="240" alt="Deep research screen"> |
+| <img src="docs/screenshots/customizable-light.png" width="240" alt="Appearance customization screen"> | <img src="docs/screenshots/github-light.png" width="240" alt="GitHub integration screen"> | <img src="docs/screenshots/deep-research-light.png" width="240" alt="Deep research screen"> |
 
 | Projects | Subagent settings | Phone tools |
 |---|---|---|
-| <img src="docs/screenshots/7.jpg" width="240" alt="Projects screen"> | <img src="docs/screenshots/8.jpg" width="240" alt="Subagent settings screen in Russian"> | <img src="docs/screenshots/9.jpg" width="240" alt="Phone tools screen"> |
+| <img src="docs/screenshots/projects-dark.png" width="240" alt="Projects screen"> | <img src="docs/screenshots/subagents-settings-ru.jpg" width="240" alt="Subagent settings screen in Russian"> | <img src="docs/screenshots/phone-tools.png" width="240" alt="Phone tools screen"> |
 
 ## 📦 Установка
 
