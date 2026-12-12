@@ -137,6 +137,13 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
     }
 }
 
+/** Whether something listens at the address: a file preview always does, a dev server only while it runs. */
+private fun answers(url: String): Boolean {
+    val u = android.net.Uri.parse(url)
+    if (u.port == app.ocmobile.data.PhoneBridge.PORT) return true
+    return runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(u.host ?: "127.0.0.1", u.port), 600); true } }.getOrDefault(false)
+}
+
 /**
  * Roughly what a message will cost: the chat context (already cached), the new text and an average-length reply
  * at the model's prices. If the model counts toward limits, also the share of the 5-hour limit.

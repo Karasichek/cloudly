@@ -66,6 +66,7 @@ class Prefs(ctx: Context) {
     var replyCards by bool("reply_cards", true)
     var winterIcons by bool("winter_icons", true)        // the winter set of icons
     var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
+    var winterBarSnow by bool("winter_bar_snow", true)   // snow lying on the input
     var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen
     var winterCountdown by bool("winter_countdown", true) // the New Year countdown, then a day of fireworks
     var winterFlake by bool("winter_flake", true)        // the turning snowflake by the chosen model
@@ -127,6 +128,8 @@ class Prefs(ctx: Context) {
     var codeFont by str("code_font", "mono")          // mono | system
     var wrapLines by bool("wrap_lines", false)
     var haptics by bool("haptics", true)
+    var sounds by bool("sounds", true)                 // taps and finished replies make a sound
+    var costHint by bool("cost_hint", true)            // price hint under the input
 
     // Mega search (beta), see MegaSearch
     var megaEnabled by bool("mega_enabled", false)     // shows it in the model menu

@@ -314,6 +314,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
 fun ThemesScreen(nav: Nav) {
     val c = Oc.c
     val prefs = Graph.prefs
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var dialog by remember { mutableStateOf<String?>(null) }
     var iconSheet by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().screenBackdrop("Themes")) {
@@ -341,7 +342,7 @@ fun ThemesScreen(nav: Nav) {
             }
         }
     }
-    if (dialog == "ttsVoice") VoicePickerDialog { dialog = null }
+    if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
         "voice" -> ChoiceDialog("Speech language", app.ocmobile.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
         "notify" -> OcDialog("Notifications", { dialog = null }) {

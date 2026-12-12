@@ -26,6 +26,7 @@ sealed interface Route {
     data object Connectors : Route
     data object Agents : Route
     data object Skills : Route
+    data object Instructions : Route
     /** "" is a new skill, "builtin:name" a built-in one. */
     data class SkillEdit(val name: String) : Route
     data object Server : Route
@@ -102,6 +103,7 @@ object NavMemory {
         Route.Connectors,
         Route.Agents,
         Route.Skills,
+        Route.Instructions,
         Route.Server,
         Route.ConfigEditor,
         Route.EnvEditor,

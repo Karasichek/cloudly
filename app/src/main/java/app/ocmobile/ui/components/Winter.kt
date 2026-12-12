@@ -63,6 +63,7 @@ object Winter {
     // each part on its own (Settings → Appearance → Winter)
     val icons: Boolean get() = on && Graph.prefs.winterIcons
     val frost: Boolean get() = on && Graph.prefs.winterFrost
+    val barSnow: Boolean get() = on && Graph.prefs.winterBarSnow
     val snowfall: Boolean get() = on && Graph.prefs.winterSnowfall
     val countdown: Boolean get() = on && Graph.prefs.winterCountdown
     val flake: Boolean get() = on && Graph.prefs.winterFlake
@@ -70,6 +71,49 @@ object Winter {
     /** Snow: white in the dark, an icy grey on a light screen where white would vanish. */
     fun snow(dark: Boolean) = if (dark) Color(0xFFF4F7FB) else Color(0xFF9AAABC)
 
+}
+
+/**
+ * Snow lying on the input: a thin layer along its top with two or three soft drifts, running a little way over the
+ * rounded corners and thinning to nothing there, never down the sides. One flat color, drawn outside the field's
+ * own clip, over the hairline.
+ */
+internal fun Modifier.snowLid(radius: Dp): Modifier = composed {
+    if (!Winter.barSnow) return@composed this
+    val body = if (Oc.c.isDark) Color(0xFFECF1F7) else Color(0xFFFFFFFF)
+    drawWithCache {
+        val w = size.width
+        val r = minOf(radius.toPx(), size.height / 2)
+        val step = 1.dp.toPx()
+        // points along the top of the field with their outward normals: left corner, the top, right corner
+        val pts = ArrayList<FloatArray>()           // x, y, nx, ny
+        val arcSteps = maxOf(8, (r * Math.PI / 2 / step).toInt())
+        for (k in 0..arcSteps) { val t = Math.PI + k * (Math.PI / 2) / arcSteps; pts += floatArrayOf(r + (kotlin.math.cos(t) * r).toFloat(), r + (kotlin.math.sin(t) * r).toFloat(), kotlin.math.cos(t).toFloat(), kotlin.math.sin(t).toFloat()) }
+        var x = r + step
+        while (x < w - r) { pts += floatArrayOf(x, 0f, 0f, -1f); x += step }
+        for (k in 0..arcSteps) { val t = Math.PI * 1.5 + k * (Math.PI / 2) / arcSteps; pts += floatArrayOf(w - r + (kotlin.math.cos(t) * r).toFloat(), r + (kotlin.math.sin(t) * r).toFloat(), kotlin.math.cos(t).toFloat(), kotlin.math.sin(t).toFloat()) }
+        // how deep the snow is: a thin layer with soft drifts, gone by the time the corner has turned half way down
+        val drifts = listOf(0.2f to 4.5f, 0.56f to 3.4f, 0.84f to 5f)
+        val depth = FloatArray(pts.size) { i ->
+            val up = (-pts[i][3]).coerceAtLeast(0f)
+            val fade = ((up - 0.5f) / 0.45f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
+            val at = pts[i][0] / w
+            var dp = 1.8f + 0.4f * sin(pts[i][0] / density * 0.2f + 1f)
+            drifts.forEach { (c, hgt) -> val z = (at - c) * w / density / 17f; dp += hgt * kotlin.math.exp(-z * z) }
+            dp.dp.toPx() * fade
+        }
+        val keep = pts.indices.filter { depth[it] > 0.05f }
+        val drift = Path().apply {
+            keep.forEachIndexed { j, i -> val p = pts[i]; val ox = p[0] + p[2] * depth[i]; val oy = p[1] + p[3] * depth[i]; if (j == 0) moveTo(ox, oy) else lineTo(ox, oy) }
+            // the underside hugs the field's edge, a hair inside it so no line shows between
+            keep.reversed().forEach { i -> val p = pts[i]; val k = 0.6f * density * minOf(1f, depth[i] / density); lineTo(p[0] - p[2] * k, p[1] - p[3] * k) }
+            close()
+        }
+        onDrawWithContent {
+            drawContent()
+            drawPath(drift, body)
+        }
+    }
 }
 
 // ---------- falling snow ----------
