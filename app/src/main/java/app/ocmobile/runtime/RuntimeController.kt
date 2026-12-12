@@ -84,6 +84,8 @@ class RuntimeController(
                 logLine("rootfs: ${r.files} files, skipped ${r.skipped}") // i18n-ignore
                 configureRootfs()
                 tgz.delete()
+            } else {
+                ensureRootDirs()
             }
 
             Vault.restore()
@@ -161,6 +163,21 @@ class RuntimeController(
         logLine("opencode: ${out.trim()}")
     }
 
+    fun ensureRootDirs() {
+        for (d in listOf(
+            "/root/chats",
+            "/root/memory",
+            "/root/outbox",
+            "/root/uploads",
+            "/root/work",
+            "/root/.config/opencode",
+            "/root/.config/opencode/skills",
+            "/root/.config/opencode/skill/cl0udly-integrations",
+            "/root/.config/opencode/integrations",
+            "/tmp",
+        )) paths.host(d).mkdirs()
+    }
+
     private fun configureRootfs() {
         fun w(guest: String, text: String) {
             val f = paths.host(guest)
@@ -189,9 +206,7 @@ class RuntimeController(
         for (p in listOf("/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem")) {
             val f = paths.host(p); f.parentFile?.mkdirs(); f.delete(); f.writeBytes(pem)
         }
-        paths.host("/root/work").mkdirs()
-        paths.host("/root/.config/opencode").mkdirs()
-        paths.host("/tmp").mkdirs()
+        ensureRootDirs()
         File(paths.rootfs, ".oc-configured").writeText("1")
     }
 

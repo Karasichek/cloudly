@@ -100,6 +100,7 @@ object Graph {
         LiveNotify.start()
         // the server is up: connect the "phone" MCP to it (the config entry changes only when needed)
         scope.launch { runtime.state.collect { if (it is app.ocmobile.runtime.RuntimeState.Running) PhoneBridge.register() } }
+        if (paths.rootfsReady) runtime.ensureRootDirs()
         Vault.restore()
         Memory.sync()
         Brain.install()
