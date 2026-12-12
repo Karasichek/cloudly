@@ -162,7 +162,7 @@ object I18n {
 
     private val otherPatterns = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Regex, String>>>()
     private fun patterns(c: String): List<Pair<Regex, String>> =
-        otherPatterns.getOrPut(c) { lines("$c.patterns.tsv").mapNotNull { l -> split(l)?.let { (a, b) -> runCatching { Regex("^$a$") to nl(b) }.getOrNull() } } }
+        (if (c == "ru") ruPatterns else emptyList()) + otherPatterns.getOrPut(c) { lines("$c.patterns.tsv").mapNotNull { l -> split(l)?.let { (a, b) -> runCatching { Regex("^$a$") to nl(b) }.getOrNull() } } }
 
     private val cache = object : LinkedHashMap<String, String>(256, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>) = size > 3000

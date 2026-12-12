@@ -40,10 +40,13 @@ class OcApp : Application() {
 object Graph {
     lateinit var app: Application
     // one failed background job (a dropped connection, a file gone) shows as a toast instead of closing the app
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
-        android.util.Log.e("cl0udly", "background job failed", e) // i18n-ignore
-        if (::chats.isInitialized) chats.toasts.tryEmit(e.message?.take(200) ?: "Something went wrong")
-    })
+    // lazy: the class loads in UI previews and JVM tests where there is no Main dispatcher yet
+    val scope by lazy {
+        CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
+            android.util.Log.e("cl0udly", "background job failed", e) // i18n-ignore
+            if (::chats.isInitialized) chats.toasts.tryEmit(e.message?.take(200) ?: "Something went wrong")
+        })
+    }
     lateinit var prefs: Prefs
     /** False in UI previews, where the app never started. */
     fun isPrefsReady() = ::prefs.isInitialized
