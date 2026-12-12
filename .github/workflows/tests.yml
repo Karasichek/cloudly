@@ -11,9 +11,15 @@ on:
 permissions:
   contents: read
 
+# A new run on the same branch cancels the old one: no point finishing a stale build.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,13 +30,24 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      # Cheap syntax check for the bundled OpenCode plugin, so a broken JS edit fails here
+      # instead of silently disabling cl0udly's working rules on the phone.
+      - name: Check the brain plugin parses
+        run: |
+          cp app/src/main/assets/brain/cl0udly-brain.js /tmp/cl0udly-brain.mjs
+          node --check /tmp/cl0udly-brain.mjs
+
       - name: Lint changed Kotlin files
         if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           curl -fsSL -o /tmp/ktlint.zip https://github.com/pinterest/ktlint/releases/download/1.7.1/ktlint-1.7.1.zip
           unzip -q /tmp/ktlint.zip -d /tmp
-          KTLINT=/tmp/ktlint-1.7.1/bin/ktlint tools/ktlint-changed.sh \
-            ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+          if [ "$EVENT_NAME" = "pull_request" ]; then FROM="origin/$BASE_REF"; else FROM="$BEFORE_SHA"; fi
+          KTLINT=/tmp/ktlint-1.7.1/bin/ktlint tools/ktlint-changed.sh "$FROM"
 
       - uses: gradle/actions/setup-gradle@v4
 
