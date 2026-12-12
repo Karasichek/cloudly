@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Gradle / Android зависимости (app/build.gradle.kts, gradle/libs.versions.toml).
+  # Обновления приходят обычными PR в main; релиз — только через тег по docs/VERSIONING.md.
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+
+  # Версии GitHub Actions в .github/workflows.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci

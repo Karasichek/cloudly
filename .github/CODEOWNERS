@@ -1,0 +1,7 @@
+# Владельцы кода для ревью. Пока проект ведёт один человек — все файлы за @Karasichek.
+* @Karasichek
+
+# Отдельно — чувствительные места: сборка, релизы, безопасность.
+/.github/            @Karasichek
+/app/build.gradle.kts @Karasichek
+/gradle/             @Karasichek
