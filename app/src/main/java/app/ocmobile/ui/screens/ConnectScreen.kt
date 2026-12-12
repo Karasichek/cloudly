@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import android.content.ClipboardManager
 import android.content.Context
@@ -173,7 +175,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                     Txt("Sign in with ${fp.title} in your browser", size = 24.sp, weight = FontWeight.Medium, align = TextAlign.Center)
                     Spacer(Modifier.height(16.dp))
                     Txt(
-                        "1. Sign in on ${fp.where}.\n2. Create an API key if you have none.\n3. Tap the key's copy button and come back — the app picks it up on its own.",
+                        "1. Sign in on ${fp.where}.\n2. Create an API key if you have none.\n3. Tap the key's copy button and come back: the app picks it up on its own.",
                         size = 16.sp, color = c.textDim, lineHeight = 25.sp,
                     )
                     Spacer(Modifier.height(24.dp))
@@ -187,7 +189,7 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                 }
             }
         }
-        AnimatedVisibility(state != "wait", enter = fadeIn(tween(250))) {
+        AnimatedVisibility(state != "wait", enter = fadeIn(tween(Mo.SCREEN, easing = Mo.Out))) {
             Box(Modifier.fillMaxSize().screenBackdrop("ConnectScreen2"), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     when (state) {

@@ -2,6 +2,8 @@ package app.ocmobile.data
 
 import app.ocmobile.Graph
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -28,7 +30,26 @@ object CustomProviders {
     const val POLLINATIONS_BASE = "https://gen.pollinations.ai/v1"
     private const val MARK = "cl0udly-custom"
 
-    class Model(val id: String, val name: String)
+    /** context and output: what the server says about the model in GET /models, 0 when it doesn't. */
+    class Model(val id: String, val name: String, val context: Long = 0, val output: Long = 0)
+
+    /**
+     * Without a context size OpenCode never compacts a chat (it only does when it knows the window), so every
+     * step of an agent sent the whole history and the requests grew until the provider cut them off midway
+     * ("stream interrupted", "check your spending"). A model the server says nothing about gets 128k, which is
+     * small enough for most and only means compacting early for the rest; the output cap is what OpenCode
+     * asked for anyway.
+     */
+    private const val CONTEXT = 128_000L
+    private const val OUTPUT = 32_000L
+
+    private fun kotlinx.serialization.json.JsonObjectBuilder.limit(context: Long = 0, output: Long = 0) {
+        val c = context.takeIf { it > 0 } ?: CONTEXT
+        putJsonObject("limit") { put("context", c); put("output", (output.takeIf { it > 0 } ?: OUTPUT).coerceAtMost(c / 2)) }
+    }
+
+    private fun JsonObject.long(vararg keys: String): Long =
+        keys.firstNotNullOfOrNull { k -> (this[k] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toLong()?.takeIf { it > 0 } } ?: 0
 
     /** "http://host:11434" for Ollama becomes ".../v1"; a trailing slash goes. */
     fun normalize(kind: Kind, url: String): String {
@@ -46,7 +67,7 @@ object CustomProviders {
         c.connectTimeout = 8000; c.readTimeout = 15000
         if (key.isNotBlank()) {
             if (kind == Kind.Anthropic) { c.setRequestProperty("x-api-key", key); c.setRequestProperty("anthropic-version", "2023-06-01") }
-            else c.setRequestProperty("Authorization", "Bearer $key")
+            else c.setRequestProperty("Authorization", "Bearer $key") // i18n-ignore
         }
         val code = c.responseCode
         val body = (if (code in 200..299) c.inputStream else c.errorStream)?.bufferedReader()?.readText().orEmpty()
@@ -56,7 +77,13 @@ object CustomProviders {
         arr.mapNotNull { e ->
             val o = e as? JsonObject ?: return@mapNotNull null
             val id = (o["id"] ?: o["name"] ?: o["model"])?.let { (it as? JsonPrimitive)?.content } ?: return@mapNotNull null
-            Model(id, (o["display_name"] as? JsonPrimitive)?.content ?: id)
+            // OpenRouter-likes say context_length, vLLM max_model_len, others context_window
+            val top = o["top_provider"] as? JsonObject
+            Model(
+                id, (o["display_name"] as? JsonPrimitive)?.content ?: id,
+                o.long("context_length", "context_window", "max_model_len", "max_context_length").takeIf { it > 0 } ?: top?.long("context_length") ?: 0,
+                o.long("max_completion_tokens", "max_output_tokens").takeIf { it > 0 } ?: top?.long("max_completion_tokens") ?: 0,
+            )
         }.distinctBy { it.id }.sortedBy { it.id }
     }
 
@@ -81,6 +108,9 @@ object CustomProviders {
                                 put("name", m.name); put("tool_call", true)
                                 // OpenCode offers effort levels only for models marked as thinking ones
                                 if (thinks(m.id)) put("reasoning", true)
+                                // without this OpenCode keeps photos from the model and it answers that it can't see them
+                                if (sees(m.id)) seeing()
+                                limit(m.context, m.output)
                                 // a paid service shouldn't be counted as free when a free model is looked for
                                 if (priced) putJsonObject("cost") { put("input", 0.15); put("output", 0.6) }
                             }
@@ -105,7 +135,29 @@ object CustomProviders {
 
     fun thinks(modelId: String) = THINKING.containsMatchIn(modelId)
 
-    /** Providers added before the thinking mark existed get it now, so their models show the effort levels too. */
+    /**
+     * Models that take pictures, by their id: GPT-4o, 4.1 and 5+, Claude, Gemini, Grok 4+, Llama 4, Pixtral,
+     * Mistral Medium and Small 3.1+, Kimi K2.5+, GLM V, Qwen VL and anything named vision or vl.
+     */
+    private val VISION = Regex(
+        "gpt-?4o|gpt-?4\\.1|gpt-?[5-9]|claude|gemini|grok-?[4-9]|llama-?4|pixtral|mistral-(medium|small-3\\.[1-9])|kimi-?k2\\.[5-9]|glm-?4\\.\\dv|[-_]vl\\b|vision",
+        RegexOption.IGNORE_CASE,
+    )
+
+    fun sees(modelId: String) = VISION.containsMatchIn(modelId)
+
+    private fun kotlinx.serialization.json.JsonObjectBuilder.seeing() {
+        put("attachment", true)
+        putJsonObject("modalities") {
+            put("input", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("text")); add(kotlinx.serialization.json.JsonPrimitive("image")) })
+            put("output", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("text")) })
+        }
+    }
+
+    /**
+     * Providers added before the thinking, picture and size marks existed get them now: effort levels, photos
+     * that reach the model, and a context size so long chats get compacted.
+     */
     suspend fun markThinking() {
         val cfg = runCatching { Graph.api.config() }.getOrNull() ?: return
         val prov = cfg["provider"] as? JsonObject ?: return
@@ -113,15 +165,28 @@ object CustomProviders {
             prov.forEach { (id, v) ->
                 val o = v as? JsonObject ?: return@forEach
                 if ((o["options"] as? JsonObject)?.get(MARK) == null) return@forEach
-                val models = (o["models"] as? JsonObject)?.filter { (mid, mv) -> thinks(mid) && (mv as? JsonObject)?.get("reasoning") == null } ?: return@forEach
+                val models = (o["models"] as? JsonObject)?.filter { (mid, mv) ->
+                    val m = mv as? JsonObject
+                    (thinks(mid) && m?.get("reasoning") == null) || (sees(mid) && m?.get("modalities") == null) || m?.get("limit") == null
+                } ?: return@forEach
                 if (models.isEmpty()) return@forEach
-                putJsonObject(id) { putJsonObject("models") { models.keys.forEach { mid -> putJsonObject(mid) { put("reasoning", true) } } } }
+                putJsonObject(id) { putJsonObject("models") { models.forEach { (mid, mv) -> putJsonObject(mid) {
+                    if (thinks(mid) && (mv as? JsonObject)?.get("reasoning") == null) put("reasoning", true)
+                    if (sees(mid) && (mv as? JsonObject)?.get("modalities") == null) seeing()
+                    if ((mv as? JsonObject)?.get("limit") == null) limit()
+                } } } }
             }
         }
         if (patch.isEmpty()) return
         Graph.api.patchGlobalConfig(buildJsonObject { put("provider", patch) })
-        runCatching { Graph.api.disposeAll() }
-        runCatching { Graph.catalog.refresh() }
+        // the reload cuts off a reply in progress ("All fibers interrupted without error"), and this runs as the
+        // server comes up, right when a chat may be resuming: wait until every chat is idle, up to ten minutes,
+        // else the patch is read on the next server start
+        Graph.scope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(600_000) { Graph.chats.statuses.first { s -> s.values.none { it == "busy" || it == "retry" } } } ?: return@launch
+            runCatching { Graph.api.disposeAll() }
+            runCatching { Graph.catalog.refresh() }
+        }
     }
 
     /** OpenCode merges config patches, so a provider can't be deleted from it: it is switched off instead. */

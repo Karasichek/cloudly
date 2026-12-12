@@ -406,7 +406,7 @@ fun TaskPermissionPanel(r: PermissionReq, directory: String?) {
 
 /** A cloud's caption: the model's name without "Free", cut with an ellipsis. */
 private fun short(label: String): String {
-    val t = label.removeSuffix(" Free").removeSuffix(" (free)").trim()
+    val t = label.removeSuffix(" Free").removeSuffix(" (free)").trim() // i18n-ignore
     return if (t.length <= 20) t else t.take(19).trimEnd() + "…"
 }
 

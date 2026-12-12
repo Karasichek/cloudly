@@ -1,5 +1,8 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import android.content.Intent
 import android.net.Uri
@@ -104,7 +107,7 @@ fun ProvidersScreen(nav: Nav) {
                 Box(Modifier.padding(horizontal = 16.dp)) { OcTextField(query, { query = it }, placeholder = "Search providers") }
                 Spacer(Modifier.height(12.dp))
             }
-            if (loading) item { app.ocmobile.ui.components.Skeleton(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), lines = 5, height = 44.dp) }
+            if (loading) item(key = "loading") { app.ocmobile.ui.components.Skeleton(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = null, fadeOutSpec = tween(Mo.TAP, easing = Mo.Out)).padding(horizontal = 20.dp, vertical = 8.dp), lines = 5, height = 44.dp) }
             item {
                 SettingsGroup {
                     available.take(60).forEach { p ->

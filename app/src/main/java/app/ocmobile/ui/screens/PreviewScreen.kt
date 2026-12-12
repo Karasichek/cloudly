@@ -157,9 +157,9 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                             }
                             override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) { loading = true; progress = 0 }
                             override fun doUpdateVisitedHistory(view: WebView, u: String?, isReload: Boolean) { canBack = view.canGoBack(); canForward = view.canGoForward() }
-                            override fun onPageFinished(view: WebView, u: String?) { loading = false; title = view.title?.takeIf { it.isNotBlank() && !it.startsWith("http") } ?: label(u ?: url) }
+                            override fun onPageFinished(view: WebView, u: String?) { loading = false; title = if (failed != null) label(u ?: url) else view.title?.takeIf { it.isNotBlank() && !it.startsWith("http") } ?: label(u ?: url) }
                             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: android.webkit.WebResourceError) {
-                                if (req.isForMainFrame) failed = err.description?.toString() ?: "Could not open the page"
+                                if (req.isForMainFrame) { failed = err.description?.toString() ?: "Could not open the page"; title = label(url) }
                             }
                         }
                         loadUrl(url)
@@ -175,7 +175,14 @@ fun PreviewScreen(url: String, sessionId: String?, nav: Nav) {
                     Spacer(Modifier.height(8.dp))
                     Txt(if (url.contains(":${PhoneBridge.PORT}/")) msg else "$msg\n\nIs the dev server still running? Ask OpenCode to start it again.", size = 15.sp, color = c.textDim, lineHeight = 21.sp, align = androidx.compose.ui.text.style.TextAlign.Center)
                     Spacer(Modifier.height(18.dp))
-                    Pill("Try again", { failed = null; web?.reload() })
+                    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                        Pill("Try again", { failed = null; web?.reload() }, filled = sessionId == null || url.contains(":${PhoneBridge.PORT}/"))
+                        // the agent stopped its server: one tap asks it to start it again, the chat shows it working
+                        if (sessionId != null && !url.contains(":${PhoneBridge.PORT}/")) Pill("Ask to start it", {
+                            scope.launch { runCatching { Graph.chats.send(ctx, sessionId, "Start the dev server for this project again and keep it running, then send me the address.", emptyList()) } }
+                            nav.pop()
+                        })
+                    }
                 }
             }
         }

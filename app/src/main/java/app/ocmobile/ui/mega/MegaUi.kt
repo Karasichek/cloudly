@@ -1,5 +1,7 @@
 package app.ocmobile.ui.mega
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -178,10 +180,10 @@ fun MegaScene(id: String, chat: Chat, topPad: Dp, bottomPad: Dp) {
             contentPadding = PaddingValues(top = listTop, bottom = bottomPad + 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(list, key = { it.key }) { s ->
+            items(list, key = { it.key }) { s -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                 val i = list.indexOf(s)
                 SiteCard(id, s, run, compactByDefault = i >= (if (g.listWidth != null) 3 else 2), Modifier.animateItem())
-            }
+            }}
             if (list.isEmpty()) item("wait") {
                 Txt("Looking for the first pages…", Modifier.padding(start = 4.dp, top = 6.dp), size = 15.sp, color = Oc.c.textDim)
             }
@@ -241,12 +243,12 @@ private fun SiteCard(id: String, s: MegaSearch.Site, run: MegaSearch.Run, compac
     val shape = RoundedCornerShape(12.dp)
     // a new card slides in from the right
     val inX = remember(s.key) { Animatable(if (Graph.prefs.megaAnim == "off") 0f else 1f) }
-    LaunchedEffect(s.key) { inX.animateTo(0f, tween(140)) }
+    LaunchedEffect(s.key) { inX.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) }
     Column(
         modifier.fillMaxWidth().graphicsLayer { translationX = inX.value * 48.dp.toPx(); alpha = (1f - inX.value) * (if (skipped) 0.55f else 1f) }
             .clip(shape).background(CARD_BG).border(1.dp, CARD_LINE, shape)
             .tap(scale = 1f) { open = compact }
-            .animateContentSize(tween(130)).padding(horizontal = 14.dp, vertical = if (compact) 9.dp else 12.dp),
+            .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)).padding(horizontal = 14.dp, vertical = if (compact) 9.dp else 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(CARD_TEXT), contentAlignment = Alignment.Center) {
@@ -326,8 +328,8 @@ fun MegaConsentHost(nav: Nav) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(
                     "The model opens websites on its own, without asking about each one.",
-                    "Pages can contain text written to trick the model. " + if (prefs.megaActions == "read") "It only reads pages unless you allow more in settings." else "You allowed it to do more than read pages.",
-                    "A long search uses a lot of tokens. Your limits now: $time, ${prefs.megaSites} sites, $tokens.",
+                    app.ocmobile.data.I18n.t("Pages can contain text written to trick the model.") + " " + app.ocmobile.data.I18n.t(if (prefs.megaActions == "read") "It only reads pages unless you allow more in settings." else "You allowed it to do more than read pages."),
+                    "A long search uses a lot of tokens. Your limits now: ${app.ocmobile.data.I18n.t(time)}, ${prefs.megaSites} sites, ${app.ocmobile.data.I18n.t(tokens)}.",
                     "You can pause or stop at any moment and keep what it found.",
                 ).forEach { Row { Txt("•", size = 15.sp, color = c.textDim); Spacer(Modifier.width(8.dp)); Txt(it, size = 15.sp, color = c.text, lineHeight = 21.sp) } }
                 Row(Modifier.padding(top = 6.dp).clip(Oc.round(10.dp)).tap(scale = 1f) { ok = !ok }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -416,7 +418,7 @@ fun MegaSettingsScreen(nav: Nav) {
 private fun Choice(title: String, options: List<Pair<String, String>>, value: String, onPick: (String) -> Unit) {
     val c = Oc.c
     var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().background(c.surface).animateContentSize(tween(140))) {
+    Column(Modifier.fillMaxWidth().background(c.surface).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
         SettingsRow(title, trailing = { Txt(options.firstOrNull { it.first == value }?.second ?: value, size = 16.sp, color = c.textDim) }, onClick = { open = !open })
         if (open) {
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

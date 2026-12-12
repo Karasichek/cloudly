@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -32,10 +34,10 @@ fun Modifier.tap(
     // it sinks fast and comes back with a little spring, like it's held by a magnet
     val s by animateFloatAsState(
         if (pressed && enabled) scale else 1f,
-        if (pressed) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessHigh) else spring(0.45f, 900f),
+        if (pressed) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessHigh) else androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.TAP, easing = app.ocmobile.ui.theme.Mo.Out),
         label = "press",
     )
-    val a by animateFloatAsState(if (pressed && enabled) 0.72f else 1f, androidx.compose.animation.core.tween(70), label = "pressAlpha")
+    val a by animateFloatAsState(if (pressed && enabled) 0.72f else 1f, androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out), label = "pressAlpha")
     val haptic = LocalHapticFeedback.current
     this
         .graphicsLayer { scaleX = s; scaleY = s; alpha = a }

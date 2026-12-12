@@ -59,7 +59,7 @@ object Levels {
 
     // a probe session lives outside the chats, so it never shows in the list
     private const val DIR = "/tmp"
-    private const val ASK = "Reply with the single word OK."
+    private const val ASK = "Reply with the single word OK." // i18n-ignore
 
     suspend fun test(pid: String, mid: String) {
         if (running != null) return
@@ -118,7 +118,8 @@ object Levels {
 
     private suspend fun probe(pid: String, mid: String, level: String): Result {
         val api = Graph.api
-        val s = runCatching { api.createSession(DIR, "Reasoning level test") }.getOrElse { return Result.Failed(it.message ?: "No session") }
+        val s = runCatching { api.createSession(DIR, "Reasoning level test") }.getOrElse { return Result.Failed(it.message ?: "No session") } // i18n-ignore
+        HiddenSessions.add(s.id)
         try {
             api.promptAsync(s.id, DIR, buildJsonArray { add(buildJsonObject { put("type", "text"); put("text", ASK) }) }, pid, mid, null, level)
             return withTimeoutOrNull(120_000) {

@@ -29,7 +29,7 @@ object Review {
         }
     }
 
-    private fun patchCreates(patch: String?) = patch != null && patch.lineSequence().any { it.startsWith("--- /dev/null") }
+    private fun patchCreates(patch: String?) = patch != null && patch.lineSequence().any { it.startsWith("--- /dev/null") } // i18n-ignore
 
     private class Hunk(val newStart: Int) {
         val now = mutableListOf<String>()

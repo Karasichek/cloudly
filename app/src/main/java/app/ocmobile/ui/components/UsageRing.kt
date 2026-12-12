@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -152,7 +154,7 @@ private fun resets(w: UsageWindow): String {
     val at = w.resetAt ?: return "No usage yet"
     if (at <= System.currentTimeMillis()) return "Resetting now"
     val soon = at - System.currentTimeMillis() < 24 * 3600_000L
-    return "Resets " + java.text.SimpleDateFormat(if (soon) "'at' h:mm a" else "EEE h:mm a", java.util.Locale.ENGLISH).format(java.util.Date(at))
+    return "Resets " + java.text.SimpleDateFormat(if (soon) "'at' h:mm a" else "EEE h:mm a", java.util.Locale.ENGLISH).format(java.util.Date(at)) // i18n-ignore
 }
 
 /** Colors of the context slices: flat, no glow. */
@@ -209,7 +211,7 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
     val snap by Graph.usage.snapshot.collectAsState()
     var ctx by remember { mutableStateOf<ContextInfo?>(null) }
     val enter = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, tween(200, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(Mo.MEDIUM, easing = Mo.Out)) }
     LaunchedEffect(chat?.id, chat?.messages?.size) {
         if (chat == null) return@LaunchedEffect
         val lastA = chat.messages.lastOrNull { !it.info.isUser && it.info.providerName != null }?.info
@@ -258,7 +260,7 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
                     // header
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         when (look) {
-                            "terminal" -> Txt("$ usage --limits", Modifier.weight(1f), size = 13.sp, family = Oc.mono, color = c.textDim)
+                            "terminal" -> Txt("$ usage --limits", Modifier.weight(1f), size = 13.sp, family = Oc.mono, color = c.textDim) // i18n-ignore
                             "kimi", "cloud" -> Txt("Usage", Modifier.weight(1f), size = 20.sp, weight = FontWeight.SemiBold)
                             "notebook" -> androidx.compose.material3.Text(app.ocmobile.data.I18n.t("Usage so far"), Modifier.weight(1f), fontSize = 20.sp, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, color = c.text)
                             "claude" -> Heading("Usage", Modifier.weight(1f), size = 20.sp)
@@ -349,7 +351,7 @@ private fun KimiLimit(label: String, w: UsageWindow, modifier: Modifier) {
         }
         Spacer(Modifier.height(8.dp))
         Txt(label, size = 14.sp, weight = FontWeight.Medium, maxLines = 1)
-        Txt(Fmt.spent(w, " / ") ?: resets(w).removePrefix("Resets "), size = 12.sp, color = c.textDim, maxLines = 1)
+        Txt(Fmt.spent(w, " / ") ?: resets(w).removePrefix("Resets "), size = 12.sp, color = c.textDim, maxLines = 1) // i18n-ignore
     }
 }
 
@@ -360,7 +362,7 @@ private fun ContextBlock(chat: Chat?, ctx: ContextInfo?) {
     val look = Oc.look.id
     Row(verticalAlignment = Alignment.CenterVertically) {
         when (look) {
-            "terminal" -> Txt("$ context", Modifier.weight(1f), size = 13.sp, family = Oc.mono, color = c.textDim)
+            "terminal" -> Txt("$ context", Modifier.weight(1f), size = 13.sp, family = Oc.mono, color = c.textDim) // i18n-ignore
             "claude" -> Heading("Context", Modifier.weight(1f), size = 18.sp)
             "kimi", "cloud" -> Txt("Context", Modifier.weight(1f), size = 18.sp, weight = FontWeight.SemiBold)
             else -> Label("Context window", Modifier.weight(1f), size = 14.sp, color = c.textDim)

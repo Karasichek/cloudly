@@ -69,7 +69,7 @@ fun LayoutScreen(nav: Nav) {
             Label("Chat list")
             SettingsGroup {
                 SettingsRow("Group chats", subtitle = GROUPS.first { it.first == prefs.group() }.second, icon = Ic.ListCheck, onClick = { dialog = "group" })
-                SettingsRow("Side menu", subtitle = "Sections, Reflect among them, and what the list shows", icon = Ic.Menu, chevron = true, onClick = { nav.push(Route.SideMenu) })
+                SettingsRow("Side menu", subtitle = "Sections and what the list shows", icon = Ic.Menu, chevron = true, onClick = { nav.push(Route.SideMenu) })
             }
             Label("Message field")
             SettingsGroup {

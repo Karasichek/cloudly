@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -42,10 +44,9 @@ object Tabs {
         Tab("search", "Search", Ic.Search, Route.Recents),
         Tab("scheduled", "Scheduled", Ic.Clock2, Route.Scheduled),
         Tab("memory", "Memory", Ic.Sparkle, Route.Memory),
-        Tab("reflect", "Reflect", Ic.Clock, Route.Reflect),
     )
 
-    private fun order() = Graph.prefs.tabs.split(',').filter { it.isNotBlank() }
+    private fun order() = Graph.prefs.tabs.split(',').filter { k -> all.any { it.key == k } }
     fun shown(): List<Tab> { val byKey = all.associateBy { it.key }; return order().mapNotNull { byKey[it] } }
     fun toggle(key: String) { val o = order(); Graph.prefs.tabs = (if (key in o) o - key else o + key).joinToString(",") }
     fun move(key: String, by: Int) {
@@ -92,7 +93,7 @@ fun TabBar(nav: Nav, floating: Boolean = false) {
     ) {
         Tabs.shown().forEach { t ->
             val on = t.key == active
-            val bg by animateColorAsState(if (on) c.surfaceHigh else Color.Transparent, tween(120), label = "tab")
+            val bg by animateColorAsState(if (on) c.surfaceHigh else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "tab")
             Box(
                 Modifier.width(64.dp).height(44.dp).clip(Oc.pill).background(bg)
                     .tap(scale = 0.94f) { haptic(); if (!on || nav.current != t.route) nav.root(t.route) },

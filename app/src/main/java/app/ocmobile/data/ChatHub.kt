@@ -47,12 +47,36 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private val cutForSend = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
     /** OpenCode's word for a turn that was cut off, not failed. */
+    /** Replies sent on again after the provider cut them off, per chat, since the user's last message. */
+    private val continued = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /** The provider dropped the reply midway (a reseller's "stream interrupted"), not a failure of the request. */
+    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") } // i18n-ignore
+
+    /**
+     * Picks the task up where the cut-off reply stopped, by sending "continue" the way a person would: the steps
+     * already done stay (sending the message again would undo them). Three times at most per message, so a
+     * provider that keeps cutting off doesn't burn the balance in a loop. Off in Settings.
+     */
+    private fun autoContinue(id: String): Boolean {
+        val n = continued[id] ?: 0
+        if (!prefs.autoContinue || n >= 3) return false
+        continued[id] = n + 1
+        Graph.scope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(15_000) { statuses.first { it[id] == null } }
+            delay(2000)
+            runCatching { send(Graph.app, id, I18n.t("Continue from where you stopped."), emptyList(), internal = true) }
+                .onFailure { toasts.tryEmit(it.message ?: "Couldn't send again") }
+        }
+        return true
+    }
+
     private fun isInterrupt(msg: String) = msg.contains("interrupted", ignoreCase = true) || msg.contains("aborted", ignoreCase = true)
 
     /** A server error as one line a person can read: no stack trace, and the cut-off case in plain words. */
     private fun readable(msg: String): String =
-        if (msg.contains("All fibers interrupted")) "The server cut the reply off. Send the message again."
-        else msg.removePrefix("Error: ").lineSequence().first().trim().take(240)
+        if (msg.contains("All fibers interrupted")) "The server cut the reply off. Send the message again." // i18n-ignore
+        else msg.removePrefix("Error: ").lineSequence().first().trim().take(240) // i18n-ignore
     val toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     private val chats = HashMap<String, Chat>()
@@ -147,7 +171,10 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             // (each repo is a project of its own), so every project is also asked by its folder
             val repos = runCatching { api.projects() }.getOrNull().orEmpty()
                 .mapNotNull { (it as? JsonObject)?.str("worktree") }.filter { it != "/" }.distinct().take(24)
-            val list = (api.listSessions(limit = 500) + repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 500) }.getOrDefault(emptyList()) })
+            // the chats by themselves: asked together with the helpers, a busy agent's helpers filled the 500 and
+            // older chats dropped off the list as if deleted. The recent ones with helpers are for showing those.
+            val list = (api.listSessions(limit = 500, roots = true) + api.listSessions(limit = 300) +
+                repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 500, roots = true) + api.listSessions(directory = d, limit = 100) }.getOrDefault(emptyList()) })
                 .distinctBy { it.id }
             all.value = list.associateBy { it.id }
             publish()
@@ -244,6 +271,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     private fun handle(e: EventHub.Event) {
         val p = e.props
+        // the app's own sessions (a chess move, a level test) stay out of the chats and the notification
+        if ((e.type == "session.created" || e.type == "session.updated") && HiddenSessions.claim(p.obj("info"), "/tmp")) return
+        if (HiddenSessions.has(p.str("sessionID") ?: p.obj("info")?.str("sessionID") ?: p.obj("part")?.str("sessionID") ?: p.obj("info")?.str("id"))) return
         when (e.type) {
             "session.created", "session.updated" -> p.obj("info")?.let {
                 runCatching { OcJson.decodeFromJsonElement(Session.serializer(), it) }.getOrNull()?.let(::upsert)
@@ -288,11 +318,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 if (p.str("sessionID")?.let { cutForSend[it]?.let { t -> System.currentTimeMillis() - t < 10_000 } } == true && msg?.let(::isInterrupt) != false) return
                 if (msg != null) toasts.tryEmit(I18n.t(readable(msg)))
                 if (foreground) {
-                    Sounds.play(Sounds.S.Error)
                     // a double knock for a failed reply, unlike the single tick of a finished one
-                    if (prefs.haptics) runCatching {
-                        Graph.app.getSystemService(android.os.Vibrator::class.java)?.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_DOUBLE_CLICK))
-                    }
+                    Haptics.error()
                 }
                 app.ocmobile.ui.components.MascotSignals.outcome = app.ocmobile.ui.components.Outcome(ok = false, sessionId = p.str("sessionID"))
             }
@@ -330,8 +357,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         val team = if (Team.on) listOf(rule("task", "ask")) + Team.always.mapNotNull { ref ->
             Team.helperFor(ref)?.let { rule("task", "allow", it) }
         } else emptyList()
-        // the agent's plan (the Progress card) is never asked about, whatever the mode
-        val plan = listOf(rule("todowrite", "allow"), rule("todoread", "allow"))
+        // the agent's plan (the Progress card) and its questions are never asked about, whatever the mode
+        val plan = listOf(rule("todowrite", "allow"), rule("todoread", "allow"), rule("question", "allow"))
         val all = base + plan + mem + team
         return if (all.isEmpty()) null else buildJsonArray { all.forEach { add(it) } }
     }
@@ -369,7 +396,6 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         lastError.remove(sessionId)
         // a Mega search: the risk notice on the first one, its instructions and web rules on every message
         val mega = MegaSearch.prepare(sessionId, text, internal)
-        Sounds.play(Sounds.S.Send)
         // the bubble first, in the same frame the input empties: the rules below may wait on the network
         val localId = if (keepParts.isEmpty()) chat(sessionId).addLocalUser(mega?.text ?: text, atts) else null
         val dir = session(sessionId)?.directory
@@ -401,20 +427,20 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 add(Attachments.synthetic(nowLine()))
                 // several files: number them in the order the user arranged, so "photo 2" means the second one
                 if (attParts.size > 1) {
-                    add(Attachments.synthetic("The user attached ${atts.size} files, numbered in the order they put them: " +
+                    add(Attachments.synthetic("The user attached ${atts.size} files, numbered in the order they put them: " + // i18n-ignore
                         atts.mapIndexed { i, a -> "${i + 1} = ${a.name}" }.joinToString(", ") + ". When they say \"the first photo\", \"image 2\" and so on, they mean this numbering."))
-                    attParts.forEachIndexed { i, p -> add(Attachments.synthetic("Attachment ${i + 1}: ${atts[i].name}")); add(p) }
+                    attParts.forEachIndexed { i, p -> add(Attachments.synthetic("Attachment ${i + 1}: ${atts[i].name}")); add(p) } // i18n-ignore
                 } else attParts.forEach { add(it) }
             }
             // agent team: helpers in the config and a note to the main agent on how to use them
             val team = run { Team.sync(); Team.instruction() }
             // in the cl0udly look the agent is the cl0udly cloud (Persona), unless turned off
             // anonymous chat: tell the agent not to remember anything from it
-            val anon = if (isIncognito(sessionId)) "This is an anonymous chat. Do not save anything from it to memory, notes or files outside the task." else null
+            val anon = if (isIncognito(sessionId)) "This is an anonymous chat. Do not save anything from it to memory, notes or files outside the task." else null // i18n-ignore
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(Persona.instruction(), customInstructions(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION, app.ocmobile.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
             )
             // a new message makes an undo final (OpenCode drops the reverted messages then)
             Rewind.undone.remove(sessionId)
@@ -427,6 +453,11 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             if (wasUndone) Rewind.undone[sessionId] = true
             throw e
         }
+    }
+
+    /** What the user wrote in Settings → Capabilities → Custom instructions, as it is. */
+    private fun customInstructions(): String? = prefs.customInstructions.trim().takeIf { it.isNotEmpty() }?.let {
+        "The user's own instructions for every reply (from their settings):\n$it" // i18n-ignore
     }
 
     /**
@@ -459,12 +490,12 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val cmds = Graph.catalog.commands.value
             val skills = app.ocmobile.ui.components.SLASH_TOKEN.findAll(text).map { it.groupValues[2] }
                 .filter { n -> cmds.any { it.name == n && it.source == "skill" } }.distinct().toList()
-            return if (skills.isEmpty()) text else skills.joinToString("\n") { "Use the \"$it\" skill." } + "\n\n" + text
+            return if (skills.isEmpty()) text else skills.joinToString("\n") { "Use the \"$it\" skill." } + "\n\n" + text // i18n-ignore
         }
         val name = text.drop(1).substringBefore(' ').substringBefore('\n')
         val args = text.drop(1 + name.length).trim()
         val c = Graph.catalog.commands.value.firstOrNull { it.name == name } ?: return text
-        return if (c.source == "skill") "Use the \"$name\" skill." + (if (args.isNotBlank()) "\n\n$args" else "")
+        return if (c.source == "skill") "Use the \"$name\" skill." + (if (args.isNotBlank()) "\n\n$args" else "") // i18n-ignore
         else c.template?.replace("\$ARGUMENTS", args)?.takeIf { it.isNotBlank() } ?: text
     }
 
@@ -546,11 +577,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         if (foreground) {
             // on another screen of the app: a banner from the top, a tap opens the chat
             if (viewing != id) replied.tryEmit(id)
-            Sounds.play(Sounds.S.Done)
-            if (prefs.haptics) runCatching {
-                val v = ctx.getSystemService(android.os.Vibrator::class.java)
-                v?.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
-            }
+            Haptics.done()
             return
         }
         Graph.scope.launch {
@@ -589,16 +616,23 @@ data class Attachment(val uri: Uri, val mime: String, val name: String) {
     val isImage get() = mime.startsWith("image/")
 }
 
+/** Choices the agent would otherwise make quietly come to the user as a question card: up to three options or their own answer. */
+internal const val ASK_INSTRUCTION = "When the request leaves a real choice open (which approach, what it should look like, how much to do) " + // i18n-ignore
+    "or something is unclear, don't pick silently: ask with the question tool before doing that part. Give two or three short " + // i18n-ignore
+    "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " + // i18n-ignore
+    "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
+    "about small details, or for permission to continue." // i18n-ignore
+
 /** The user sees the todo list as a "Progress" card over their input, so the agent keeps one for real work. */
-internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " +
-    "(short, in the user's language), then start on the first one right away in the same reply and work through all of them " +
-    "without stopping to ask for permission, unless you truly need something from the user. Keep exactly one step in_progress " +
-    "and mark each completed with todowrite as soon as it is done, before moving to the next. Don't talk about the list or " +
-    "where it is shown. Skip the plan for questions, chat and one-step work."
+internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " + // i18n-ignore
+    "(short, in the user's language), then start on the first one right away in the same reply and work through all of them " + // i18n-ignore
+    "without stopping to ask for permission, unless you truly need something from the user. Keep exactly one step in_progress " + // i18n-ignore
+    "and mark each completed with todowrite as soon as it is done, before moving to the next. Don't talk about the list or " + // i18n-ignore
+    "where it is shown. Skip the plan for questions, chat and one-step work." // i18n-ignore
 
 /** "Now: Sunday, 15 November 2026, 15:42 (Europe/Warsaw)", for the agent. */
 internal fun nowLine(): String {
     val z = java.time.ZonedDateTime.now()
-    return "Now: " + z.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH)) + " (" + z.zone.id + ")"
+    return "Now: " + z.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy, HH:mm", java.util.Locale.ENGLISH)) + " (" + z.zone.id + ")" // i18n-ignore
 }
 

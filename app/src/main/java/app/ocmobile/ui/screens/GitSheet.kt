@@ -61,7 +61,7 @@ fun GitSheet(dir: String, onDismiss: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Txt(s.branch, size = 17.sp, raw = true)
                         Spacer(Modifier.width(10.dp))
-                        Txt(listOfNotNull(if (s.ahead > 0) "${s.ahead} to push" else null, if (s.behind > 0) "${s.behind} to pull" else null).joinToString(", ").ifBlank { "up to date" }, size = 14.sp, color = c.textDim)
+                        Txt(listOfNotNull(if (s.ahead > 0) app.ocmobile.data.I18n.t("${s.ahead} to push") else null, if (s.behind > 0) app.ocmobile.data.I18n.t("${s.behind} to pull") else null).joinToString(", ").ifBlank { app.ocmobile.data.I18n.t("up to date") }, size = 14.sp, color = c.textDim, raw = true)
                     }
                     if (s.files.isEmpty()) Txt("No changes", size = 15.sp, color = c.textDim)
                     s.files.take(40).forEach { (f, kind) ->

@@ -1,5 +1,9 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.togetherWith
 import app.ocmobile.ui.theme.screenBackdrop
 import app.ocmobile.ui.theme.kimiLike
@@ -61,7 +65,10 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
     val pinned = if (Graph.prefs.drawerPinned) sessions.filter { it.id in pinnedIds } else emptyList()
     val prefs = Graph.prefs
     val showPinned = prefs.drawerPinned
-    val recent = sessions.filter { !showPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it) } ?: l }
+    // "Show more" adds 20 at a time, for as long as the menu stays open
+    var more by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(0) }
+    val rest = sessions.count { !prefs.drawerPinned || it.id !in pinnedIds }
+    val recent = sessions.filter { !showPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it + more) } ?: l }
     fun go(r: Route) { close(); nav.root(r) }
 
     Box(Modifier.fillMaxSize().screenBackdrop("DrawerContent1")) {
@@ -82,21 +89,25 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
             }
             if (pinned.isNotEmpty()) {
                 item { Txt("Pinned", Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp), size = if (cloudLook) 13.sp else 16.sp, color = c.textDim) }
-                items(pinned, key = { "p" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
+                items(pinned, key = { "p" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
             }
             if (!loaded && recent.isEmpty() && pinned.isEmpty()) {
-                item { app.ocmobile.ui.components.Skeleton(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 18.dp) }
+                item(key = "loading") { app.ocmobile.ui.components.Skeleton(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = null, fadeOutSpec = tween(Mo.TAP, easing = Mo.Out)).padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 18.dp) }
             } else if (prefs.group() != "none") {
                 // by day, by state or by folder (Settings → Layout)
                 val needIds = (Graph.chats.questions.value.map { it.sessionID } + Graph.chats.permissions.value.map { it.sessionID }).toSet()
                 listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { (label, list) ->
                     item(key = "h$label") { Txt(label, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 13.sp, color = c.textDim) }
-                    items(list, key = { "r" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
+                    items(list, key = { "r" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
                 }
             } else {
                 item { Txt(if (Oc.look.id.kimiLike) "Chat history" else "Recents", Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 16.sp, color = c.textDim) }
-                items(recent, key = { "r" + it.id }) { SessionRow(it, statuses[it.id], nav, close) }
+                items(recent, key = { "r" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
             }
+                // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
+                if (loaded && recent.size < rest) item {
+                    Txt("Show more", Modifier.padding(horizontal = 10.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 15.dp), size = 16.sp, color = c.textDim)
+                }
             if (loaded && recent.isEmpty() && pinned.isEmpty()) item { Txt("No sessions yet", Modifier.padding(start = 24.dp, top = 8.dp), size = 16.sp, color = c.textDim) }
         }
         }
@@ -220,8 +231,8 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
         }
         // a new chat gets its name a moment after the first reply: it fades in instead of jumping
         androidx.compose.animation.AnimatedContent(s.displayTitle, Modifier.weight(1f), label = "title", transitionSpec = {
-            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(220)) { it / 3 }) togetherWith
-                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120))
+            (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) { it / 3 }) togetherWith
+                androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))
         }) { t -> Txt(t, size = 18.sp, maxLines = 1) }
         // how many helpers worked in this chat
         val all = Graph.chats.allSessions.collectAsState().value

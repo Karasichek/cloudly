@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 object GitHub {
     /** GitHub CLI's public client id: the token really does go to gh. */
     private const val CLIENT_ID = "178c6fc778ccc68e1d6a"
-    private const val SCOPES = "repo read:org gist workflow"
+    private const val SCOPES = "repo read:org gist workflow" // i18n-ignore
 
     val prompt = """
 # Git and GitHub
@@ -54,7 +54,7 @@ object GitHub {
     }
 
     private fun user(token: String): JsonObject {
-        val req = Request.Builder().url("https://api.github.com/user").header("Authorization", "Bearer $token").header("Accept", "application/vnd.github+json").build()
+        val req = Request.Builder().url("https://api.github.com/user").header("Authorization", "Bearer $token").header("Accept", "application/vnd.github+json").build() // i18n-ignore
         http.newCall(req).execute().use { r ->
             if (!r.isSuccessful) error("GitHub said ${r.code}")
             return json.parseToJsonElement(r.body?.string().orEmpty()).jsonObject

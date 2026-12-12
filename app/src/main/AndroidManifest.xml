@@ -6,9 +6,6 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- "phone" tools for the agent: alarm, location; Live Update on Android 16 -->
-    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -91,12 +88,14 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Icons that were taken out (other products' names and marks) keep their aliases with the cl0udly icon:
+             whoever had one picked keeps a working launcher entry after the update. -->
         <activity-alias
             android:name=".IconTerracotta"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_terracotta"
-            android:roundIcon="@mipmap/ic_terracotta"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -109,8 +108,8 @@
             android:name=".IconClassic"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_classic"
-            android:roundIcon="@mipmap/ic_classic"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -123,8 +122,8 @@
             android:name=".IconBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_blue"
-            android:roundIcon="@mipmap/ic_blue"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -137,8 +136,8 @@
             android:name=".IconCream"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_cream"
-            android:roundIcon="@mipmap/ic_cream"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -151,8 +150,8 @@
             android:name=".IconCreamBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_cream_blue"
-            android:roundIcon="@mipmap/ic_cream_blue"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -165,8 +164,8 @@
             android:name=".IconGraphite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_graphite"
-            android:roundIcon="@mipmap/ic_graphite"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -179,8 +178,8 @@
             android:name=".IconGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_green"
-            android:roundIcon="@mipmap/ic_green"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -193,8 +192,8 @@
             android:name=".IconMustard"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_mustard"
-            android:roundIcon="@mipmap/ic_mustard"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -207,8 +206,8 @@
             android:name=".IconPink"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_pink"
-            android:roundIcon="@mipmap/ic_pink"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -221,8 +220,8 @@
             android:name=".IconTeal"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_teal"
-            android:roundIcon="@mipmap/ic_teal"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -235,8 +234,8 @@
             android:name=".IconViolet"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_violet"
-            android:roundIcon="@mipmap/ic_violet"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -249,8 +248,8 @@
             android:name=".IconLookClaude"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_claude"
-            android:roundIcon="@mipmap/ic_look_claude"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -263,8 +262,8 @@
             android:name=".IconLookTerminal"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_terminal"
-            android:roundIcon="@mipmap/ic_look_terminal"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -277,8 +276,8 @@
             android:name=".IconLookDesktop"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_desktop"
-            android:roundIcon="@mipmap/ic_look_desktop"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -291,8 +290,8 @@
             android:name=".IconLookHairline"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_hairline"
-            android:roundIcon="@mipmap/ic_look_hairline"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -305,8 +304,8 @@
             android:name=".IconLookChatgpt"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_chatgpt"
-            android:roundIcon="@mipmap/ic_look_chatgpt"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -375,8 +374,8 @@
             android:name=".IconLookKimi"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_kimi"
-            android:roundIcon="@mipmap/ic_look_kimi"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -389,8 +388,8 @@
             android:name=".IconLookNotebook"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_notebook"
-            android:roundIcon="@mipmap/ic_look_notebook"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -406,7 +405,6 @@
         </receiver>
         <receiver android:name=".data.Scheduler$Receiver" android:exported="false" />
         <receiver android:name=".data.Updater$Receiver" android:exported="false" />
-        <receiver android:name=".data.PhoneBridge$Reminder" android:exported="false" />
         <receiver android:name=".data.LiveNotify$Action" android:exported="false" />
 
         <service

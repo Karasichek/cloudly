@@ -13,6 +13,23 @@ import kotlin.reflect.KProperty
 class Prefs(ctx: Context) {
     private val sp: SharedPreferences = ctx.getSharedPreferences("oc", Context.MODE_PRIVATE)
 
+    init {
+        // chat background, quick replies, borrowed looks and the mascot's own vibration are gone: drop what they kept
+        // the side menu starts short (Remote devices, Memory, Mini game; Settings sits at the top): a menu nobody
+        // rearranged goes to the new set, one somebody arranged by hand stays
+        if (!sp.getBoolean("menu_2026_12", false)) runCatching {
+            val was = sp.getString("drawer_sections", null)?.split(',')?.filter { it.isNotBlank() }?.toSet()
+            val old = setOf("scheduled", "devices", "projects", "artifacts", "memory", "mascot", "settings")
+            if (was != null && (was == old || was == old + "reflect")) sp.edit().remove("drawer_sections").apply()
+            sp.edit().putBoolean("menu_2026_12", true).apply()
+        }
+        if (!sp.getBoolean("trimmed_2026_12b", false)) runCatching {
+            sp.getString("chat_background", "")?.takeIf { it.isNotBlank() }?.let { runCatching { java.io.File(it).delete() } }
+            val gone = listOf("chat_background", "chat_bg_dim", "quick_on", "quick_phrases", "reflect_period", "reflect_offered", "mascot_haptics") // i18n-ignore
+            sp.edit().apply { gone.forEach { remove(it) } }.putBoolean("trimmed_2026_12b", true).apply()
+        }
+    }
+
     private fun str(key: String, def: String) = object : ReadWriteProperty<Any?, String> {
         var s by mutableStateOf(sp.getString(key, def) ?: def)
         override fun getValue(thisRef: Any?, property: KProperty<*>) = s
@@ -42,13 +59,14 @@ class Prefs(ctx: Context) {
     }
 
     // Side menu: its sections in order (hidden ones are left out), then what the chat list shows
-    var drawerSections by str("drawer_sections", "scheduled,devices,projects,artifacts,memory,mascot,settings")
+    var drawerSections by str("drawer_sections", "devices,memory,mascot")
+    // the last 12, then "Show more" under them, like the Claude app
     var drawerRecent by str("drawer_recent", "12")
     var drawerByDay by bool("drawer_by_day", true)
     var replyCards by bool("reply_cards", true)
     var winterIcons by bool("winter_icons", true)        // the winter set of icons
-    var winterBarSnow by bool("winter_bar_snow", true)   // snow lying on the input
     var winterFrost by bool("winter_frost", true)        // frost round the input while the agent works
+    var winterBarSnow by bool("winter_bar_snow", true)   // snow lying on the input
     var winterSnowfall by bool("winter_snowfall", true)  // snow falling on the home screen
     var winterCountdown by bool("winter_countdown", true) // the New Year countdown, then a day of fireworks
     var winterFlake by bool("winter_flake", true)        // the turning snowflake by the chosen model
@@ -62,7 +80,7 @@ class Prefs(ctx: Context) {
     var drawerHeader by bool("drawer_header", true)
 
     // Layout (Settings → Layout): each piece taken from the new Claude app can be turned off or changed
-    var tabBar by bool("tab_bar", true)                   // tabs at the bottom of the main screens
+    var tabBar by bool("tab_bar", false)                  // tabs at the bottom of the main screens, off unless turned on in Appearance
     var tabs by str("tabs", "chats,projects,code,files")  // which tabs, in order
     var tabsInChat by bool("tabs_in_chat", false)         // false: a chat takes the whole screen
     var listGroup by str("list_group", "")                // day | status | folder | none; "" follows drawerByDay
@@ -73,8 +91,6 @@ class Prefs(ctx: Context) {
     var searchProjects by bool("search_projects", true)   // search finds projects too
     var diffSigns by bool("diff_signs", true)             // + and − at the start of diff lines
     var codeSize by str("code_size", "12")                // text size in code and diffs
-    var reflectPeriod by str("reflect_period", "month")   // week | month | year
-    var reflectOffered by bool("reflect_offered", false)
     fun group() = listGroup.ifBlank { if (drawerByDay) "day" else "none" }
 
     // Appearance
@@ -85,8 +101,13 @@ class Prefs(ctx: Context) {
         val l = hiddenProviders.split(',').filter { it.isNotBlank() && it != id }
         hiddenProviders = (if (hide) l + id else l).joinToString(",")
     }
+    var customInstructions by str("custom_instructions", "")  // the user's own words to the model, sent with every message
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
-    var edition by str("edition", "cloud")           // claude | terminal | desktop
+    /** The interface: only cl0udly's own looks stay; one borrowed from another app reads as cl0udly. */
+    var edition: String
+        get() = editionStored.takeIf { it == "cloud" } ?: "cloud"
+        set(v) { editionStored = v }
+    private var editionStored by str("edition", "cloud")
     /** cl0udly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
     var cloudStyle by str("cloud_style", "new")
     var colorMode by str("color_mode", "system")      // system | light | dark
@@ -100,12 +121,6 @@ class Prefs(ctx: Context) {
     var lineSpacing by str("line_spacing", "")
     /** Space between messages: "" normal, compact or roomy. */
     var chatDensity by str("chat_density", "")
-    /** A picture behind the chat (a copy in the app's files), and how much the background color covers it, 0–90. */
-    var chatBackground by str("chat_background", "")
-    var chatBgDim by str("chat_bg_dim", "70")
-    /** Quick replies above the input, one per line. */
-    var quickPhrases by str("quick_phrases", "Continue\nExplain simpler\nFix it")
-    var quickOn by bool("quick_on", false)
     var fontStyle by str("font_style", "default")     // default | system
     /** The user accepted the Gilroy free-font EULA, so it can be downloaded as a glyph fallback. */
     var gilroyEula by bool("gilroy_eula", false)
@@ -113,6 +128,8 @@ class Prefs(ctx: Context) {
     var codeFont by str("code_font", "mono")          // mono | system
     var wrapLines by bool("wrap_lines", false)
     var haptics by bool("haptics", true)
+    var sounds by bool("sounds", true)                 // taps and finished replies make a sound
+    var costHint by bool("cost_hint", true)            // price hint under the input
 
     // Mega search (beta), see MegaSearch
     var megaEnabled by bool("mega_enabled", false)     // shows it in the model menu
@@ -133,13 +150,13 @@ class Prefs(ctx: Context) {
     var megaNotify by bool("mega_notify", true)
     var megaConsent by bool("mega_consent", false)     // the risk notice was accepted
     var megaIds by str("mega_ids", "")                 // chats that ran one: id@start,…
-    var sounds by bool("sounds", true)
     var limitWarned by str("limit_warned", "")       // the window already warned about, "5-hour@<reset>"
     var language by str("language", "system")         // system | en | ru: the app's own words
     var accessBannerHidden by bool("access_banner_hidden", false)  // dismissed the hint about background work and notifications
     // the cl0udly mascot: the "cl0udly" tab in settings
     var mascotOn by bool("mascot_on", true)
-    var mascotHaptics by bool("mascot_haptics", true)
+    /** The mascot follows the app's own vibration switch. */
+    val mascotHaptics: Boolean get() = haptics
     var mascotSensors by bool("mascot_sensors", true)        // shake, tilt, upside down
     var mascotBattery by bool("mascot_battery", true)        // charging and low battery
     var mascotSleepy by bool("mascot_sleepy", true)          // dozes off if left alone for long
@@ -151,6 +168,7 @@ class Prefs(ctx: Context) {
     var lastMorning by str("last_morning", "")         // the day the mascot already did its morning stretch
     var pongLevel by str("pong_level", "normal")       // easy, normal, hard: how quick the mascot is at ping-pong
     var pongBest by str("pong_best", "0")              // best ping-pong rally with the mascot
+    var chessGame by str("chess_game", "")            // the chess game in progress with its settings, as JSON
     var navStack by str("nav_stack", "")               // time|screens: bring the user back where they were
     var teamMode by str("team_mode", "off")             // off | manual | auto
     var teamMembers by str("team_members", "[]")        // JSON: [{name, role, provider, model}]
@@ -168,7 +186,6 @@ class Prefs(ctx: Context) {
     var previewToken by str("preview_token", "")
     var phoneToolsOff by str("phone_tools_off", "")      // disabled tools, comma-separated
     var liveNotify by bool("live_notify", true)          // notification with work progress and permission buttons
-    var costHint by bool("cost_hint", true)              // price hint under the input
     var busyIds by str("busy_ids", "")                   // sessions that were running at the last known state
     var interruptedIds by str("interrupted_ids", "")     // tasks cut off by a server stop
     var updateCheckedAt by lng("update_checked_at", 0L)
@@ -206,6 +223,7 @@ class Prefs(ctx: Context) {
     var designOffered by bool("design_offered", false)   // the update card offered the new design once
     var seenVersion by str("seen_version", "")         // the version whose "what's new" was shown
     var onboarded by bool("onboarded", false)          // first launch done
+    var welcomeOffered by bool("welcome_offered", false) // a phone without a local server was given the welcome once
     var scheduledJson by str("scheduled", "[]")
     var activeDevice by str("active_device", "")
 
@@ -239,6 +257,11 @@ class Prefs(ctx: Context) {
     var providerId by str("model_provider", "")
     var modelId by str("model_id", "")
     var variant by str("model_variant", "")
+    /** Each chat remembers its model (ChatModels); off: one model for all chats. */
+    var modelPerChat by bool("model_per_chat", true)
+    var autoContinue by bool("auto_continue", true)
+    /** The model picked last, provider<tab>model<tab>variant: what a new chat starts with. */
+    var defaultModel by str("default_model", "")
     var agent by str("agent", "build")
     /** Saved setups (Profiles): name, provider, model, variant, agent, permission mode; tab-separated, one per line. */
     var profiles by str("profiles", "")
@@ -281,6 +304,9 @@ class Prefs(ctx: Context) {
     }
 
     /** What you were typing in a chat, kept until you send it or erase it. */
+    fun chatModel(sessionId: String): String = sp.getString("chat_model_$sessionId", null).orEmpty()
+    fun setChatModel(sessionId: String, k: String) { sp.edit().putString("chat_model_$sessionId", k).apply() }
+
     fun draft(sessionId: String): String = sp.getString("draft_$sessionId", null).orEmpty()
     fun setDraft(sessionId: String, text: String) {
         sp.edit().apply { if (text.isBlank()) remove("draft_$sessionId") else putString("draft_$sessionId", text) }.apply()

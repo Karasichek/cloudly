@@ -99,6 +99,8 @@ class Dictation(private val ctx: Context) {
         levels.removeAt(0); levels.add(v)
     }
 
+    private var retried = 0
+
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
@@ -110,10 +112,16 @@ class Dictation(private val ctx: Context) {
             when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> listen()
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> { Graph.chats.toasts.tryEmit("Microphone access is needed"); stop() }
-                else -> { Graph.chats.toasts.tryEmit("Speech recognition stopped (error $error)"); stop() }
+                // the recognizer tripping over its own restart: start again once, quietly
+                SpeechRecognizer.ERROR_CLIENT -> if (retried++ < 1) listen() else stop()
+                SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER, 11 ->
+                    { Graph.chats.toasts.tryEmit("Dictation needs the internet right now"); stop() }
+                12, 13 -> { Graph.chats.toasts.tryEmit("Dictation in this language isn't available on this phone"); stop() }
+                else -> { Graph.chats.toasts.tryEmit("Dictation stopped. Try again"); stop() }
             }
         }
         override fun onResults(results: Bundle?) {
+            retried = 0
             val t = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
             if (t.isNotBlank()) done = listOf(done, t).filter { it.isNotBlank() }.joinToString(" ")
             partial = ""

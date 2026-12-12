@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.components.bottomBarPadding
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.fadeIn
@@ -57,8 +59,27 @@ import app.ocmobile.ui.components.rememberComposerState
 import app.ocmobile.ui.theme.Ic
 import app.ocmobile.ui.theme.Oc
 import app.ocmobile.ui.theme.lookBackdrop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Calendar
+
+/**
+ * The home screen's top bar: the menu and the model pill on the left, usage and the anonymous chat on the right.
+ * The pill takes what the buttons leave and ends with "…" on a narrow phone.
+ */
+@Composable
+internal fun HomeTopBar(state: app.ocmobile.ui.components.ComposerState, nav: Nav, ghost: Boolean, onMenu: () -> Unit, onGhost: () -> Unit) {
+    val c = Oc.c
+    TopBar(
+        left = { Row(verticalAlignment = Alignment.CenterVertically) { app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
+        right = {
+            app.ocmobile.ui.components.UsageRing(null, nav)
+            if (Oc.look.id == "cloud") app.ocmobile.ui.components.GhostCloudButton(ghost, onGhost)
+            else IconBtn(Ic.Ghost, onGhost, tint = if (ghost) c.text else c.textDim)
+        },
+    )
+}
 
 @Composable
 fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
@@ -104,20 +125,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     Box(Modifier.fillMaxSize().lookBackdrop(home = true)) {
     Column(Modifier.fillMaxSize().imePadding()) {
         Box(Modifier.graphicsLayer { alpha = 1f - prog.value }) {
-            TopBar(
-                left = { Row(verticalAlignment = Alignment.CenterVertically) { app.ocmobile.ui.components.MenuBtn(onMenu); app.ocmobile.ui.components.TopModelPill(state) } },
-                right = {
-                    app.ocmobile.ui.components.UsageRing(null, nav)
-                    if (Oc.look.id == "cloud") app.ocmobile.ui.components.GhostCloudButton(ghost) { ghost = !ghost }
-                    else IconBtn(Ic.Ghost, { ghost = !ghost }, tint = if (ghost) c.text else c.textDim)
-                    if (code) Row(
-                        Modifier.padding(end = 8.dp).clip(CircleShape).clickable { picker = true }.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Ico(Ic.Folder, size = 20.dp); Spacer(Modifier.width(8.dp)); Txt(dirName, size = 16.sp, maxLines = 1)
-                    }
-                },
-            )
+            HomeTopBar(state, nav, ghost, onMenu) { ghost = !ghost }
         }
         app.ocmobile.ui.components.InterruptedBanner { nav.openChat(it) }
         app.ocmobile.ui.components.AccessBanner()
@@ -127,8 +135,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         Column(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - prog.value * 1.6f; translationY = -prog.value * 40f }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             androidx.compose.animation.AnimatedContent(ghost, label = "home-mode", transitionSpec = { fadeIn() togetherWith fadeOut() }) { g ->
                 androidx.compose.animation.AnimatedVisibility(
-                    shown, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(240)) +
-                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(240)) { it / 8 },
+                    shown, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) +
+                        androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) { it / 8 },
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (g) {
@@ -175,25 +183,43 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             Modifier.bottomBarPadding().onGloballyPositioned { composerRect = it.boundsInRoot() }
                 .graphicsLayer { alpha = 1f - prog.value * 1.4f; translationY = prog.value * 90f },
         ) {
-            // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean
+            // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean.
+            // A code chat shows its folder and branch here, as in the chat; a tap picks another folder.
+            if (code && Graph.prefs.composerChips) Box(Modifier.padding(bottom = 6.dp)) { ComposerChips(Graph.prefs.currentDir, git = !Graph.devices.isRemote) { picker = true } }
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
-                placeholder = if (Oc.look.id.kimiLike) "Ask me. Give me a task." else if (Oc.look.id == "claude") "Type or hold to talk" else if (code) "Describe a task…" else "Chat with OpenCode…",
+                placeholder = if (code) "Describe a task" else if (Oc.look.id.kimiLike) "Ask anything" else "Chat with OpenCode…",
                 onStop = {},
                 onVoice = if (code || ghost) null else ({ voiceHome = true }),
                 onSend = {
                     val text = state.text.trim()
                     val atts = state.attachments.toList()
-                    state.clear(); sending = true; flightText = text
+                    state.clear(); sending = true
                     scope.launch {
                         try {
                             val dir = if (code || Graph.devices.isRemote) Graph.prefs.currentDir else CHAT_DIR
                             if (!Graph.devices.isRemote) Graph.paths.host(dir).mkdirs()
-                            val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                            // right after setup OpenCode may still be starting: the message waits on the home screen
+                            // (the input shows it's busy) instead of flying off into an empty chat that hangs
+                            if (!Graph.devices.isRemote && Graph.runtime.state.value !is app.ocmobile.runtime.RuntimeState.Running) {
+                                kotlinx.coroutines.withTimeoutOrNull(90_000) { Graph.runtime.state.first { it is app.ocmobile.runtime.RuntimeState.Running } }
+                                    ?: throw IllegalStateException(app.ocmobile.data.I18n.t("OpenCode is still starting, try again in a moment"))
+                            }
                             if (!app.ocmobile.data.MegaSearch.ready(null)) throw app.ocmobile.data.MegaSearch.Cancelled()
-                            val s = Graph.chats.createSession(dir)
+                            val s = kotlinx.coroutines.withTimeoutOrNull(30_000) { Graph.chats.createSession(dir) }
+                                ?: throw IllegalStateException(app.ocmobile.data.I18n.t("OpenCode didn't answer, try again in a moment"))
+                            flightText = text
+                            val flight = launch { prog.animateTo(1f, androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out)) }
                             if (ghost) Graph.chats.markIncognito(s.id)
-                            Graph.chats.send(ctx, s.id, text, atts)
+                            // the chat opens when the bubble lands, whatever the send does: with a model that doesn't
+                            // answer, waiting for it here left the home screen faded out with the bubble stuck in the corner.
+                            // A send that fails or hangs shows in the chat as "didn't go, send again".
+                            Graph.scope.launch {
+                                runCatching { kotlinx.coroutines.withTimeout(40_000) { Graph.chats.send(ctx, s.id, text, atts) } }.onFailure { e ->
+                                    val msg = if (e is kotlinx.coroutines.TimeoutCancellationException) app.ocmobile.data.I18n.t("OpenCode didn't answer, try again in a moment") else e.message
+                                    Graph.chats.stalled.update { it + (s.id to app.ocmobile.data.ChatHub.Stall(text, atts, msg)) }
+                                }
+                            }
                             flight.join()
                             nav.openChatInstant(s.id)
                         } catch (e: Exception) {
@@ -259,12 +285,12 @@ private fun ModeLine(code: Boolean) {
 }
 
 private val tips = listOf(
-    "Say \"remember that…\" — OpenCode keeps it on a memory shelf.",
+    "Say \"remember that…\" and OpenCode keeps it on a memory shelf.",
     "Hold a message to copy it, edit it or select text.",
     "Tap the ghost for a chat that leaves no trace.",
     "Scheduled runs a prompt every day at a time you pick.",
     "Switch the model right from the composer.",
-    "Attach screenshots and photos — OpenCode can read them.",
+    "Attach screenshots and photos: OpenCode can read them.",
 )
 
 private val codeTips = listOf(

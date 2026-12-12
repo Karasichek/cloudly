@@ -76,7 +76,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
         val keep = mutableListOf<String>()
         var skip = false
         for (l in lines) {
-            val key = Regex("^([A-Za-z_-]+):").find(l)?.groupValues?.get(1)
+            val key = Regex("^([A-Za-z_-]+):").find(l)?.groupValues?.get(1) // i18n-ignore
             if (key != null) skip = key == "name" || key == "description"
             else if (l.isNotBlank() && !l.startsWith(" ") && !l.startsWith("\t")) skip = false
             if (!skip && l.isNotBlank()) keep += l
@@ -105,7 +105,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
         s.lowercase().replace(Regex("[^a-z0-9а-яё]+"), "-").trim('-').take(64).ifBlank { "skill" }
 
     fun render(name: String, description: String, body: String): String =
-        "---\nname: $name\ndescription: \"" + description.replace("\n", " ").replace("\"", "\\\"").trim() + "\"\n---\n\n" + body.trim() + "\n"
+        "---\nname: $name\ndescription: \"" + description.replace("\n", " ").replace("\"", "\\\"").trim() + "\"\n---\n\n" + body.trim() + "\n" // i18n-ignore
 
     /** Save a skill; on rename the folder moves along with the other files. */
     fun save(name: String, description: String, body: String, oldName: String? = null): String {
@@ -154,7 +154,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
             while (true) {
                 val e = z.nextEntry ?: break
                 val p = e.name.replace('\\', '/').trimStart('/')
-                if (!e.isDirectory && !p.split('/').any { it == ".." } && !p.startsWith("__MACOSX/")) entries[p] = z.readBytes()
+                if (!e.isDirectory && !p.split('/').any { it == ".." } && !p.startsWith("__MACOSX/")) entries[p] = z.readBytes() // i18n-ignore
                 if (entries.size > 2000) error("The archive is too big")
             }
         }
@@ -187,7 +187,7 @@ Skills are folders in $DIR, one per skill, each with a SKILL.md:
      * Instructions from ChatGPT (a custom GPT, "Custom instructions", a project) or from a Claude project, as a skill.
      */
     fun fromInstructions(name: String, description: String, instructions: String): String =
-        save(name, description.ifBlank { "Use when the user asks for ${name.replace('-', ' ')}." }, instructions)
+        save(name, description.ifBlank { "Use when the user asks for ${name.replace('-', ' ')}." }, instructions) // i18n-ignore
 
     /** The server reads skills when an instance starts: reload the list and the "/" menu. */
     private fun changed() {

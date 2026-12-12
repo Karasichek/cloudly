@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -86,14 +88,14 @@ fun UpdateCard(version: String, lines: List<String>, offerDesign: Boolean, onDon
     var origin by remember { mutableStateOf(Offset.Zero) }
     val motion = rememberMotionEnabled()
     val enter = remember { Animatable(if (motion) 0f else 1f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(Mo.SCREEN, easing = Mo.Out)) }
 
     fun tryNew() = scope.launch {
         cardShown = false
         if (motion) { veil.snapTo(1f); reveal.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
         Graph.prefs.edition = "cloud"; Graph.prefs.cloudStyle = "new"
         step = 2
-        if (motion) { kotlinx.coroutines.delay(90); cardShown = true; veil.animateTo(0f, tween(320)) } else cardShown = true
+        if (motion) { kotlinx.coroutines.delay(90); cardShown = true; veil.animateTo(0f, tween(Mo.SCREEN, easing = Mo.Out)) } else cardShown = true
         reveal.snapTo(0f)
     }
 
@@ -110,7 +112,7 @@ fun UpdateCard(version: String, lines: List<String>, offerDesign: Boolean, onDon
         ) {
             SkyPicture(version, Modifier.padding(8.dp).onGloballyPositioned { origin = it.boundsInRoot().center })
             AnimatedContent(step, label = "updateStep", transitionSpec = {
-                (fadeIn(tween(160)) + slideInVertically(tween(160)) { it / 8 }) togetherWith fadeOut(tween(90))
+                (fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 8 }) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out))
             }) { s ->
                 Column(Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 10.dp, bottom = 20.dp)) {
                     when (s) {

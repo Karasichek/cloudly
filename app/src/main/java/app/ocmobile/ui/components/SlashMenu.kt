@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -54,7 +56,7 @@ fun SlashMenu(state: ComposerState, nav: Nav?) {
     val lined = look == "hairline" || look == "terminal"
     val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> Oc.round(22.dp) }
     val mono = if (lined) Oc.mono else null
-    AnimatedVisibility(open, enter = fadeIn(tween(120)) + expandVertically(tween(160)), exit = fadeOut(tween(90)) + shrinkVertically(tween(120))) {
+    AnimatedVisibility(open, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         Column(
             Modifier.padding(horizontal = 12.dp).padding(top = 4.dp).fillMaxWidth().clip(shape)
                 .background(if (lined) c.bg else c.surface).border(1.dp, c.border, shape)

@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -59,9 +61,9 @@ import app.ocmobile.ui.theme.rememberMotionEnabled
  * written the card shows a drawing animation over its whole area instead of half a chart.
  */
 object Charts {
-    const val INSTRUCTION = "To show a chart, write a ```chart block: `type: line` (or bar, pie), `title: ...`, " +
-        "`x: label1, label2, ...` (the categories), optional `y: axis name`, then one series per line as `name: 1, 2, 3` " +
-        "(numbers only, as many as the x labels). To show a picture, write it as SVG in a ```svg block (viewBox, flat " +
+    const val INSTRUCTION = "To show a chart, write a ```chart block: `type: line` (or bar, pie), `title: ...`, " + // i18n-ignore
+        "`x: label1, label2, ...` (the categories), optional `y: axis name`, then one series per line as `name: 1, 2, 3` " + // i18n-ignore
+        "(numbers only, as many as the x labels). To show a picture, write it as SVG in a ```svg block (viewBox, flat " + // i18n-ignore
         "shapes, no scripts or external images). The app draws both; don't add code or links to them."
 
     data class Spec(val type: String, val title: String?, val x: List<String>, val yName: String?, val series: List<Pair<String, List<Double>>>)
@@ -162,7 +164,7 @@ fun ChartBlock(src: String, done: Boolean) {
     val spec = remember(src) { Charts.parse(src) }
     val ok = done && spec.series.isNotEmpty() && spec.x.isNotEmpty()
     RichCard(Ic.Chart, spec.title ?: if (done) null else "Drawing a chart…") {
-        AnimatedContent(ok, label = "chart", transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(120)) }) { ready ->
+        AnimatedContent(ok, label = "chart", transitionSpec = { fadeIn(tween(Mo.MEDIUM, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out)) }) { ready ->
             if (!ready) DrawingArea(picture = false)
             else Column {
                 val colors = if (spec.series.size == 1) listOf(c.accent) else SERIES
@@ -262,7 +264,7 @@ fun SvgBlock(src: String, done: Boolean) {
     val ctx = LocalContext.current
     val title = remember(src) { Regex("<title>([^<]{1,80})</title>").find(src)?.groupValues?.get(1)?.trim() }
     RichCard(Ic.Image, title ?: if (done) "Picture" else "Drawing a picture…") {
-        AnimatedContent(done, label = "svg", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }) { ready ->
+        AnimatedContent(done, label = "svg", transitionSpec = { fadeIn(tween(Mo.SCREEN, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out)) }) { ready ->
             if (!ready) DrawingArea(picture = true)
             else {
                 val req = remember(src) {

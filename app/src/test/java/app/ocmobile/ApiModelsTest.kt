@@ -36,6 +36,18 @@ class ApiModelsTest {
         assertEquals("big-pickle", m[1].info.modelName)
     }
 
+    /**
+     * A chat after /compact (OpenCode 1.19.6): your messages carry "summary" as an object, the reply with the summary
+     * carries `true`. Every message must survive parsing; once your messages were dropped and the chat looked wiped.
+     */
+    @Test fun compactedChatKeepsEveryMessage() {
+        val m = parseMessages(OcJson.parseToJsonElement(res("messages-compacted.json")))
+        assertEquals(6, m.size)
+        assertEquals(3, m.count { it.info.isUser })
+        assertTrue(m.last().info.isSummary)
+        assertTrue(m.dropLast(1).none { it.info.isSummary })
+    }
+
     @Test fun providers() {
         val r = OcJson.decodeFromString(ProvidersResponse.serializer(), res("providers.json"))
         val oc = r.providers.first { it.id == "opencode" }

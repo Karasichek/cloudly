@@ -1,5 +1,8 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,7 +67,7 @@ fun ScheduledScreen(nav: Nav, onMenu: () -> Unit) {
                     EmptyState(Ic.Clock2, "No scheduled tasks yet", "Run a prompt on a schedule, like a daily summary of your project.")
                 }
             } else LazyColumn(contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 120.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(tasks, key = { it.id }) { t ->
+                items(tasks, key = { it.id }) { t -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     Row(
                         Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
                             .tap(scale = 0.985f) { edit = t }.padding(20.dp),
@@ -77,7 +80,7 @@ fun ScheduledScreen(nav: Nav, onMenu: () -> Unit) {
                         }
                         OcSwitch(t.enabled) { Scheduler.upsert(ctx, t.copy(enabled = it)) }
                     }
-                }
+                }}
             }
             Txt("Tasks run while the app and the server are alive. The app keeps its server running in the background.", Modifier.padding(horizontal = 24.dp).padding(bottom = 100.dp), size = 13.sp, color = c.textDim)
         }

@@ -50,7 +50,7 @@ import kotlin.math.sin
 
 /**
  * The winter season, 1 December to 15 January (Settings → Appearance → Winter turns it or any part of it off):
- * winter icons, a layer of snow on the input, snow falling on the home screen, frost runs round the input while the agent
+ * winter icons, snow falling on the home screen, frost runs round the input while the agent
  * works, and the home screen counts down to the New Year, then celebrates it all of 1 January.
  */
 object Winter {
@@ -62,8 +62,8 @@ object Winter {
     val on: Boolean get() = Graph.prefs.winter && season
     // each part on its own (Settings → Appearance → Winter)
     val icons: Boolean get() = on && Graph.prefs.winterIcons
-    val barSnow: Boolean get() = on && Graph.prefs.winterBarSnow
     val frost: Boolean get() = on && Graph.prefs.winterFrost
+    val barSnow: Boolean get() = on && Graph.prefs.winterBarSnow
     val snowfall: Boolean get() = on && Graph.prefs.winterSnowfall
     val countdown: Boolean get() = on && Graph.prefs.winterCountdown
     val flake: Boolean get() = on && Graph.prefs.winterFlake
@@ -72,8 +72,6 @@ object Winter {
     fun snow(dark: Boolean) = if (dark) Color(0xFFF4F7FB) else Color(0xFF9AAABC)
 
 }
-
-// ---------- snow lying on the input ----------
 
 /**
  * Snow lying on the input: a thin layer along its top with two or three soft drifts, running a little way over the
@@ -123,8 +121,7 @@ internal fun Modifier.snowLid(radius: Dp): Modifier = composed {
 private class Flake(val x: Float, val speed: Float, val size: Float, val alpha: Float, val phase: Float, val sway: Float)
 
 /**
- * Snow falling over the home screen, melting away just above the input, where the drift lies on the bar
- * ([snowLid]). On 1 January small pixel fireworks go up now and then. With motion off the snow stands still.
+ * Snow falling over the home screen, melting away just above the input. On 1 January small pixel fireworks go up now and then. With motion off the snow stands still.
  */
 @Composable
 fun SnowField(modifier: Modifier = Modifier) {
@@ -138,10 +135,16 @@ fun SnowField(modifier: Modifier = Modifier) {
         List(46) { Flake(r.nextFloat(), 0.018f + r.nextFloat() * 0.03f, if (r.nextInt(4) == 0) 2.4f else 1.6f, 0.25f + r.nextFloat() * 0.55f, r.nextFloat(), 6f + r.nextFloat() * 10f) }
     }
     var now by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(motion) { if (motion) while (true) androidx.compose.runtime.withFrameMillis { now = it } }
+    // seconds since the snow appeared, from frame nanos: the uptime in milliseconds as a Float only changes every
+    // few dozen ms, so the flakes moved in steps instead of every frame
+    var sec by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    LaunchedEffect(motion) {
+        if (!motion) return@LaunchedEffect
+        val start = androidx.compose.runtime.withFrameNanos { it } - (sec * 1e9).toLong()
+        while (true) androidx.compose.runtime.withFrameNanos { sec = ((it - start) / 1e9 % 3600.0).toFloat(); now = it / 1_000_000 }
+    }
     val newYear = NewYear.celebrating()
     Canvas(modifier) {
-        val sec = now / 1000f
         val h = size.height
         if (falling) flakes.forEach { f ->
             val y = ((f.phase + sec * f.speed) % 1f) * h

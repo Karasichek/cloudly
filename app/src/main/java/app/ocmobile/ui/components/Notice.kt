@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -63,7 +65,7 @@ fun Notice(
     Column(
         modifier.fillMaxWidth().clip(Oc.round(20.dp))
             .background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f))
-            .border(1.dp, c.border, Oc.round(20.dp)).animateContentSize(tween(140))
+            .border(1.dp, c.border, Oc.round(20.dp)).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
             .padding(start = 14.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

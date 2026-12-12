@@ -162,7 +162,7 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         )
         val http = Graph.api.http.newBuilder().readTimeout(15, TimeUnit.SECONDS).build()
         fun get(path: String): String? = runCatching {
-            http.newCall(Request.Builder().url("http://127.0.0.1:$port$path").header("Authorization", Credentials.basic("opencode", pass)).build())
+            http.newCall(Request.Builder().url("http://127.0.0.1:$port$path").header("Authorization", Credentials.basic("opencode", pass)).build()) // i18n-ignore
                 .execute().use { if (it.isSuccessful) it.body.string() else null }
         }.getOrNull()
         try {

@@ -1,5 +1,9 @@
 package app.ocmobile.ui
 
+import androidx.compose.animation.animateContentSize
+
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -156,8 +160,8 @@ private fun ReplyBanner() {
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 8.dp), contentAlignment = Alignment.TopCenter) {
         AnimatedVisibility(
             shown != null,
-            enter = androidx.compose.animation.fadeIn(tween(120)) + androidx.compose.animation.slideInVertically(tween(160)) { -it },
-            exit = androidx.compose.animation.fadeOut(tween(100)) + androidx.compose.animation.slideOutVertically(tween(140)) { -it / 2 },
+            enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { -it },
+            exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.SMALL, easing = Mo.Out)) { -it / 2 },
         ) {
             val id = last ?: return@AnimatedVisibility
             val title = Graph.chats.session(id)?.displayTitle?.ifBlank { null } ?: "Chat"
@@ -277,7 +281,7 @@ private fun Shell(rt: RuntimeState) {
         ) {
           // tabs at the bottom (Settings → Layout): the screen above them ends where they start, and they
           // step aside while the keyboard is up
-          val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+          val imeUp = app.ocmobile.ui.theme.rememberImeUp()
           val tabsShown = app.ocmobile.ui.components.Tabs.showOn(nav.current) && !imeUp && !drawer.isOpen
           // on home and in a chat the tabs float over the screen like the input, the chat running on under both;
           // elsewhere they stand under the screen, so the end of a list never hides behind them
@@ -306,27 +310,27 @@ private fun Shell(rt: RuntimeState) {
                   transitionSpec = {
                       when {
                           nav.direction == 3 -> androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
-                          nav.direction == 2 -> fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+                          nav.direction == 2 -> fadeIn(tween(Mo.SMALL, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out))
                           // fast: the screen slides in within ~200 ms with a sharp start and a soft stop;
                           // the one underneath moves a quarter of the way (parallax) and dims
-                          nav.direction > 0 -> (slideInHorizontally(tween(210, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { it / 5 } + fadeIn(tween(150))) togetherWith
-                              (slideOutHorizontally(tween(210)) { -it / 4 } + fadeOut(tween(160, delayMillis = 50)))
-                          nav.direction < 0 -> (slideInHorizontally(tween(200, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { -it / 4 } + fadeIn(tween(150))) togetherWith
-                              (slideOutHorizontally(tween(200)) { it / 5 } + fadeOut(tween(110)))
+                          nav.direction > 0 -> (slideInHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { it / 5 } + fadeIn(tween(Mo.SMALL, easing = Mo.Out))) togetherWith
+                              (slideOutHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 4 } + fadeOut(tween(Mo.SMALL, 50, Mo.Out)))
+                          nav.direction < 0 -> (slideInHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 4 } + fadeIn(tween(Mo.SMALL, easing = Mo.Out))) togetherWith
+                              (slideOutHorizontally(tween(Mo.MEDIUM, easing = Mo.Out)) { it / 5 } + fadeOut(tween(Mo.TAP, easing = Mo.Out)))
                           // the new cl0udly design: from the side menu the screen just rises 12dp as it shows, nothing scales
-                          almost -> (fadeIn(tween(150)) + androidx.compose.animation.slideInVertically(tween(150, easing = androidx.compose.animation.core.LinearOutSlowInEasing)) { rise }) togetherWith
-                              fadeOut(tween(100))
+                          almost -> (fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { rise }) togetherWith
+                              fadeOut(tween(Mo.TAP, easing = Mo.Out))
                           // from the side menu (chat → settings and back): the new screen rises a little out of
                           // the old one as it fades in, the old one fades and grows slightly away
-                          else -> (fadeIn(tween(160)) + androidx.compose.animation.scaleIn(tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing), initialScale = 0.95f) +
-                              androidx.compose.animation.slideInVertically(tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 30 }) togetherWith
-                              (fadeOut(tween(110)) + androidx.compose.animation.scaleOut(tween(160), targetScale = 1.03f))
+                          else -> (fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.MEDIUM, easing = Mo.Out), initialScale = 0.95f) +
+                              androidx.compose.animation.slideInVertically(tween(Mo.MEDIUM, easing = Mo.Out)) { it / 30 }) togetherWith
+                              (fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.scaleOut(tween(Mo.SMALL, easing = Mo.Out), targetScale = 1.03f))
                       }
                   },
                   label = "nav",
               ) { r ->
                   // the screen underneath shifts a quarter and dims a little, like a stack of cards
-                  val dim by transition.animateFloat({ tween(210) }, label = "dim") { st ->
+                  val dim by transition.animateFloat({ tween(Mo.MEDIUM, easing = Mo.Out) }, label = "dim") { st ->
                       when {
                           st == androidx.compose.animation.EnterExitState.PostExit && nav.direction == 1 -> 0.22f
                           st == androidx.compose.animation.EnterExitState.PreEnter && nav.direction == -1 -> 0.22f
@@ -346,13 +350,13 @@ private fun Shell(rt: RuntimeState) {
                               val v = vt.calculateVelocity().x
                               scope.launch {
                                   if (back.value > screenW * 0.35f || v > 1200f) {
-                                      back.animateTo(screenW, tween(160, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+                                      back.animateTo(screenW, tween(Mo.SMALL, easing = Mo.Out))
                                       nav.popAfterSwipe()
                                       back.snapTo(0f)
-                                  } else back.animateTo(0f, androidx.compose.animation.core.spring(0.85f, androidx.compose.animation.core.Spring.StiffnessMedium))
+                                  } else back.animateTo(0f, androidx.compose.animation.core.spring(1f, androidx.compose.animation.core.Spring.StiffnessMedium))
                               }
                           },
-                          onDragCancel = { scope.launch { back.animateTo(0f, tween(160)) } },
+                          onDragCancel = { scope.launch { back.animateTo(0f, tween(Mo.SMALL, easing = Mo.Out)) } },
                       ) { change, dx ->
                           change.consume()
                           vt.addPosition(change.uptimeMillis, change.position)
@@ -365,14 +369,14 @@ private fun Shell(rt: RuntimeState) {
           }
               androidx.compose.animation.AnimatedVisibility(
                   floatTabs, Modifier.align(Alignment.BottomCenter),
-                  enter = fadeIn(tween(120)) + androidx.compose.animation.slideInVertically(tween(140)) { it / 3 },
-                  exit = fadeOut(tween(90)) + androidx.compose.animation.slideOutVertically(tween(120)) { it / 3 },
+                  enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 3 },
+                  exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 3 },
               ) { app.ocmobile.ui.components.TabBar(nav, floating = true) }
           }
           androidx.compose.animation.AnimatedVisibility(
               tabsShown && !floatTabs,
-              enter = androidx.compose.animation.expandVertically(tween(140)) + fadeIn(tween(120)),
-              exit = androidx.compose.animation.shrinkVertically(tween(120)) + fadeOut(tween(90)),
+              enter = androidx.compose.animation.expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.SMALL, easing = Mo.Out)),
+              exit = androidx.compose.animation.shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out)),
           ) { app.ocmobile.ui.components.TabBar(nav) }
           }
         }
@@ -419,6 +423,7 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Connectors -> ConnectorsScreen(nav)
         Route.Agents -> AgentsScreen(nav)
         Route.Skills -> SkillsScreen(nav)
+        Route.Instructions -> app.ocmobile.ui.screens.InstructionsScreen(nav)
         is Route.SkillEdit -> app.ocmobile.ui.screens.SkillEditScreen(r.name, nav)
         Route.Server -> ServerScreen(nav)
         Route.ConfigEditor -> ConfigEditorScreen(nav)
@@ -433,10 +438,10 @@ private fun RouteContent(r: Route, nav: Nav, open: () -> Unit) {
         Route.Backup -> app.ocmobile.ui.screens.BackupScreen(nav)
         Route.Team -> app.ocmobile.ui.screens.TeamScreen(nav)
         Route.Integrations -> app.ocmobile.ui.screens.IntegrationsScreen(nav)
+        Route.Reflect -> app.ocmobile.ui.screens.ReflectScreen(nav, open)
         Route.Mascot -> app.ocmobile.ui.screens.MascotRoom(nav)
         Route.MascotSettings -> app.ocmobile.ui.screens.MascotSettings(nav)
         Route.MegaSettings -> app.ocmobile.ui.mega.MegaSettingsScreen(nav)
-        Route.Reflect -> app.ocmobile.ui.screens.ReflectScreen(nav, open)
         Route.Layout -> app.ocmobile.ui.screens.LayoutScreen(nav)
         is Route.Preview -> app.ocmobile.ui.screens.PreviewScreen(r.url, r.sessionId, nav)
     }}
@@ -489,22 +494,28 @@ private fun ServerBanner(rt: RuntimeState) {
     // For a remote device the local server's state doesn't matter; what matters is whether we can reach it.
     val show = !online || (if (remoteId.isNotEmpty()) !connected else rt is RuntimeState.Starting || rt is RuntimeState.Crashed || rt is RuntimeState.Stopped || lost)
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 60.dp), contentAlignment = Alignment.TopCenter) {
-        AnimatedVisibility(show) {
+        // drops in from under the top bar and goes back up there
+        AnimatedVisibility(
+            show,
+            enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 2 },
+            exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.SMALL, easing = Mo.Out)) { -it / 2 },
+        ) {
+            val cloud = Oc.look.id == "cloud" || Oc.almost
             Row(
-                Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill)
+                Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
                     .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
                         if (Graph.paths.localSupported) Graph.runtime.startServer() else Graph.chats.openRequest.value = "route:code"
                     }.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!online) { Ico(app.ocmobile.ui.theme.Ic.Globe, tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
+                if (!online) { if (cloud) app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain) else Ico(app.ocmobile.ui.theme.Ic.Globe, tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
                 else if (remoteId.isNotEmpty()) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting to ${Graph.devices.active()?.name ?: "the computer"}…", size = 14.sp, color = c.textDim) }
                 else if (lost && rt is RuntimeState.Running) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting…", size = 14.sp, color = c.textDim) }
                 else when (rt) {
                     is RuntimeState.Starting -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Starting local server…", size = 14.sp) }
-                    is RuntimeState.Crashed -> Txt("Server crashed — tap to restart", size = 14.sp, color = c.danger)
-                    else -> if (!Graph.paths.localSupported) Txt("This phone can't run OpenCode — tap to connect a computer", size = 14.sp, color = c.textDim)
-                        else Txt("Server stopped — tap to start", size = 14.sp, color = c.textDim)
+                    is RuntimeState.Crashed -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
+                    else -> if (!Graph.paths.localSupported) Txt("This phone can't run OpenCode. Tap to connect a computer", size = 14.sp, color = c.textDim)
+                        else { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Sleep); Spacer(Modifier.width(10.dp)) }; Txt("Server stopped. Tap to start", size = 14.sp, color = c.textDim) }
                 }
             }
         }
@@ -517,8 +528,8 @@ private fun UndoHost() {
     val c = Oc.c
     val u by Graph.chats.undo.collectAsState()
     Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 120.dp), contentAlignment = Alignment.BottomCenter) {
-        AnimatedVisibility(u != null, enter = androidx.compose.animation.fadeIn(tween(120)) + androidx.compose.animation.slideInVertically(tween(160)) { it / 2 },
-            exit = androidx.compose.animation.fadeOut(tween(100))) {
+        AnimatedVisibility(u != null, enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 },
+            exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out))) {
             var last by remember { mutableStateOf(u) }
             if (u != null) last = u
             Row(

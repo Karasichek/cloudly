@@ -39,17 +39,17 @@ You have a persistent memory: plain markdown files in $MEMORY_DIR. It survives b
      * at the start of every chat (ls/cat the index, then cat the shelves), about 4 s on a free model.
      */
     fun snapshot(): String {
-        val index = runCatching { File(dir(), "MEMORY.md").readText().trim() }.getOrDefault("")
+        val index = runCatching { File(dir(), "MEMORY.md").readText().trim() }.getOrDefault("") // i18n-ignore
         val files = shelves().map { it.name to runCatching { it.readText().trim() }.getOrDefault("") }.filter { it.second.isNotEmpty() }
         val whole = files.sumOf { it.second.length } <= INLINE_LIMIT
         return buildString {
-            append("## What you remember\n\n")
-            append("### MEMORY.md\n").append(index.ifEmpty { "(empty)" }).append("\n")
-            if (files.isEmpty()) append("\nNo shelves yet.\n")
+            append("## What you remember\n\n") // i18n-ignore
+            append("### MEMORY.md\n").append(index.ifEmpty { "(empty)" }).append("\n") // i18n-ignore
+            if (files.isEmpty()) append("\nNo shelves yet.\n") // i18n-ignore
             files.forEach { (name, text) ->
                 append("\n### ").append(name).append("\n")
                 if (whole || text.length <= SHELF_LIMIT) append(text).append("\n")
-                else append(text.take(SHELF_LIMIT)).append("\n… (too long to include — open $MEMORY_DIR/").append(name).append(" for the rest)\n")
+                else append(text.take(SHELF_LIMIT)).append("\n… (too long to include — open $MEMORY_DIR/").append(name).append(" for the rest)\n") // i18n-ignore
             }
         }.trim()
     }
@@ -88,15 +88,15 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
         val p = Graph.prefs
         val extra = buildList {
             when (p.memoryMode) {
-                "off" -> add("- Save to memory ONLY when the user explicitly asks you to remember something. Otherwise only read it.")
-                "ask" -> add("- When the user asks you to remember something, save it yourself. When they mention something lasting about themselves without asking (preferences, people, projects, goals, routines, decisions), do not save it yourself: call the remember tool with the fact (one short line in the user's language) and a shelf (a shelf file name without .md). The user sees a \"Remember this?\" card and decides. At most two per reply, never something already remembered, never one-off details or sensitive things.")
+                "off" -> add("- Save to memory ONLY when the user explicitly asks you to remember something. Otherwise only read it.") // i18n-ignore
+                "ask" -> add("- When the user asks you to remember something, save it yourself. When they mention something lasting about themselves without asking (preferences, people, projects, goals, routines, decisions), do not save it yourself: call the remember tool with the fact (one short line in the user's language) and a shelf (a shelf file name without .md). The user sees a \"Remember this?\" card and decides. At most two per reply, never something already remembered, never one-off details or sensitive things.") // i18n-ignore
             }
             val t = p.memoryTopics.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-            if (t.isNotEmpty()) add("- Keep only these shelves: " + t.joinToString(", ") { "$it.md" } + ". Do not create other shelves; put anything else in the closest one or skip it.")
+            if (t.isNotEmpty()) add("- Keep only these shelves: " + t.joinToString(", ") { "$it.md" } + ". Do not create other shelves; put anything else in the closest one or skip it.") // i18n-ignore
         }
-        val base = if (extra.isEmpty()) defaultPrompt else defaultPrompt + "\n\n## Settings chosen by the user\n" + extra.joinToString("\n")
+        val base = if (extra.isEmpty()) defaultPrompt else defaultPrompt + "\n\n## Settings chosen by the user\n" + extra.joinToString("\n") // i18n-ignore
         val custom = p.memoryCustom.trim()
-        return if (custom.isEmpty()) base else base + "\n\n## The user's own instructions for memory\n" + custom
+        return if (custom.isEmpty()) base else base + "\n\n## The user's own instructions for memory\n" + custom // i18n-ignore
     }
 
     /** Facts on a shelf: list lines "- …". */
@@ -119,8 +119,8 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
             f.writeText(head + t.trimEnd() + (if (t.isBlank()) "" else "\n") + "- " + fact.trim().replace("\n", " ") + "\n")
             if (f.name != "MEMORY.md") {
                 val idx = File(dir(), "MEMORY.md")
-                val it = if (idx.exists()) idx.readText() else "# Memory index\n\n"
-                if (!it.contains("(${f.name})")) idx.writeText(it.replace("Nothing saved yet.\n", "").trimEnd() + "\n- [${f.nameWithoutExtension.replace('-', ' ').replaceFirstChar { c -> c.uppercase() }}](${f.name})\n")
+                val it = if (idx.exists()) idx.readText() else "# Memory index\n\n" // i18n-ignore
+                if (!it.contains("(${f.name})")) idx.writeText(it.replace("Nothing saved yet.\n", "").trimEnd() + "\n- [${f.nameWithoutExtension.replace('-', ' ').replaceFirstChar { c -> c.uppercase() }}](${f.name})\n") // i18n-ignore
             }
             sync()
         }
@@ -138,7 +138,7 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
             Graph.paths.host(CHAT_DIR).mkdirs()
             dir().mkdirs()
             val index = File(dir(), "MEMORY.md")
-            if (!index.exists()) index.writeText("# Memory index\n\nNothing saved yet.\n")
+            if (!index.exists()) index.writeText("# Memory index\n\nNothing saved yet.\n") // i18n-ignore
             val f = Graph.paths.globalAgentsMd
             f.parentFile?.mkdirs()
             val old = if (f.exists()) f.readText() else ""
@@ -219,7 +219,7 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
         runCatching {
             dir().mkdirs()
             val f = File(dir(), "inbox.md")
-            val head = if (f.exists()) "" else "Notes added by hand, waiting to be sorted onto shelves.\n\n"
+            val head = if (f.exists()) "" else "Notes added by hand, waiting to be sorted onto shelves.\n\n" // i18n-ignore
             f.appendText(head + "- " + text.trim().replace("\n", " ") + "\n")
         }
     }

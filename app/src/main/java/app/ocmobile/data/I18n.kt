@@ -5,17 +5,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * English, Russian and Brazilian Portuguese. The app is written in English; in another language every text
+ * English and Russian. The app is written in English; in Russian every text
  * shown through [t] is looked up in i18n/<code>.tsv (English, tab, translation), and phrases with numbers
- * or names in them go through patterns (Russian ones below, the others in i18n/<code>.patterns.tsv:
- * regex, tab, replacement). A text without a translation stays English. The computer has the same.
+ * or names in them go through patterns in i18n/<code>.patterns.tsv (regex, tab, replacement). A text
+ * without a translation stays English; tools/i18n_check.py lists those. The computer has the same.
  */
 object I18n {
-    /** "system", "en", "ru" or "pt". Changing it repaints every text at once. */
+    /** "system", "en" or "ru". Changing it repaints every text at once. */
     var lang by mutableStateOf("system")
 
     /** The languages the app speaks besides English. */
-    val supported = listOf("ru", "pt")
+    val supported = listOf("ru")
 
     /** The language in use: the chosen one, or the phone's own when it is one of [supported]; else "en". */
     val code: String get() = (if (lang == "system") java.util.Locale.getDefault().language else lang).takeIf { it in supported } ?: "en"
@@ -23,7 +23,10 @@ object I18n {
     val ru: Boolean get() = code == "ru"
 
     private val dicts = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
-    private fun dict(c: String): Map<String, String> = dicts.getOrPut(c) { lines("$c.tsv").mapNotNull { l -> split(l) }.toMap() }
+    private fun dict(c: String): Map<String, String> = dicts.getOrPut(c) { lines("$c.tsv").mapNotNull { l -> split(l)?.let { (a, b) -> nl(a) to nl(b) } }.toMap() }
+
+    /** A line break inside a text is written as \n in the files. */
+    private fun nl(s: String) = if ("\\n" in s) s.replace("\\n", "\n") else s
 
     /** TSV rows are one line each, so newlines and tabs in a phrase are written as \n and \t. */
     private fun unescape(s: String) = s.replace("\\n", "\n").replace("\\t", "\t")
@@ -158,8 +161,8 @@ object I18n {
     ).map { (a, b) -> Regex("^$a$") to b }
 
     private val otherPatterns = java.util.concurrent.ConcurrentHashMap<String, List<Pair<Regex, String>>>()
-    private fun patterns(c: String): List<Pair<Regex, String>> = if (c == "ru") ruPatterns
-        else otherPatterns.getOrPut(c) { lines("$c.patterns.tsv").mapNotNull { l -> split(l)?.let { (a, b) -> runCatching { Regex("^$a$") to b }.getOrNull() } } }
+    private fun patterns(c: String): List<Pair<Regex, String>> =
+        (if (c == "ru") ruPatterns else emptyList()) + otherPatterns.getOrPut(c) { lines("$c.patterns.tsv").mapNotNull { l -> split(l)?.let { (a, b) -> runCatching { Regex("^$a$") to nl(b) }.getOrNull() } } }
 
     private val cache = object : LinkedHashMap<String, String>(256, 0.75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, String>) = size > 3000
@@ -170,6 +173,9 @@ object I18n {
         val c = code
         if (c == "en" || s.length < 2) return s
         dict(c)[s]?.let { return it }
+        // "Read " and " · asks first" are glued to other text: the key is the words without the spaces around them
+        val core = s.trim()
+        if (core.length != s.length && core.length >= 2) dict(c)[core]?.let { return s.substring(0, s.indexOf(core)) + it + s.substring(s.indexOf(core) + core.length) }
         val key = c + "\u0000" + s
         synchronized(cache) { cache[key]?.let { return it } }
         val out = patterns(c).firstNotNullOfOrNull { (re, to) -> re.find(s)?.let { m -> re.replace(s, to).takeIf { m.value.isNotEmpty() } } } ?: s

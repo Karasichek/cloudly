@@ -36,8 +36,7 @@ fun WinterScreen(nav: Nav) {
             Column(Modifier.alpha(if (prefs.winter) 1f else 0.4f)) {
                 SectionLabel("What stays")
                 SettingsGroup {
-                    Part("Winter icons", "Snowflakes, fir trees and a jingle bell in place of the usual icons", prefs.winterIcons) { prefs.winterIcons = it }
-                    Part("Snow on the input", "A thin layer of snow along the top of the text field", prefs.winterBarSnow) { prefs.winterBarSnow = it }
+                    Part("Winter icons in the app", "Snowflakes, fir trees and a jingle bell in place of the usual icons inside the app", prefs.winterIcons) { prefs.winterIcons = it }
                     Part("Frost while it works", "A line of frost runs round the input while the agent works", prefs.winterFrost) { prefs.winterFrost = it }
                     Part("Falling snow", "Snow falls on the home screen", prefs.winterSnowfall) { prefs.winterSnowfall = it }
                     Part("New Year countdown", "Days, hours, minutes and seconds to 1 January, then a day of fireworks", prefs.winterCountdown) { prefs.winterCountdown = it }

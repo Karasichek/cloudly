@@ -78,7 +78,13 @@ object OutFiles {
     fun find(text: String): List<File> {
         if (Graph.devices.isRemote || '/' !in text) return emptyList()
         val paths = LinkedHashSet<String>()
-        listOf(linkRe, tickRe, lineRe).forEach { re -> re.findAll(text).forEach { paths.add(it.groupValues[1].trimEnd('.', ',', ';', ':')) } }
+        linkRe.findAll(text).forEach { paths.add(it.groupValues[1].trimEnd('.', ',', ';', ':')) }
+        // a path merely named in the text (`/tmp/mkchart.py`, a tool like rsvg-convert) is the agent's own work,
+        // not something for the user: only handouts and what is in the outbox get a card
+        listOf(tickRe, lineRe).forEach { re -> re.findAll(text).forEach { m ->
+            val p = m.groupValues[1].trimEnd('.', ',', ';', ':')
+            if (p.startsWith("$OUTBOX/") || p.substringAfterLast('/').substringAfterLast('.', "").lowercase() in handout) paths.add(p)
+        } }
         return paths.mapNotNull { host(it) }.distinctBy { it.path }.take(8)
     }
 
@@ -243,6 +249,44 @@ fun MediaTile(f: File) {
     }
 }
 
+/**
+ * The file's kind as a small square with its extension in mono ("PDF", "KT"), not a generic page icon:
+ * the same in what you send, what the agent sends and the cards under a reply.
+ */
+@Composable
+fun ExtBadge(name: String, size: androidx.compose.ui.unit.Dp = 40.dp) {
+    val c = Oc.c
+    val ext = name.substringAfterLast('.', "").take(4).uppercase()
+    Box(Modifier.size(size).clip(Oc.round(10.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
+        if (ext.isBlank()) Ico(Ic.File, tint = c.textDim, size = size * 0.5f)
+        else Txt(ext, size = if (ext.length > 3) 10.sp else 11.sp, color = c.textDim, weight = FontWeight.Medium, family = Oc.mono, raw = true, maxLines = 1)
+    }
+}
+
+/**
+ * A file in a message, yours or the agent's: a flat card with a hairline, the kind on the left, the name
+ * and "PDF, 1.2 MB" under it. A tap opens it in the app's viewer (when there is something to open).
+ */
+@Composable
+fun FileChip(name: String, size: Long?, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+    val c = Oc.c
+    val shape = Oc.round(16.dp)
+    val kind = name.substringAfterLast('.', "").uppercase().ifBlank { "FILE" } // i18n-ignore
+    Row(
+        modifier.widthIn(min = 180.dp, max = 300.dp).clip(shape).background(c.surface).border(1.dp, c.border, shape)
+            .then(if (onClick != null) Modifier.tap(scale = 0.98f, onClick = onClick) else Modifier)
+            .padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ExtBadge(name)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f, fill = false)) {
+            Txt(name, size = 15.sp, weight = FontWeight.Medium, maxLines = 1, raw = true)
+            Txt(listOfNotNull(kind, size?.let { OutFiles.human(it) }).joinToString(", "), size = 13.sp, color = c.textDim, maxLines = 1, raw = true)
+        }
+    }
+}
+
 @Composable
 fun FileCard(f: File) {
     val m = OutFiles.mime(f)
@@ -285,11 +329,9 @@ private fun PlainCard(f: File, mime: String) {
     val ctx = LocalContext.current
     CardFrame {
         Row(Modifier.tap(onClick = { FileView.open(ViewSrc.Local(f)) }).padding(start = 12.dp, end = 4.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(Oc.round(10.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
-                Ico(if (mime.contains("zip") || mime.contains("tar") || mime.contains("compressed")) Ic.Archive else Ic.File, tint = c.textDim, size = 20.dp)
-            }
+            ExtBadge(f.name)
             Spacer(Modifier.width(12.dp))
-            TitleBlock(f, f.extension.uppercase().ifBlank { "FILE" } + " · " + OutFiles.human(f.length()), Modifier.weight(1f))
+            TitleBlock(f, f.extension.uppercase().ifBlank { "FILE" } + ", " + OutFiles.human(f.length()), Modifier.weight(1f))
             Actions(f)
         }
     }
@@ -333,7 +375,7 @@ internal fun AudioCard(f: File) {
                     drawRoundRect(c.text, Offset(0f, y - 2.dp.toPx()), Size(size.width * (if (active) progress else 0f), 4.dp.toPx()), CornerRadius(2.dp.toPx()))
                 }
                 Txt(
-                    (if (active && dur > 0) time((progress * dur).toInt()) + " / " else "") + (if (dur > 0) time(dur) else f.extension.uppercase()) + " · " + OutFiles.human(f.length()),
+                    (if (active && dur > 0) time((progress * dur).toInt()) + " / " else "") + (if (dur > 0) time(dur) else f.extension.uppercase()) + ", " + OutFiles.human(f.length()),
                     size = 12.sp, color = c.textDim,
                 )
             }
@@ -438,7 +480,7 @@ private fun RemoteCard(path: String, directory: String?, o: kotlinx.serializatio
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Txt(name, size = 15.sp, weight = FontWeight.Medium, maxLines = 1)
-                Txt(name.substringAfterLast('.').uppercase() + " · " + OutFiles.human(size) + " · on the computer", size = 13.sp, color = c.textDim, maxLines = 1)
+                Txt(name.substringAfterLast('.').uppercase() + ", " + OutFiles.human(size) + ", on the computer", size = 13.sp, color = c.textDim, maxLines = 1) // i18n-ignore
             }
         }
     }

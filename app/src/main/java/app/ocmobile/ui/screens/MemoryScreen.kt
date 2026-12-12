@@ -118,7 +118,6 @@ fun MemoryScreen(nav: Nav) {
                 Memory.dir(), File(ctx.filesDir, "memory-graph-seen"), rev,
                 app.ocmobile.ui.components.GraphColors(c.border, c.text, c.textDim, c.accent, c.text.copy(alpha = 0.75f), c.bg),
                 onSelect = { picked = it },
-                onNew = { app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Pop) },
             )
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 picked?.let { n ->
@@ -146,7 +145,7 @@ fun MemoryScreen(nav: Nav) {
                 UsageBar((bytes / Memory.MAP_LIMIT.toFloat()).coerceIn(0f, 1f))
                 Spacer(Modifier.height(8.dp))
                 Txt(
-                    if (!enabled) "Memory is off — OpenCode neither reads nor saves it"
+                    if (!enabled) "Memory is off: OpenCode neither reads nor saves it"
                     else if (bytes > Memory.MAP_LIMIT) "${kb(bytes)}, too much for every chat: chats get a map of it, and OpenCode opens the shelves it needs"
                     else "${kb(bytes)}, loaded into every chat, so OpenCode answers without opening files",
                     size = 13.sp, color = c.textDim, lineHeight = 18.sp,
@@ -189,7 +188,7 @@ fun MemoryScreen(nav: Nav) {
                 }
             }
             Txt(
-                if (topics.isEmpty()) "Nothing picked — OpenCode files facts on any topic." else "OpenCode keeps only these shelves.",
+                if (topics.isEmpty()) "Nothing picked: OpenCode files facts on any topic." else "OpenCode keeps only these shelves.",
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp), size = 13.sp, color = c.textDim,
             )
 
@@ -225,7 +224,7 @@ fun MemoryScreen(nav: Nav) {
             val notes = remember(rev) { Memory.projectNotes() }
             if (notes.isNotEmpty()) {
                 SectionLabel("Project notes · ${notes.size}")
-                Txt("Not loaded into every chat — OpenCode opens a note when the project comes up.", Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
+                Txt("Not loaded into every chat: OpenCode opens a note when the project comes up.", Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp), size = 13.sp, color = c.textDim, lineHeight = 18.sp)
                 SettingsGroup {
                     notes.forEach { f ->
                         val first = runCatching { f.readLines().drop(1).firstOrNull { it.isNotBlank() } }.getOrNull().orEmpty()
@@ -306,7 +305,7 @@ private fun ShelfSheet(f: File, onClose: () -> Unit, onChanged: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(4.dp))
-                OcTextField(add, { add = it }, placeholder = "Add a fact to ${pretty(f).lowercase()}", singleLine = false)
+                OcTextField(add, { add = it }, placeholder = "Add a fact to ${app.ocmobile.data.I18n.t(pretty(f)).lowercase()}", singleLine = false)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     if (f.name != "MEMORY.md") SmallButton("Delete shelf", { f.delete(); onChanged(); onClose() }, danger = true)
                     SmallButton("Edit as text", { raw = true })

@@ -44,14 +44,14 @@ fun EffortMenu(onPicked: () -> Unit, pad: Dp = 24.dp, mark: @Composable () -> Un
     val testing = Levels.running == "$pid/$mid"
     Column(Modifier.fillMaxWidth()) {
         Txt("How long the model thinks before it answers", Modifier.padding(horizontal = pad, vertical = 10.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp)
-        LevelRow("Auto", "Let the model decide", null, prefs.variant.isBlank(), null, pad, mark) { prefs.variant = ""; onPicked() }
+        LevelRow("Auto", "Let the model decide", null, prefs.variant.isBlank(), null, pad, mark) { prefs.variant = ""; app.ocmobile.data.ChatModels.picked(); onPicked() }
         val names = Levels.ordered(m)
         // while the test runs, every tried level shows, the ones it has just added too
         val shown = if (testing) (names + Levels.TESTED).distinct().sortedBy { n -> Levels.ALL.indexOfFirst { it.id == n } } else names
         shown.forEach { n ->
             val lv = Levels.of(n)
             LevelRow(lv.title, lv.sub.ifBlank { null }, lv.bars, prefs.variant == n, Levels.result(pid, mid, n), pad, mark) {
-                if (!testing) { prefs.variant = n; onPicked() }
+                if (!testing) { prefs.variant = n; app.ocmobile.data.ChatModels.picked(); onPicked() }
             }
         }
         Row(

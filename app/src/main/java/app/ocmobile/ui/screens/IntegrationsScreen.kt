@@ -49,7 +49,7 @@ fun IntegrationsScreen(nav: Nav) {
                 "Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to \"make a Telegram bot integration\" and it appears here.",
                 size = 15.sp, color = c.textDim, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
             )
-            if (list.isEmpty()) Txt("None yet. They live in ~/.config/opencode/integrations inside the environment.", size = 14.sp, color = c.textDim, modifier = Modifier.padding(20.dp))
+            if (list.isEmpty()) app.ocmobile.ui.components.EmptyState(app.ocmobile.ui.theme.Ic.Puzzle, "No integrations yet", "Ask cl0udly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.", Modifier.padding(top = 24.dp))
             else SettingsGroup {
                 list.forEach { i ->
                     SettingsRow(i.name, subtitle = i.description.ifBlank { i.command }, icon = Ic.Bot, chevron = true,
@@ -71,7 +71,7 @@ private fun IntegrationSheet(i: Integrations.Integration, onDone: () -> Unit) {
     OcSheet(onDone, i.name, skipHalf = false) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 28.dp).heightIn(max = 640.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (i.description.isNotBlank()) Txt(i.description, size = 15.sp, color = c.textDim)
-            Txt("Runs: " + i.command, size = 13.sp, color = c.textDim, family = Oc.mono, raw = true)
+            Txt(app.ocmobile.data.I18n.t("Runs:") + " " + i.command, size = 13.sp, color = c.textDim, family = Oc.mono, raw = true)
             i.settings.forEach { s ->
                 Txt(s.label, size = 14.sp, color = c.textDim)
                 OcTextField(values[s.key].orEmpty(), { values[s.key] = it }, placeholder = s.key, password = s.secret, mono = true)

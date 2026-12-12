@@ -53,7 +53,7 @@ class UiThemeTest {
 
     @Test fun lookIdsAndGroupings() {
         assertEquals("cloud", Looks.of("no-such-look").id)
-        assertEquals("kimi", Looks.of("kimi").id)
+        assertEquals("cloud", Looks.of("kimi").id)
         assertTrue("cloud".kimiLike)
         assertTrue("kimi".kimiLike)
         assertFalse("claude".kimiLike)

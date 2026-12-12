@@ -10,7 +10,7 @@ object Speech {
     val languages = listOf(
         "" to "Auto (the language you type in)", "ru-RU" to "Русский", "en-US" to "English", "uk-UA" to "Українська",
         "be-BY" to "Беларуская", "kk-KZ" to "Қазақ", "de-DE" to "Deutsch", "fr-FR" to "Français", "es-ES" to "Español",
-        "it-IT" to "Italiano", "pl-PL" to "Polski", "pt-BR" to "Português", "tr-TR" to "Türkçe", "zh-CN" to "中文", "ja-JP" to "日本語",
+        "it-IT" to "Italiano", "pl-PL" to "Polski", "tr-TR" to "Türkçe", "zh-CN" to "中文", "ja-JP" to "日本語",
     )
 
     fun label(): String = languages.firstOrNull { it.first == Graph.prefs.speechLang }?.second ?: Graph.prefs.speechLang
@@ -67,7 +67,8 @@ object Speech {
     fun applyVoice(tts: android.speech.tts.TextToSpeech, text: String, pitch: Float = 1f) {
         val loc = ttsLocale(text)
         tts.language = loc
-        voicesFor(tts, loc).let { vs -> (vs.firstOrNull { it.name == Graph.prefs.ttsVoice } ?: vs.firstOrNull())?.let { tts.voice = it } }
+        // the most natural voice, or one of the two offered after it; any other voice picked before falls back to the first
+        voicesFor(tts, loc).let { vs -> (vs.take(3).firstOrNull { it.name == Graph.prefs.ttsVoice } ?: vs.firstOrNull())?.let { tts.voice = it } }
         tts.setPitch(pitch)
         tts.setSpeechRate(1f)
     }

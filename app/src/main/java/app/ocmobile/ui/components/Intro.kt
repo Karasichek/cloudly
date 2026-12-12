@@ -232,8 +232,8 @@ private fun TerminalIntro(t: Float) {
             val info = seg(t, 0.72f, 0.86f)
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(color = Color(0xFFFAB283))) { append("Build ") }
-                    withStyle(SpanStyle(color = Color(0xFF808080))) { append("· starting the server on this phone…") }
+                    withStyle(SpanStyle(color = Color(0xFFFAB283))) { append(app.ocmobile.data.I18n.t("Build ")) }
+                    withStyle(SpanStyle(color = Color(0xFF808080))) { append(app.ocmobile.data.I18n.t("· starting the server on this phone…")) }
                 },
                 Modifier.graphicsLayer { alpha = info; translationX = (1 - info) * -12.dp.toPx() },
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 13.sp,

@@ -170,7 +170,7 @@ private fun UpdateBar(r: app.ocmobile.data.Updater.Release, onOpen: () -> Unit) 
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(c.accent))
             Spacer(Modifier.width(10.dp))
-            Txt("${r.name.removePrefix("v").let { "v$it" }} is out", size = 14.sp)
+            Txt("${r.name.removePrefix("v").let { "v$it" }} is out", size = 14.sp) // i18n-ignore
             Spacer(Modifier.width(10.dp))
             Txt("Update", size = 14.sp, color = c.accent, weight = FontWeight.Medium)
         }
@@ -200,7 +200,6 @@ object WhatsNew {
         "0.0.3 beta-2" to listOf(
             "Pages and pictures in Artifacts run right away, the code and more are in ⋮",
             "Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others",
-            "Much more of the app in Portuguese and Russian, notifications too",
             "Updates are found sooner: the app checks when you come back to it",
             "A task cut off by a stopped server can continue by itself (Server settings)",
         ),
@@ -210,7 +209,6 @@ object WhatsNew {
             "Long replies split into cards at each heading, toggle it in the chat's menu",
             "The agent's question pops up like in Claude, with a mic for your own answer",
             "A smoother input: sizes like in Claude, the keyboard always comes up",
-            "Brazilian Portuguese",
             "Files the agent wrote show up in Artifacts even without git",
         ),
         "0.0.2 beta-5" to listOf(
@@ -234,7 +232,6 @@ object WhatsNew {
         ),
         "0.0.2 beta-3" to listOf(
             "Major bug fix: error 413 with Pollinations, crashes, the input hiding a draft",
-            "Reflect: your time with cl0udly over a week, a month or a year",
             "Tabs at the bottom, chats grouped by day, state or folder, a small + menu",
             "A Files button under a reply; folder and branch above the input in code chats",
             "Hold the mic to dictate; code wrap, + and − in changes, text size",

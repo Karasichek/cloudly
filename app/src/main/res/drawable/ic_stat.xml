@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- the status bar icon: cl0udly's pixel cloud with its two eyes cut out (it used to be a terminal prompt) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:pathData="M6,7 L13,12 L6,17" android:strokeColor="#FFFFFF" android:strokeWidth="2.4"
-        android:strokeLineCap="round" android:strokeLineJoin="round" />
-    <path android:pathData="M14,18 L18,18" android:strokeColor="#FFFFFF" android:strokeWidth="2.4" android:strokeLineCap="round" />
+    android:viewportWidth="52" android:viewportHeight="52">
+    <group android:translateX="-28.3" android:translateY="-26.4">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M31.05,46.1H40.5V39.07H70.55V46.1H77.57V65.69H31.05ZM46.29,46.1H50.52V58.23H46.29ZM57.79,46.1H61.96V58.23H57.79Z" />
+    </group>
 </vector>

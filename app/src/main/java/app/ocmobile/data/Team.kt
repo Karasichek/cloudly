@@ -97,7 +97,7 @@ object Team {
         val w = listOf(s.fiveHour, s.week, s.month).filter { it.limit > 0 }
         if (w.isEmpty()) return null
         val official = w.all { it.official }
-        return "Subscription spent so far (${if (official) "from opencode.ai" else "counted by the app"}): " + w.joinToString("; ") {
+        return "Subscription spent so far (${if (official) "from opencode.ai" else "counted by the app"}): " + w.joinToString("; ") { // i18n-ignore
             if (it.official) "${it.label} ${it.percent.toInt()}%"
             else "${it.label} \$${String.format(java.util.Locale.US, "%.2f", it.used)} of \$${String.format(java.util.Locale.US, "%.0f", it.limit)}"
         } + ". When a window is nearly used up, prefer free helpers."
@@ -117,16 +117,16 @@ object Team {
                 put("mode", "subagent")
                 put("description", "${m.name}: ${m.role}".take(300))
                 if (m.provider.isNotBlank() && m.model.isNotBlank()) put("model", "${m.provider}/${m.model}")
-                put("prompt", "You are ${m.name}, a member of a small team led by the main agent. Your role: ${m.role}. " +
-                    "Do only the part you were given, do it well, and finish with a short report of what you did and what you found.")
+                put("prompt", "You are ${m.name}, a member of a small team led by the main agent. Your role: ${m.role}. " + // i18n-ignore
+                    "Do only the part you were given, do it well, and finish with a short report of what you did and what you found.") // i18n-ignore
             }
         }
         "auto" -> pool.ifEmpty { listOf("${prefs.providerId}/${prefs.modelId}") }.associate { ref ->
             slug(label(ref)) to buildJsonObject {
                 put("mode", "subagent")
-                put("description", "General helper on ${label(ref)}. Give it a self-contained part of the task.")
+                put("description", "General helper on ${label(ref)}. Give it a self-contained part of the task.") // i18n-ignore
                 put("model", ref)
-                put("prompt", "You are a helper in a team led by the main agent. Do exactly the part you were given and finish with a short report.")
+                put("prompt", "You are a helper in a team led by the main agent. Do exactly the part you were given and finish with a short report.") // i18n-ignore
             }
         }
         else -> emptyMap()
@@ -211,11 +211,11 @@ object Team {
             "\nThe user approves each helper the first time it is used. Prefer free and subscription helpers; paid ones spend the user's money." +
             (budget()?.let { "\n$it" } ?: "")
         return listOfNotNull(when (mode) {
-            "manual" -> "You lead a team. Split the task and hand parts to these subagents with the task tool " +
-                "(run independent parts in parallel, several task calls in one message), then check and combine their results:\n$names"
-            else -> "You can lead a team of up to $max helpers. First decide whether the task needs help at all — for small tasks do it yourself. " +
-                "If it does, split it into self-contained parts and hand them out with the task tool (several task calls in one message run in parallel). " +
-                "Pick a stronger model for hard parts and a faster one for simple parts. Then check and combine the results. Helpers:\n$names"
+            "manual" -> "You lead a team. Split the task and hand parts to these subagents with the task tool " + // i18n-ignore
+                "(run independent parts in parallel, several task calls in one message), then check and combine their results:\n$names" // i18n-ignore
+            else -> "You can lead a team of up to $max helpers. First decide whether the task needs help at all — for small tasks do it yourself. " + // i18n-ignore
+                "If it does, split it into self-contained parts and hand them out with the task tool (several task calls in one message run in parallel). " + // i18n-ignore
+                "Pick a stronger model for hard parts and a faster one for simple parts. Then check and combine the results. Helpers:\n$names" // i18n-ignore
         }, manage()).joinToString("\n\n")
     }
 }
