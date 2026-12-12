@@ -1,0 +1,71 @@
+name: Баг
+description: Что-то не работает или ведёт себя странно
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо, что сообщаете! Чем точнее детали, тем быстрее получится починить.
+        ⚠️ Не вставляйте токены, ключи и пароли — вырежьте их из логов.
+
+  - type: input
+    id: version
+    attributes:
+      label: Версия cl0udly
+      description: Экран «О приложении» (например, 0.0.3 rc-7).
+    validations:
+      required: true
+
+  - type: dropdown
+    id: abi
+    attributes:
+      label: Устройство / сборка
+      options:
+        - arm64 (локальный runtime на телефоне)
+        - armv7 (только удалённый клиент)
+        - Не знаю
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Режим работы
+      options:
+        - Локальный OpenCode на телефоне
+        - Подключение к компьютеру (remote)
+        - Оба
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Версия Android и модель телефона
+      placeholder: "Android 13, Pixel 7"
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      placeholder: |
+        1. Открыть ...
+        2. Нажать ...
+        3. Вижу ошибку ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Что ожидали
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи или скриншоты
+      description: Без токенов, ключей и паролей. Скриншоты можно перетащить сюда.
+      render: shell

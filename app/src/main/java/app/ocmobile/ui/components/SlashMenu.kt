@@ -43,7 +43,7 @@ import app.ocmobile.ui.theme.Oc
  * Opens on a "/…" word anywhere in the text; picking puts "/name " in its place.
  */
 @Composable
-fun SlashMenu(state: ComposerState, nav: Nav) {
+fun SlashMenu(state: ComposerState, nav: Nav?) {
     val c = Oc.c
     val all by Graph.catalog.commands.collectAsState()
     // the "/…" word under the cursor, anywhere in the text
@@ -79,7 +79,7 @@ fun SlashMenu(state: ComposerState, nav: Nav) {
                 }
             }
             Row(
-                Modifier.fillMaxWidth().tap { state.text = ""; nav.push(Route.Skills) }.padding(horizontal = 14.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().tap { state.text = ""; nav?.push(Route.Skills) }.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { Ico(Ic.Plus, tint = c.textDim, size = 18.dp) }

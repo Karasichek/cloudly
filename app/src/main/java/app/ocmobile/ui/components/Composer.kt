@@ -578,7 +578,7 @@ private fun AttachmentChip(a: Attachment, number: Int?, onOpen: () -> Unit, onEd
 private fun AddSheet(
     onDismiss: () -> Unit,
     sessionId: String?,
-    nav: Nav,
+    nav: Nav?,
     onCamera: () -> Unit,
     onPhotos: () -> Unit,
     onFiles: () -> Unit,

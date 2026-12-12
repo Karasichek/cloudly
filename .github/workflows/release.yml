@@ -13,16 +13,31 @@ on:
 permissions:
   contents: write
 
+# Never cancel a release halfway: a half-published tag is unrecoverable.
+# A re-dispatch for the same tag queues behind the running one instead.
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   # A release candidate is published only when every layer's unit tests pass.
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Release notes present
+        # Every tag needs a notes file: docs/VERSIONING.md. A silent stub is how rc-5 lost its notes.
+        run: |
+          test -f "docs/releases/$TAG.md" || {
+            echo "::error::Missing docs/releases/$TAG.md — add release notes as described in docs/VERSIONING.md before publishing."
+            exit 1
+          }
 
       - uses: actions/setup-java@v4
         with:
@@ -37,6 +52,7 @@ jobs:
   apk:
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
@@ -81,15 +97,15 @@ jobs:
           V7="cl0udly-mobile-$TAG-armv7.apk"
           cp armv7.apk "$V7" && zip -q "$V7.zip" "$V7"
           NOTES="docs/releases/$TAG.md"
-          [ -f "$NOTES" ] || echo "cl0udly $TAG" > "$NOTES"
           # betas go out as full releases, visible as the latest one (not marked pre-release);
           # release candidates (v*-rc-*) are pre-releases and never become "latest"
           PRE=""
           case "$TAG" in *-rc-*) PRE="--prerelease" ;; esac
           NAME="${TAG/-beta-/ beta-}"
+          # Published tags and their assets are immutable (docs/VERSIONING.md): never overwrite.
+          # If a release already exists, the fix for a broken build goes into the next number, not this one.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
-          else
-            gh release create "$TAG" "$APK" $PRE --title "$NAME" --notes-file "$NOTES"
+            echo "::error::Release $TAG is already published. Tags and assets are immutable (docs/VERSIONING.md): publish the next number instead of overwriting."
+            exit 1
           fi
-          gh release upload "$TAG" "$V7.zip" --clobber
+          gh release create "$TAG" "$APK" "$V7.zip" $PRE --title "$NAME" --notes-file "$NOTES"

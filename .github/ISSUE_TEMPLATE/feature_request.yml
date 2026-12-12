@@ -1,0 +1,31 @@
+name: Идея
+description: Предложить улучшение или новую возможность
+title: "[idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за идею! Опишите, что и зачем — так проще понять ценность.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу решает
+      description: Что сейчас неудобно или чего не хватает?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Какой видите результат
+      description: Как это могло бы выглядеть или работать?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+      description: Обходные пути или другие варианты, если есть.

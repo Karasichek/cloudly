@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Документация для разработчиков
+    url: https://github.com/Karasichek/cl0udly-mobile/blob/main/docs/DEVELOPERS.md
+    about: Архитектура, сборка, тесты, API и правила.
+  - name: Свежие сборки
+    url: https://github.com/Karasichek/cl0udly-mobile/releases
+    about: Скачать последний APK (arm64 или armv7).
