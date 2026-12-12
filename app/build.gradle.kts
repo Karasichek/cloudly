@@ -16,8 +16,8 @@ android {
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).
         // The APK is distributed as a file, not through Play.
         targetSdk = 28
-        versionCode = (findProperty("versionCode") as String? ?: "15").toInt()
-        versionName = findProperty("versionName") as String? ?: "0.0.4"
+        versionCode = (findProperty("versionCode") as String? ?: "16").toInt()
+        versionName = findProperty("versionName") as String? ?: "0.0.3-rc-8"
         // -Pabi=armeabi-v7a: a build for 32-bit phones without proot, it only connects to a computer
         ndk { abiFilters += (findProperty("abi") as String? ?: "arm64-v8a") }
     }
