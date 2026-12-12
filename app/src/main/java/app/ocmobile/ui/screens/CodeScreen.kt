@@ -1,5 +1,8 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.kimiLike
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
@@ -140,7 +143,7 @@ fun CodeScreen(nav: Nav, onMenu: () -> Unit) {
                         Modifier.padding(horizontal = 8.dp, vertical = 24.dp), size = 16.sp, color = c.textDim,
                     )
                 }
-                items(list, key = { it.id }) { s -> SessionCard(s, statuses[s.id], needInput, questions.firstOrNull { it.sessionID == s.id }?.let { q -> q.questions.firstOrNull()?.question }, remote, connected, nav) }
+                items(list, key = { it.id }) { s -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { SessionCard(s, statuses[s.id], needInput, questions.firstOrNull { it.sessionID == s.id }?.let { q -> q.questions.firstOrNull()?.question }, remote, connected, nav) }}
             }
         }
         Pill("New session", { nav.push(Route.NewCode) }, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 24.dp).androidNavPad(), icon = Ic.Plus)
@@ -252,7 +255,7 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     OcSheet(onDismiss, "Add device", skipHalf = false) {
         Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Txt("Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:", size = 16.sp, color = c.textDim, lineHeight = 22.sp)
+            Txt("Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:", size = 16.sp, color = c.textDim, lineHeight = 22.sp)
             Txt(QR_COMMAND, Modifier.clip(Oc.round(14.dp)).background(c.codeBg).padding(12.dp), size = 13.sp, family = Oc.mono)
             // ZXing scanner (no Google Play services); the phone's camera app can also open the link
             val scan = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { result ->

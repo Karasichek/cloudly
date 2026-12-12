@@ -219,7 +219,7 @@ object PhoneBridge {
                 put("protocolVersion", params["protocolVersion"] ?: JsonPrimitive("2025-03-26"))
                 putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
                 putJsonObject("serverInfo") { put("name", "opencode-mobile-phone"); put("version", "1.0") }
-                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: reminders, alarms, notifications, the clipboard, photos, location, saving files to Downloads, opening links or previewing a site.")
+                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site.")
             })
             "ping" -> rpcResult(id, JsonObject(emptyMap()))
             "tools/list" -> rpcResult(id, buildJsonObject {
@@ -268,34 +268,6 @@ object PhoneBridge {
                 notify(a.s("title") ?: "OpenCode", a.s("text").orEmpty(), (System.nanoTime() and 0xffffff).toInt())
                 "Shown."
             },
-            Tool("remind", "Reminders", "Remind the user later with a notification. Give either in_minutes or at (24h local time HH:MM, today or tomorrow if it has passed).",
-                schema(listOf("text"), "text" to ("string" to "What to remind about"), "in_minutes" to ("number" to "Minutes from now"), "at" to ("string" to "Local time HH:MM"))) { a ->
-                val text = a.s("text") ?: error("text is required")
-                val cal = Calendar.getInstance()
-                val at = a.s("at"); val mins = a.i("in_minutes")
-                when {
-                    mins != null -> cal.add(Calendar.MINUTE, mins)
-                    at != null -> {
-                        val (h, m) = at.split(":").map { it.trim().toInt() }
-                        cal.set(Calendar.HOUR_OF_DAY, h); cal.set(Calendar.MINUTE, m); cal.set(Calendar.SECOND, 0)
-                        if (cal.timeInMillis <= System.currentTimeMillis()) cal.add(Calendar.DAY_OF_YEAR, 1)
-                    }
-                    else -> error("Give in_minutes or at")
-                }
-                val id = (cal.timeInMillis / 1000).toInt()
-                val pi = PendingIntent.getBroadcast(ctx, id, Intent(ctx, Reminder::class.java).putExtra("text", text).putExtra("id", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-                ctx.getSystemService(AlarmManager::class.java).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
-                "Reminder set for " + SimpleDateFormat("EEE HH:mm", Locale.ENGLISH).format(cal.time) + "."
-            },
-            Tool("set_alarm", "Alarm clock", "Set an alarm in the phone's Clock app.",
-                schema(listOf("hour", "minute"), "hour" to ("integer" to "0–23"), "minute" to ("integer" to "0–59"), "label" to ("string" to "Optional label"))) { a ->
-                needOpen()
-                val i = Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, a.i("hour") ?: error("hour"))
-                    .putExtra(AlarmClock.EXTRA_MINUTES, a.i("minute") ?: 0).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-                    .apply { a.s("label")?.let { putExtra(AlarmClock.EXTRA_MESSAGE, it) } }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                withContext(Dispatchers.Main) { ctx.startActivity(i) }
-                "Alarm set for %02d:%02d.".format(a.i("hour"), a.i("minute") ?: 0)
-            },
             Tool("clipboard_read", "Read clipboard", "Read the text currently on the phone's clipboard.", schema()) {
                 needOpen()
                 withContext(Dispatchers.Main) {
@@ -307,7 +279,6 @@ object PhoneBridge {
                 withContext(Dispatchers.Main) { ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OpenCode", a.s("text").orEmpty())) }
                 "Copied."
             },
-            Tool("location", "Location", "Get the phone's current location (latitude, longitude, accuracy and, when available, the address).", schema()) { location() },
             Tool("take_photo", "Camera", "Open the camera so the user takes a photo; returns the path of the saved JPEG, which you can then read.",
                 schema(emptyList(), "save_to" to ("string" to "Folder to save into (default /root/outbox/photos)"))) { a -> takePhoto(a.s("save_to") ?: "/root/outbox/photos") },
             Tool("save_to_downloads", "Downloads", "Copy a file from this environment into the phone's Downloads folder so the user can open or share it.",
@@ -339,7 +310,6 @@ object PhoneBridge {
                 withContext(Dispatchers.Main) { ctx.startActivity(Intent.createChooser(send, "Share").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 "The share sheet is open."
             },
-            Tool("device_status", "Phone status", "Battery, charging, network, local time and free storage of the phone.", schema()) { status() },
         )
     }
 
@@ -356,30 +326,6 @@ object PhoneBridge {
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, app.ocmobile.MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(id, Notification.Builder(ctx, "phone").setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
             .setStyle(Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build())
-    }
-
-    class Reminder : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = notify("Reminder", i.getStringExtra("text").orEmpty(), i.getIntExtra("id", 1))
-    }
-
-    private suspend fun location(): String {
-        val fine = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val coarse = ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (!fine && !coarse) error("Location is off for OpenCode. Ask the user to allow it in Settings → Phone tools.")
-        val lm = ctx.getSystemService(LocationManager::class.java)
-        val provider = listOf(LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).firstOrNull { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
-            ?: error("Location is turned off on the phone.")
-        @Suppress("MissingPermission")
-        val loc = if (Build.VERSION.SDK_INT >= 30) withTimeoutOrNull(15_000) {
-            suspendCancellableCoroutine<android.location.Location?> { cont -> lm.getCurrentLocation(provider, null, ctx.mainExecutor) { cont.resume(it) } }
-        } else null
-        @Suppress("MissingPermission")
-        val l = loc ?: lm.getLastKnownLocation(provider) ?: error("Could not get a location fix.")
-        val addr = runCatching {
-            @Suppress("DEPRECATION")
-            android.location.Geocoder(ctx, Locale.ENGLISH).getFromLocation(l.latitude, l.longitude, 1)?.firstOrNull()?.getAddressLine(0)
-        }.getOrNull()
-        return "%.6f, %.6f (±%.0f m)".format(Locale.US, l.latitude, l.longitude, l.accuracy) + (addr?.let { "\n$it" } ?: "")
     }
 
     /** Waits for a photo from [PhotoActivity]. */
@@ -413,23 +359,5 @@ object PhoneBridge {
             f.copyTo(File(dir, f.name), overwrite = true)
         }
         return "Saved to Downloads/OpenCode/${f.name}"
-    }
-
-    private fun status(): String {
-        val bm = ctx.getSystemService(BatteryManager::class.java)
-        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        val charging = bm.isCharging
-        val cm = ctx.getSystemService(ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-        val net = when {
-            caps == null -> "offline"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile data"
-            else -> "online"
-        }
-        val free = Graph.paths.host("/").usableSpace / 1_000_000_000.0
-        val now = SimpleDateFormat("EEE d MMM yyyy, HH:mm", Locale.ENGLISH).format(Date())
-        return "Battery $level%" + (if (charging) ", charging" else "") + "\nNetwork: $net\nLocal time: $now (${java.util.TimeZone.getDefault().id})\nFree storage: %.1f GB".format(Locale.US, free) +
-            "\nPhone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
     }
 }

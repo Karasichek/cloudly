@@ -52,7 +52,7 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var kind by remember { mutableStateOf(Kind.OpenAI) }
-    var name by remember { mutableStateOf(if (pollinations) "Pollinations" else "") }
+    var name by remember { mutableStateOf(if (pollinations) "Pollinations" else "") } // i18n-ignore
     var url by remember { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
     var manual by remember { mutableStateOf("") }

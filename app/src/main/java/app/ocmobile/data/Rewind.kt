@@ -44,8 +44,8 @@ object Rewind {
     fun warning(r: Risk, editing: Boolean): List<String> = buildList {
         val later = if (editing) r.messages - 1 else r.messages
         if (later > 0) add("$later ${if (later == 1) "message" else "messages"} after it will be deleted from the chat.")
-        if (r.files.isNotEmpty()) add("Files the agent changed from there go back to how they were: " + r.files.take(6).joinToString(", ") + (if (r.files.size > 6) " and ${r.files.size - 6} more" else "") + ". Your own edits to them since then are lost too.")
-        if (r.commands.isNotEmpty()) add("${r.commands.size} ${if (r.commands.size == 1) "command" else "commands"} it ran can't be undone (installs, git push, deleted files outside the project stay as they are): " + r.commands.take(3).joinToString("; ") { "`$it`" })
+        if (r.files.isNotEmpty()) add("Files the agent changed from there go back to how they were: " + r.files.take(6).joinToString(", ") + (if (r.files.size > 6) " and ${r.files.size - 6} more" else "") + ". Your own edits to them since then are lost too.") // i18n-ignore
+        if (r.commands.isNotEmpty()) add("${r.commands.size} ${if (r.commands.size == 1) "command" else "commands"} it ran can't be undone (installs, git push, deleted files outside the project stay as they are): " + r.commands.take(3).joinToString("; ") { "`$it`" }) // i18n-ignore
         if (r.web > 0) add("Anything it sent to websites stays sent.")
     }
 

@@ -233,6 +233,13 @@ fun MemoryGraphView(
     var selected by remember { mutableIntStateOf(-1) }
     var tick by remember { mutableIntStateOf(0) }
     var wake by remember { mutableIntStateOf(0) }
+    // opening the page: the memory unfolds from you outwards, a wave that reaches the far shelves last
+    val appear = remember { androidx.compose.animation.core.Animatable(0f) }
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    LaunchedEffect(graph != null) {
+        if (graph == null) return@LaunchedEffect
+        if (motion) appear.animateTo(1f, androidx.compose.animation.core.tween(720, easing = androidx.compose.animation.core.LinearEasing)) else appear.snapTo(1f)
+    }
 
     LaunchedEffect(rev) {
         val seen = runCatching { seenFile.readLines().toMutableSet() }.getOrDefault(mutableSetOf())
@@ -340,13 +347,25 @@ fun MemoryGraphView(
             val now = System.currentTimeMillis()
             val sel = selected
             val lit = if (sel >= 0) (g.neighbours(sel) + sel).toSet() else emptySet()
+            // how far each node has come out: the near ones start first, each eases out over 40% of the wave
+            val a0 = appear.value
+            val far = g.nodes.maxOfOrNull { hypot(it.x, it.y) }?.coerceAtLeast(1f) ?: 1f
+            val ev = FloatArray(g.nodes.size) { i ->
+                if (a0 >= 1f) 1f else {
+                    val k = ((a0 - hypot(g.nodes[i].x, g.nodes[i].y) / far * 0.6f) / 0.4f).coerceIn(0f, 1f)
+                    1f - (1f - k) * (1f - k) * (1f - k)
+                }
+            }
+            // a node slides out from the middle of the way to its place
+            fun px(i: Int) = g.nodes[i].x * (0.55f + 0.45f * ev[i])
+            fun py(i: Int) = g.nodes[i].y * (0.55f + 0.45f * ev[i])
             withTransform({ translate(size.width / 2f + pan.x, size.height / 2f + pan.y); scale(scale, scale, Offset.Zero) }) {
                 val w = 1f / scale
                 // each shelf's district: a thin circle round it
                 g.nodes.forEachIndexed { i, n ->
                     if (n.kind != 1) return@forEachIndexed
                     val on = sel >= 0 && (i == sel || g.nodes.getOrNull(sel)?.shelf == i)
-                    drawCircle(if (on) colors.accent.copy(alpha = 0.6f) else colors.line.copy(alpha = 0.7f), n.room, Offset(n.x, n.y), style = Stroke(w))
+                    drawCircle((if (on) colors.accent.copy(alpha = 0.6f) else colors.line.copy(alpha = 0.7f)).let { it.copy(alpha = it.alpha * ev[i]) }, n.room * (0.7f + 0.3f * ev[i]), Offset(px(i), py(i)), style = Stroke(w))
                 }
                 for ((i, j) in g.links) {
                     val a = g.nodes[i]; val b = g.nodes[j]
@@ -358,16 +377,17 @@ fun MemoryGraphView(
                     // from the edge of its district, not through it
                     if (a.kind == 0 || b.kind == 0) {
                         if (!on) continue
-                        val s = if (a.kind == 1) a else b
-                        val d = hypot(s.x, s.y).coerceAtLeast(0.1f)
-                        drawLine(colors.accent, Offset.Zero, Offset(s.x - s.x / d * s.room, s.y - s.y / d * s.room), strokeWidth = (if (on) 1.6f else 1f) * w)
+                        val si = if (a.kind == 1) i else j; val s = g.nodes[si]
+                        val sx = px(si); val sy = py(si)
+                        val d = hypot(sx, sy).coerceAtLeast(0.1f)
+                        drawLine(colors.accent, Offset.Zero, Offset(sx - sx / d * s.room, sy - sy / d * s.room), strokeWidth = (if (on) 1.6f else 1f) * w)
                         continue
                     }
                     // a shelf to its own facts: the district says it already, the lines show for the lit one
                     if (!on) continue
                     drawLine(
                         colors.accent,
-                        Offset(a.x, a.y), Offset(b.x, b.y), strokeWidth = (if (on) 1.6f else 1f) * w,
+                        Offset(px(i), py(i)), Offset(px(j), py(j)), strokeWidth = (if (on) 1.6f else 1f) * w,
                     )
                 }
                 g.nodes.forEachIndexed { i, n ->
@@ -376,10 +396,10 @@ fun MemoryGraphView(
                     // a new fact: pops in, then a thin ring goes out from it twice
                     val age = if (n.born > 0) now - n.born else Long.MAX_VALUE
                     val pop = if (age < 260) (age / 260f).let { 0.4f + 0.6f * it + 0.25f * sin(it * Math.PI.toFloat()) } else 1f
-                    drawCircle(col.copy(alpha = if (dim) 0.25f else 1f), n.r * pop, Offset(n.x, n.y))
+                    drawCircle(col.copy(alpha = (if (dim) 0.25f else 1f) * ev[i]), n.r * pop * ev[i], Offset(px(i), py(i)))
                     if (age < RING_MS) {
                         val k = (age % 1200) / 1200f
-                        drawCircle(colors.accent.copy(alpha = (1f - k) * 0.9f), n.r + 4f + k * 26f, Offset(n.x, n.y), style = Stroke(1.4f * w))
+                        drawCircle(colors.accent.copy(alpha = (1f - k) * 0.9f), n.r + 4f + k * 26f, Offset(px(i), py(i)), style = Stroke(1.4f * w))
                     }
                 }
             }
@@ -395,7 +415,8 @@ fun MemoryGraphView(
                 val n = g.nodes[i]
                 val show = n.kind < 2 || i in lit || scale > 1.4f || (n.born > 0 && now - n.born < RING_MS)
                 if (!show) return@forEach
-                val sx = cx + n.x * scale; val sy = cy + (n.y + n.r) * scale + 3f * scale.coerceAtMost(1f)
+                if (ev[i] < 0.05f) return@forEach
+                val sx = cx + px(i) * scale; val sy = cy + (py(i) + n.r) * scale + 3f * scale.coerceAtMost(1f)
                 if (sx < -260 * density || sx > size.width + 260 * density || sy < -60 * density || sy > size.height) return@forEach
                 val big = i == sel
                 val key = (i.toLong() shl 8) or ((f * 10).toLong() shl 1) or (if (big) 1L else 0L)
@@ -409,7 +430,7 @@ fun MemoryGraphView(
                 val box = androidx.compose.ui.geometry.Rect(sx - t.size.width / 2f - 3f, sy - 1f, sx + t.size.width / 2f + 3f, sy + t.size.height + 1f)
                 if (taken.any { it.overlaps(box) }) return@forEach
                 taken += box
-                drawText(t, color = if (n.kind == 2) colors.dim else colors.text, topLeft = Offset(sx - t.size.width / 2f, sy), alpha = if (sel >= 0 && i !in lit) 0.3f else 1f)
+                drawText(t, color = if (n.kind == 2) colors.dim else colors.text, topLeft = Offset(sx - t.size.width / 2f, sy), alpha = (if (sel >= 0 && i !in lit) 0.3f else 1f) * ev[i])
             }
         }
     }

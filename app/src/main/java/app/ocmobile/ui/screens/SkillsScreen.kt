@@ -109,7 +109,7 @@ fun SkillsScreen(nav: Nav) {
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             runCatching { Skills.import(ctx, uri) }
-                .onSuccess { names -> reload++; Graph.chats.toasts.tryEmit("Added " + names.joinToString { "/$it" }) }
+                .onSuccess { names -> reload++; Graph.chats.toasts.tryEmit("Added " + names.joinToString { "/$it" }) } // i18n-ignore
                 .onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Could not import") }
         }
     }

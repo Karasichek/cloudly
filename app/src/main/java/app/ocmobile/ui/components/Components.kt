@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.kimiLike
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
@@ -44,6 +46,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.semantics.selected
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -160,7 +169,7 @@ internal fun TopBarIcon(icon: ImageVector, tint: Color, size: Dp) {
     val turning = LocalInTopBar.current && icon.name in setOf("menu", "back", "close")
     if (!turning || !app.ocmobile.ui.theme.rememberMotionEnabled()) return Ico(icon, tint = tint, size = size)
     val a = remember(icon) { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(icon) { a.animateTo(1f, tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    LaunchedEffect(icon) { a.animateTo(1f, tween(Mo.MEDIUM, easing = Mo.Out)) }
     Ico(icon, Modifier.graphicsLayer { rotationZ = (1f - a.value) * (if (icon.name == "menu") 90f else -90f); alpha = 0.3f + 0.7f * a.value }, tint = tint, size = size)
 }
 
@@ -173,15 +182,17 @@ fun TopBar(
 ) {
     if (Oc.look.id == "claude") return ClaudeTopBar(title, left, right)
     Box(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 8.dp)) {
-        Box(Modifier.align(Alignment.CenterStart)) { androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) { left?.invoke() } }
         if (title != null) when (Oc.look.id) {
             "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
             else -> if (serif) Heading(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 22.sp)
                 else Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, spacing = (-0.2).sp, maxLines = 1)
         }
-        androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) {
-            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (Oc.look.id.kimiLike) 8.dp else 0.dp), content = right)
-        }
+        // a row, not two layers: the left part (the menu and the model pill) gets the width the right part leaves,
+        // so a long model name ends with "…" instead of sliding under the buttons
+        androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) { Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(end = 8.dp), contentAlignment = Alignment.CenterStart) { left?.invoke() }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (Oc.look.id.kimiLike) 8.dp else 0.dp), content = right)
+        } }
     }
 }
 
@@ -216,7 +227,7 @@ private fun ClaudeTopBar(title: String?, left: @Composable (() -> Unit)?, right:
 @Composable
 internal fun ClaudeCircleBtn(icon: ImageVector, onClick: () -> Unit, tint: Color, contentDescription: String?) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(Oc.c.surfaceHigh).tap(onClick = onClick)
+        Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(Oc.c.surfaceHigh).tap(onClick = onClick)
             .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) { TopBarIcon(icon, tint, 22.dp) }
@@ -246,11 +257,11 @@ fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     val shape = Oc.pill
     val fg = if (filled && danger) androidx.compose.ui.graphics.Color.White else if (filled) c.bg else if (danger) c.danger else c.text
     Box(
-        modifier.clip(shape)
+        modifier.minimumInteractiveComponentSize().clip(shape)
             .then(if (filled) Modifier.background(if (danger) c.danger else c.text) else Modifier.border(1.dp, if (danger) c.danger.copy(alpha = .5f) else c.border, shape))
-            .tap(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp),
+            .tap(onClick = onClick).semantics { role = androidx.compose.ui.semantics.Role.Button }.padding(horizontal = 16.dp, vertical = 9.dp),
         contentAlignment = Alignment.Center,
-    ) { Txt(text, size = 14.sp, color = fg, weight = FontWeight.Medium) }
+    ) { Txt(text, size = 14.sp, color = fg, weight = FontWeight.Medium, maxLines = 1) }
 }
 
 @Composable
@@ -262,9 +273,9 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val toggle = Modifier.toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
     if (Oc.almost) {
         // cl0udly: an ink track with a paper knob when on, an outlined empty track when off
-        val fill by animateColorAsState(if (checked) c.text else Color.Transparent, tween(140), label = "fill")
-        val knob by animateColorAsState(if (checked) c.bg else c.textDim, tween(140), label = "knob")
-        val kx by animateDpAsState(if (checked) 24.dp else 4.dp, tween(140, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "kx")
+        val fill by animateColorAsState(if (checked) c.text else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "fill")
+        val knob by animateColorAsState(if (checked) c.bg else c.textDim, tween(Mo.SMALL, easing = Mo.Out), label = "knob")
+        val kx by animateDpAsState(if (checked) 24.dp else 4.dp, tween(Mo.SMALL, easing = Mo.Out), label = "kx")
         Box(
             Modifier.minimumInteractiveComponentSize().width(54.dp).height(32.dp).clip(CircleShape).background(fill)
                 .border(1.dp, if (checked) c.text else c.border, CircleShape).then(toggle),
@@ -477,7 +488,7 @@ fun OcDialog(
 @Composable
 fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: ImageVector? = null, subtitle: String? = null, badge: String? = null) {
     val c = Oc.c
-    val col = if (selected) c.link else c.text
+    val col by animateColorAsState(if (selected) c.link else c.text, tween(Mo.SMALL, easing = Mo.Out), label = "choice")
     Row(
         Modifier.fillMaxWidth().minimumInteractiveComponentSize().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -490,7 +501,11 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
             }
             if (subtitle != null) Txt(subtitle, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
         }
-        if (selected) Ico(Ic.Check, tint = c.link, size = 24.dp)
+        androidx.compose.animation.AnimatedVisibility(
+            selected,
+            enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.6f),
+            exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)),
+        ) { Ico(Ic.Check, tint = c.link, size = 24.dp) }
     }
 }
 
@@ -556,10 +571,10 @@ fun Monogram(id: String, name: String, size: Dp = 36.dp) {
 }
 
 @Composable
-fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier) {
+fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier, mood: MiniMood = MiniMood.Idle) {
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        // cl0udly: the little cloud instead of a big icon
-        if (Oc.look.id == "cloud") MiniCloudIcon(72.dp) else Ico(icon, tint = Oc.c.textDim, size = 72.dp)
+        // cl0udly: the little cloud instead of a big icon, glancing about, looking, or under its own rain
+        if (Oc.look.id == "cloud" || Oc.almost) MiniCloudIcon(72.dp, mood) else Ico(icon, tint = Oc.c.textDim, size = 72.dp)
         Spacer(Modifier.height(24.dp))
         Txt(title, size = 22.sp, color = Oc.c.textDim, align = TextAlign.Center)
         Spacer(Modifier.height(8.dp))

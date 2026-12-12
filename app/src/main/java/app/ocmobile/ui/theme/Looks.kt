@@ -56,34 +56,6 @@ private fun pal(
 )
 
 object Looks {
-    // Alternative Claude: the new Claude app one to one (colors taken from its screenshots): a near-black
-    // strip on top, the content on a #151515 sheet with rounded corners, #20201f cards, round #2f2f2f
-    // buttons, a one-line input with a white voice button, serif greetings and replies
-    val claude = Look(
-        "claude", "Alternative Claude", "The new Claude app, one to one",
-        pal(true, 0xFF151515, 0xFF20201F, 0xFF2F2F2F, 0xFFF0EFEC, 0xFF9B9A94, 0xFF2E2E2C, 0xFFD97757, 0xFF2A78D6, 0xFF20201F, 0xFF1B1B1A, 0xFF0B2547),
-        pal(false, 0xFFFAF9F5, 0xFFFFFFFF, 0xFFEDEBE4, 0xFF1F1E1D, 0xFF73726C, 0xFFE3E0D6, 0xFFC6613F, 0xFF2A78D6, 0xFFF0EEE6, 0xFFF3F1EA, 0xFFD6E4F7),
-        compact = true, radius = 0.6f,
-    )
-    val terminal = Look("terminal", "OpenCode · Terminal", "Monospace, square corners, like the TUI", TerminalDark, TerminalLight, frame = "terminal")
-    val desktop = Look("desktop", "OpenCode · Desktop", "Flat panels and Inter, like the desktop app", DesktopDark, DesktopLight, frame = "desktop")
-
-    // ChatGPT (taken from the phone): pure black, #303030 buttons, blue voice button, one-line input
-    val chatgpt = Look(
-        "chatgpt", "ChatGPT", "Pure black, one-line input, blue voice button",
-        pal(true, 0xFF000000, 0xFF1F1F1F, 0xFF303030, 0xFFECECEC, 0xFFAFAFAF, 0xFF3A3A3A, 0xFF3B6FF5, 0xFF5E9BFF, 0xFF303030, 0xFF171717, 0xFF132447),
-        pal(false, 0xFFFFFFFF, 0xFFF4F4F4, 0xFFE9E9E9, 0xFF0D0D0D, 0xFF6E6E6E, 0xFFE5E5E5, 0xFF3B6FF5, 0xFF2F64E8, 0xFFF4F4F4, 0xFFF4F4F4, 0xFFDDE7FE),
-        compact = true, sendColor = { it.accent },
-    )
-
-    // Kimi (taken from the phone): graphite #111, round #292929 buttons, light blue mascot
-    val kimi = Look(
-        "kimi", "Kimi", "Graphite, round buttons, a little blue mascot",
-        pal(true, 0xFF111111, 0xFF1C1C1C, 0xFF292929, 0xFFEDEDED, 0xFF9A9A9A, 0xFF2A2A2A, 0xFF3D8BFF, 0xFF5AA0FF, 0xFF292929, 0xFF181818, 0xFF102540),
-        pal(false, 0xFFFFFFFF, 0xFFF5F5F5, 0xFFEBEBEB, 0xFF141414, 0xFF808080, 0xFFE6E6E6, 0xFF1677FF, 0xFF1677FF, 0xFFF2F3F5, 0xFFF5F5F5, 0xFFDDEBFF),
-        compact = true,
-    )
-
     // cl0udly, the new design (almost): warm paper and near-black ink, flat sheets with 1px lines, no
     // accent color of its own. The pixel cloud mascot stays as it is; everything around it is plain.
     val cloud = Look(
@@ -104,7 +76,7 @@ object Looks {
         compact = true,
     )
 
-    val all = listOf(cloud, claude, terminal, desktop, chatgpt, kimi)
+    val all = listOf(cloud)
     fun of(id: String): Look = all.firstOrNull { it.id == id }?.let { if (it === cloud && classic) cloudClassic else it } ?: of("cloud")
     /** cl0udly in its classic pixel design. */
     val classic: Boolean get() = app.ocmobile.Graph.isPrefsReady() && app.ocmobile.Graph.prefs.cloudStyle == "classic"
@@ -133,23 +105,6 @@ fun androidx.compose.ui.Modifier.screenBackdrop(variant: String): androidx.compo
 @androidx.compose.runtime.Composable
 fun androidx.compose.ui.Modifier.lookBackdrop(home: Boolean = false): androidx.compose.ui.Modifier {
     val c = Oc.c
-    // your own picture behind the chat, covered by the background color so the text stays readable
-    val pic = app.ocmobile.Graph.prefs.chatBackground
-    if (!home && pic.isNotBlank()) {
-        val img = androidx.compose.runtime.remember(pic) {
-            runCatching {
-                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                android.graphics.BitmapFactory.decodeFile(pic, o)
-                // about screen size is enough: a full photo would take tens of MB
-                var s = 1; while (o.outWidth / (s * 2) >= 1080 && o.outHeight / (s * 2) >= 1080) s *= 2
-                android.graphics.BitmapFactory.decodeFile(pic, android.graphics.BitmapFactory.Options().apply { inSampleSize = s })?.asImageBitmap()
-            }.getOrNull()
-        }
-        if (img != null) {
-            val dim = (app.ocmobile.Graph.prefs.chatBgDim.toIntOrNull() ?: 70).coerceIn(0, 90) / 100f
-            return this.background(c.bg).drawBehind { coverImage(img); drawRect(c.bg.copy(alpha = dim)) }
-        }
-    }
     // cl0udly: on home and in chat the clouds are only at the top, the input area stays clean
     if (Oc.look.id == "cloud" && Looks.classic) return with(app.ocmobile.ui.components.CloudBackdrop) { backdrop(c.bg, c.isDark, if (home) "home" else "chat", topOnly = true) }
     return this.background(c.bg)

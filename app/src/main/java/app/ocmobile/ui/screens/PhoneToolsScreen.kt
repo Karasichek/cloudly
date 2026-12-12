@@ -52,15 +52,13 @@ fun PhoneToolsScreen(nav: Nav) {
     LaunchedEffect(prefs.phoneTools, rev) {
         status = runCatching { Graph.api.mcpStatus().obj(PhoneBridge.NAME)?.str("status") }.getOrNull()
     }
-    val located = ctx.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { rev++ }
     val off = prefs.phoneToolsOff.split(',').filter { it.isNotBlank() }.toSet()
 
     Column(Modifier.fillMaxSize().screenBackdrop("PhoneToolsScreen1")) {
         TopBar("Phone tools", left = { IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             Txt(
-                "OpenCode runs on this phone, so it can also act on it: remind you, set an alarm, read or fill the clipboard, take a photo, find where you are, put files into Downloads and show the sites it builds.",
+                "OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links and show the sites it builds.",
                 Modifier.padding(horizontal = 20.dp).padding(bottom = 14.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
             )
             SettingsGroup {
@@ -75,9 +73,6 @@ fun PhoneToolsScreen(nav: Nav) {
                     },
                     trailing = { OcSwitch(prefs.phoneTools) { prefs.phoneTools = it; scope.launch { PhoneBridge.register(); rev++ } } },
                 )
-                if (!located) SettingsRow("Allow location", subtitle = "Needed for the location tool", icon = Ic.Pin, chevron = true, onClick = {
-                    askLocation.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-                })
             }
             if (prefs.phoneTools) {
                 SectionLabel("Tools")

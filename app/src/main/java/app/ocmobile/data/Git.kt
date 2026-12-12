@@ -41,7 +41,7 @@ object Git {
 
     suspend fun status(dir: String): Status {
         val (code, out) = run(dir, "status", "--porcelain=v1", "-b")
-        if (code != 0) return Status(false, "", 0, 0, emptyList(), out.trim().takeIf { !it.contains("not a git repository") })
+        if (code != 0) return Status(false, "", 0, 0, emptyList(), out.trim().takeIf { !it.contains("not a git repository") }) // i18n-ignore
         val lines = out.lines().filter { it.isNotBlank() }
         val head = lines.firstOrNull { it.startsWith("## ") }?.removePrefix("## ").orEmpty()
         val branch = head.substringBefore("...").substringBefore(" ").ifBlank { "HEAD" }
@@ -77,7 +77,7 @@ object Git {
     /** A first try at a message from the changed files, for the user to edit. */
     fun suggest(s: Status): String = when {
         s.files.isEmpty() -> ""
-        s.files.size == 1 -> "Update " + s.files[0].first.substringAfterLast('/')
+        s.files.size == 1 -> "Update " + s.files[0].first.substringAfterLast('/') // i18n-ignore
         else -> "Update " + s.files.take(3).joinToString(", ") { it.first.substringAfterLast('/') } + (if (s.files.size > 3) " and ${s.files.size - 3} more" else "")
     }
 }

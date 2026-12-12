@@ -98,7 +98,7 @@ fun LoginScreen(nav: Nav) {
             Rise(shown, 1) { Heading("Code and chat, right on your phone", size = 28.sp, align = TextAlign.Center) }
             Spacer(Modifier.height(12.dp))
             Rise(shown, 2) {
-                Txt("Free models work without an account. Sign in to add more models — your keys and memory stay on this phone.", size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
+                Txt("Free models work without an account. Sign in to add more models: your keys and memory stay on this phone.", size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -108,7 +110,7 @@ fun MagnetSheet(
             fun close(after: () -> Unit = {}) {
                 if (closing) return
                 closing = true
-                scope.launch { pos.animateTo(h, if (motion) tween(170) else tween(0)); onDismiss(); after() }
+                scope.launch { pos.animateTo(h, if (motion) tween(Mo.SMALL, easing = Mo.Out) else tween(0)); onDismiss(); after() }
             }
             androidx.activity.compose.BackHandler { if (onBack != null) onBack() else close() }
 
@@ -137,7 +139,7 @@ fun MagnetSheet(
                 val target = anchors.minByOrNull { abs(it - aim) } ?: full
                 raw = target; stuck = target; rest = anchors.indexOf(target)
                 // a stiff spring with a little give: it lands like it was pulled in
-                scope.launch { pos.animateTo(target, spring(dampingRatio = 0.8f, stiffness = 700f), initialVelocity = v) }
+                scope.launch { pos.animateTo(target, spring(dampingRatio = 1f, stiffness = 700f), initialVelocity = v) }
             }
 
             // opening, and later whenever the places move (content grew, a sub-page, the keyboard): glide along
@@ -149,8 +151,8 @@ fun MagnetSheet(
                 raw = target; stuck = target
                 when {
                     !motion -> pos.snapTo(target)
-                    first -> pos.animateTo(target, spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow))
-                    else -> pos.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 900f))
+                    first -> pos.animateTo(target, spring(dampingRatio = 1f, stiffness = 700f))
+                    else -> pos.animateTo(target, spring(dampingRatio = 1f, stiffness = 900f))
                 }
             }
 

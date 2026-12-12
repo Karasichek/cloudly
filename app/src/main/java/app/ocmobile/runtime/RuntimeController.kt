@@ -81,7 +81,7 @@ class RuntimeController(
                 step("Unpacking Ubuntu", 0f)
                 paths.rootfs.deleteRecursively()
                 val r = TarExtractor.extract(tgz, paths.rootfs) { d, t -> step("Unpacking Ubuntu", frac(d, t)) }
-                logLine("rootfs: ${r.files} files, skipped ${r.skipped}")
+                logLine("rootfs: ${r.files} files, skipped ${r.skipped}") // i18n-ignore
                 configureRootfs()
                 tgz.delete()
             }
@@ -100,11 +100,24 @@ class RuntimeController(
             prefs.runtimeReady = true
             state.value = RuntimeState.Stopped
         } catch (e: Throwable) {
-            logLine("Install failed: ${e.message}")
+            logLine("Install failed: ${e.message}") // i18n-ignore
             state.value = RuntimeState.InstallFailed(e.message ?: e.javaClass.simpleName)
         } finally {
             installing = false
         }
+    }
+
+    /**
+     * OpenCode broke (a damaged binary, an update cut off): download it again over the old one. Only the program
+     * is replaced; Ubuntu and everything under /root (chats, projects, sign-ins, memory) stay as they are.
+     */
+    suspend fun reinstallOpencode() = withContext(Dispatchers.IO) {
+        if (installing || !paths.localSupported) return@withContext
+        stopServer()
+        kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
+        logLine("Reinstalling OpenCode, chats and projects stay") // i18n-ignore
+        install()
+        if (state.value is RuntimeState.Stopped) startServer()
     }
 
     private fun OC_URL_OR(v: String) = ocUrl(v)
@@ -142,7 +155,7 @@ class RuntimeController(
             code = second.first; out = second.second
             if (code != 0 || !Regex("\\d+\\.\\d+\\.\\d+").containsMatchIn(out)) {
                 prefs.noSeccomp = false
-                error("opencode does not start in proot (code $code): ${out.trim().takeLast(400)}")
+                error("opencode does not start in proot (code $code): ${out.trim().takeLast(400)}") // i18n-ignore
             }
         }
         logLine("opencode: ${out.trim()}")
@@ -155,7 +168,7 @@ class RuntimeController(
             f.delete()
             f.writeText(text)
         }
-        w("/etc/resolv.conf", "nameserver 1.1.1.1\nnameserver 8.8.8.8\n")
+        Dns.write(paths, Dns.servers(app))
         w("/etc/hosts", "127.0.0.1 localhost\n::1 localhost ip6-localhost\n")
         w("/etc/hostname", "opencode-mobile\n")
         // apt inside proot can't drop privileges to the _apt user. The rest keeps the image small:
@@ -213,6 +226,7 @@ class RuntimeController(
         tidy()
         stopRequested = false
         Storage.slimApt(paths)
+        Dns.watch(app, paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
         while (isActive && !stopRequested) {
@@ -277,7 +291,7 @@ class RuntimeController(
                         delay(15_000)
                         val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { localHealthVersion() != null } }.getOrDefault(false)
                         bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break }
+                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -292,7 +306,7 @@ class RuntimeController(
             }
             if (stopRequested) break
             val code = runCatching { p.exitValue() }.getOrDefault(-1)
-            logLine("Server exited (code $code)")
+            logLine("Server exited (code $code)") // i18n-ignore
             val now = System.currentTimeMillis()
             if (now - windowStart > 120_000) { failures = 0; windowStart = now }
             failures++
@@ -324,7 +338,7 @@ class RuntimeController(
             if (pid == me) return@forEach
             val args = runCatching { File(d, "cmdline").readText().split('\u0000') }.getOrNull() ?: return@forEach
             if ("serve" in args && "--hostname" in args && args.windowed(2).any { it[0] == "--port" && it[1] == port }) {
-                logLine("Stopping a server left from before (pid $pid)")
+                logLine("Stopping a server left from before (pid $pid)") // i18n-ignore
                 android.os.Process.sendSignal(pid, 9)
             }
         }
@@ -352,7 +366,7 @@ class RuntimeController(
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }
-            if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); kill(p) }
+            if (process === p && p.isAlive) { logLine("Server did not answer after the app came back, restarting"); kill(p) } // i18n-ignore
         }
     }
 
@@ -430,7 +444,7 @@ class RuntimeController(
      */
     suspend fun installDevTools(compilers: Boolean = false, onLine: (String) -> Unit): Int {
         Storage.slimApt(paths)
-        val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3"
+        val pkgs = if (compilers) "build-essential" else "git ripgrep curl ca-certificates openssh-client unzip less nano python3" // i18n-ignore
         val script = "rm -rf /var/lib/apt/lists/* && apt-get update && apt-get install -y --no-install-recommends $pkgs; rc=\$?; apt-get clean; exit \$rc"
         return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }

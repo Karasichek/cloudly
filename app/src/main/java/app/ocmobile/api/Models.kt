@@ -84,12 +84,19 @@ data class MessageInfo(
     val model: ModelRef? = null,
     val agent: String? = null,
     val mode: String? = null,
+    /**
+     * On the reply that holds the summary written by /compact (or by auto-compaction) it is `true`; on a message
+     * of yours the server sends an object here ({"diffs": […]}), so it is kept as raw JSON. See [isSummary].
+     */
+    val summary: kotlinx.serialization.json.JsonElement? = null,
     val cost: Double? = null,
     val tokens: Tokens? = null,
     val finish: String? = null,
     val error: JsonObject? = null,
 ) {
     val isUser get() = role == "user"
+    /** The summary of a compacted chat (only `true` counts: a message of yours carries an object in [summary]). */
+    val isSummary get() = (summary as? kotlinx.serialization.json.JsonPrimitive)?.content == "true" || mode == "compaction"
     val modelName get() = modelID ?: model?.model
     val providerName get() = providerID ?: model?.providerID
     val errorMessage: String?

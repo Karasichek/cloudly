@@ -12,7 +12,7 @@ import java.io.File
 object Vault {
     private val root get() = File(Graph.paths.rootfs.parentFile, "vault")
     private const val AUTH = "root/.local/share/opencode/auth.json"
-    private const val RULES = "root/.config/opencode/AGENTS.md"
+    private const val RULES = "root/.config/opencode/AGENTS.md" // i18n-ignore
     private const val CONFIG = "root/.config/opencode/opencode.jsonc"
     private const val MEMORY = "root/memory"
 

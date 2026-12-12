@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -86,7 +88,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
         wasRunning = running
     }
     // the chevron turns with a little spring; quick, like the rest of the app
-    val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, androidx.compose.animation.core.spring(0.8f, androidx.compose.animation.core.Spring.StiffnessMedium), label = "steps")
+    val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out), label = "steps")
     Column {
         // the main way to open the steps: a full 48 dp row, brighter than a caption
         Row(
@@ -94,8 +96,8 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedContent(richSummary(parts), label = "sum", modifier = Modifier.weight(1f, fill = false), transitionSpec = {
-                (fadeIn(tween(96)) + androidx.compose.animation.slideInVertically(tween(120)) { it / 2 }) togetherWith
-                    (fadeOut(tween(60)) + androidx.compose.animation.slideOutVertically(tween(84)) { -it / 2 })
+                (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.SMALL, easing = Mo.Out)) { it / 2 }) togetherWith
+                    (fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.TAP, easing = Mo.Out)) { -it / 2 })
             }) { t -> Text(t, color = c.text.copy(alpha = 0.72f), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             Spacer(Modifier.width(6.dp))
             Ico(Ic.ChevronRight, tint = c.text.copy(alpha = 0.72f), size = 18.dp, modifier = Modifier.graphicsLayer { rotationZ = rot })
@@ -103,13 +105,13 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
         }
         // collapsed while a command runs: its terminal is visible right away
         val liveCmd = parts.lastOrNull { it.raw.str("tool") == "bash" && it.statusOf().let { s -> s == "running" || s == "pending" } }
-        AnimatedVisibility(liveCmd != null && !open, enter = expandVertically(tween(132)) + fadeIn(tween(108)), exit = shrinkVertically(tween(132)) + fadeOut(tween(72))) {
+        AnimatedVisibility(liveCmd != null && !open, enter = expandVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeIn(tween(Mo.TAP, easing = Mo.Out)), exit = shrinkVertically(tween(Mo.SMALL, easing = Mo.Out)) + fadeOut(tween(Mo.TAP, easing = Mo.Out))) {
             liveCmd?.let { Box(Modifier.padding(top = 8.dp)) { CommandView(it) } }
         }
         AnimatedVisibility(
             open,
-            enter = fadeIn(tween(96)) + expandVertically(androidx.compose.animation.core.spring(0.8f, androidx.compose.animation.core.Spring.StiffnessMedium)),
-            exit = fadeOut(tween(60)) + shrinkVertically(androidx.compose.animation.core.spring(0.8f, androidx.compose.animation.core.Spring.StiffnessMedium)),
+            enter = fadeIn(tween(Mo.TAP, easing = Mo.Out)) + expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
+            exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
         ) {
             Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))) {
                 parts.forEachIndexed { i, p ->
@@ -166,7 +168,7 @@ private fun fileOf(p: Part): String? = p.raw.obj("state")?.obj("input")?.firstSt
 @Composable
 private fun StepIn(animate: Boolean, content: @Composable () -> Unit) {
     val p = remember { Animatable(if (animate) 0f else 1f) }
-    LaunchedEffect(Unit) { if (animate) p.animateTo(1f, tween(90, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { if (animate) p.animateTo(1f, tween(Mo.TAP, easing = Mo.Out)) }
     Box(Modifier.graphicsLayer { alpha = p.value; translationY = (1f - p.value) * 14f }) { content() }
 }
 
@@ -189,7 +191,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
     val status = p.statusOf()
     val live = status == "running" || status == "pending"
     var open by remember { mutableStateOf(false) }
-    val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, tween(108), label = "row")
+    val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, tween(Mo.TAP, easing = Mo.Out), label = "row")
     val label = androidx.compose.ui.text.buildAnnotatedString {
         fun file(f: String) = withStyle(androidx.compose.ui.text.SpanStyle(color = c.text)) { append(f) }
         when {
@@ -208,14 +210,14 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
             else -> append(name.replaceFirstChar { it.uppercase() } + toolSummary(input).let { if (it.isBlank()) "" else " $it" })
         }
     }
-    Column(Modifier.fillMaxWidth().animateContentSize(tween(132))) {
+    Column(Modifier.fillMaxWidth().animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = c.textDim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(4.dp))
             Ico(Ic.ChevronRight, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(rot))
             Spacer(Modifier.width(8.dp))
             AnimatedContent(when { live -> 0; status == "error" -> 2; else -> 1 }, label = "st", transitionSpec = {
-                (fadeIn(tween(108)) + scaleIn(tween(144), initialScale = 0.5f)) togetherWith fadeOut(tween(54))
+                (fadeIn(tween(Mo.TAP, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.5f)) togetherWith fadeOut(tween(Mo.TAP, easing = Mo.Out))
             }) { s ->
                 when (s) {
                     0 -> Spinner(12.dp, color = c.accent, stroke = 1.5.dp)
@@ -225,7 +227,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
             }
         }
         // a running command expands by itself: you can see what's happening
-        AnimatedVisibility(open || (name == "bash" && live), enter = fadeIn(tween(84)) + expandVertically(tween(132)), exit = fadeOut(tween(54)) + shrinkVertically(tween(108))) {
+        AnimatedVisibility(open || (name == "bash" && live), enter = fadeIn(tween(Mo.TAP, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.TAP, easing = Mo.Out))) {
             Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     p.type == "reasoning" -> Txt(p.text.trim(), size = 14.sp, color = c.textDim, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 2.dp))
@@ -237,7 +239,7 @@ private fun StepRow(p: Part, onImage: (String) -> Unit) {
                         OutputBox(st?.str("output").orEmpty())
                         st?.arr("attachments")?.forEach { a ->
                             val o = a as? JsonObject ?: return@forEach
-                            if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> app.ocmobile.ui.components.ImageThumb(u, 200.dp, { onImage(u) }) }
+                            if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                         }
                     }
                 }
@@ -283,7 +285,7 @@ private fun CommandView(p: Part) {
 private fun OutputBox(text: String, live: Boolean = false, bad: Boolean = false) {
     val c = Oc.c
     val v = rememberScrollState()
-    val shown = remember(text) { text.take(20_000).let { if (text.length > 20_000) "$it\n… (${text.length - 20_000} more chars)" else it } }
+    val shown = remember(text) { text.take(20_000).let { if (text.length > 20_000) "$it\n… (${text.length - 20_000} more chars)" else it } } // i18n-ignore
     LaunchedEffect(shown, live) { if (live) v.animateScrollTo(v.maxValue) }
     Box(
         Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).background(c.bg)

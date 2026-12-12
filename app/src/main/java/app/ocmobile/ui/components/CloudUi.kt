@@ -346,7 +346,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 val scale = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
                 lowBattery = !now && lvl in 0 until scale * 15 / 100
                 if (plugged == false && now) {
-                    lastTouch = System.currentTimeMillis(); haptic(); app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Tap); set(CloudMood.Happy, 1500); boing(0.8f)
+                    lastTouch = System.currentTimeMillis(); haptic(); set(CloudMood.Happy, 1500); boing(0.8f)
                     bit('z', 0.78f); bit('z', 0.78f, 450); bit('z', 0.78f, 900)
                 }
                 plugged = now
@@ -501,7 +501,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                         if (nd != dir && run > size.width * 0.12f) {
                             turns++; run = 0f
                             if (turns >= 2) {
-                                if (mood != CloudMood.Love) { haptic(); app.ocmobile.data.Sounds.play(app.ocmobile.data.Sounds.S.Pet); onReact?.invoke("pet"); Graph.prefs.petCount = ((Graph.prefs.petCount.toIntOrNull() ?: 0) + 1).toString() }
+                                if (mood != CloudMood.Love) { haptic(); onReact?.invoke("pet"); Graph.prefs.petCount = ((Graph.prefs.petCount.toIntOrNull() ?: 0) + 1).toString() }
                                 set(CloudMood.Love, 1600); heart()
                             }
                         }
@@ -1130,6 +1130,59 @@ fun MiniCloudIcon(size: androidx.compose.ui.unit.Dp) {
     val ink = miniInk()
     Canvas(Modifier.size(width = size, height = size * 7f / 12f)) {
         drawMini(ink, 0, 0, this.size.width / 12f)
+    }
+}
+
+/** What the little cloud in an empty screen or an error is doing: only its eyes and a few pixels around it move. */
+enum class MiniMood {
+    /** Nothing here yet: it glances aside now and then and blinks. */
+    Idle,
+    /** Nothing found: the eyes go side to side, looking. */
+    Search,
+    /** No network, something broke: a squint and a little rain falling from it. */
+    Rain,
+    /** The server stopped: eyes shut, a "z" rising. */
+    Sleep,
+}
+
+/** The mini cloud with a reaction; the body never changes, only the eyes and the pixels around it. */
+@Composable
+fun MiniCloudIcon(size: androidx.compose.ui.unit.Dp, mood: MiniMood) {
+    val ink = miniInk()
+    val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
+    var tick by remember { mutableIntStateOf(0) }
+    if (motion) app.ocmobile.ui.theme.WhileStarted(mood) { while (true) { kotlinx.coroutines.delay(if (mood == MiniMood.Rain) 130L else 160L); tick++ } }
+    // the body is 12 × 7 cells; rain needs 3 rows below it, the "z" 3 rows above
+    val rows = when (mood) { MiniMood.Rain, MiniMood.Sleep -> 10f; else -> 7f }
+    Canvas(Modifier.size(width = size, height = size * rows / 12f)) {
+        val px = this.size.width / 12f
+        val t = tick
+        when (mood) {
+            MiniMood.Idle -> {
+                val cyc = t % 44
+                val dx = when (cyc) { in 12..18 -> -1; in 28..34 -> 1; else -> 0 }
+                drawMini(ink, 0, 0, px, eyeDx = dx, eyes = if (cyc == 22 || cyc == 40) 1 else 3)
+            }
+            MiniMood.Search -> {
+                val seq = intArrayOf(-1, -1, -1, -1, 0, 1, 1, 1, 1, 0)
+                drawMini(ink, 0, 0, px, eyeDx = seq[(t / 2) % seq.size])
+            }
+            MiniMood.Rain -> {
+                drawMini(ink, 0, 0, px, eyes = 2)
+                // three drops, each falling its own way down the three rows under the cloud
+                for (i in 0 until 3) {
+                    val y = 7 + (t + i * 3) % 4
+                    if (y < 10) cell(3 + i * 3, y, px, ink.accent)
+                }
+            }
+            MiniMood.Sleep -> {
+                drawMini(ink, 0, 3, px, eyes = 1)
+                // a pixel "z" above its right side, there for a while, then gone for a breath
+                if ((t / 4) % 3 != 2) {
+                    cell(9, 0, px, ink.dim, w = 3); cell(10, 1, px, ink.dim); cell(9, 2, px, ink.dim, w = 3)
+                }
+            }
+        }
     }
 }
 

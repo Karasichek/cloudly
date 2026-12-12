@@ -137,7 +137,7 @@ object Updater {
         val m = e.message.orEmpty()
         return when {
             m.contains("403") || m.contains("429") -> "GitHub limits how often a network can check. Try again in an hour."
-            m.contains("HTTP 5") -> "GitHub is having trouble right now. Try again later."
+            m.contains("HTTP 5") -> "GitHub is having trouble right now. Try again later." // i18n-ignore
             e is java.net.UnknownHostException || e is java.net.SocketTimeoutException || e is java.io.IOException -> "No connection to GitHub. Check the internet and try again."
             else -> m.ifBlank { "Could not reach GitHub" }
         }

@@ -31,7 +31,7 @@ private val glyphs = mapOf(
     'o' to listOf("....", "XXXX", "X..X", "X..X", "X..X", "XXXX", "....", "...."),
     'p' to listOf("....", "XXXX", "X..X", "X..X", "X..X", "XXXX", "X...", "X..."),
     'e' to listOf("....", "XXXX", "X..X", "XXXX", "X...", "XXXX", "....", "...."),
-    'n' to listOf("....", "XXX.", "X..X", "X..X", "X..X", "X..X", "....", "...."),
+    'n' to listOf("....", "XXX.", "X..X", "X..X", "X..X", "X..X", "....", "...."), // i18n-ignore
     'c' to listOf("....", "XXXX", "X...", "X...", "X...", "XXXX", "....", "...."),
     'd' to listOf("...X", "...X", "XXXX", "X..X", "X..X", "XXXX", "....", "...."),
 )

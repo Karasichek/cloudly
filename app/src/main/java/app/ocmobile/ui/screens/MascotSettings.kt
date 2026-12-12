@@ -61,11 +61,10 @@ fun MascotSettings(nav: Nav) {
                 Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
                     PixelCloud(Modifier.size(width = 150.dp, height = 102.dp))
                 }
-                Txt("Tap, hold, pet or shake — try it here.", size = 13.sp, color = c.textDim, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
+                Txt("Tap, hold, pet or shake: try it here.", size = 13.sp, color = c.textDim, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
 
                 SettingsGroup {
                     SettingsRow("Show on the home screen", icon = Ic.Cloud, trailing = { OcSwitch(p.mascotOn, toggle { p.mascotOn = it }) })
-                    SettingsRow("Room", subtitle = "Chat with cl0udly and play ping-pong", icon = Ic.Play, chevron = true, onClick = { nav.push(Route.Mascot) })
                 }
 
                 SectionLabel("In chats")
@@ -76,7 +75,6 @@ fun MascotSettings(nav: Nav) {
 
                 SectionLabel("Reacts to")
                 SettingsGroup {
-                    SettingsRow("Vibration", subtitle = "Taps, pets and ping-pong", icon = Ic.Vibrate, trailing = { OcSwitch(p.mascotHaptics, toggle { p.mascotHaptics = it }) })
                     SettingsRow("Shake, tilt and upside down", subtitle = "Uses the motion sensor while visible", icon = Ic.Phone, trailing = { OcSwitch(p.mascotSensors, toggle { p.mascotSensors = it }) })
                     SettingsRow("Charging and low battery", icon = Ic.Zap, trailing = { OcSwitch(p.mascotBattery, toggle { p.mascotBattery = it }) })
                     SettingsRow("Dozes off when left alone", icon = Ic.Moon, trailing = { OcSwitch(p.mascotSleepy, toggle { p.mascotSleepy = it }) })

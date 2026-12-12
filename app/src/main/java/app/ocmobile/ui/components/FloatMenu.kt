@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.foundation.layout.ime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -20,6 +22,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -128,13 +132,14 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
     }
     // with the keyboard up the menu must not take focus: a focusable popup closes the keyboard, the + under the
     // finger drops away and the menu is left hanging where it was. Then Back is caught here instead.
-    val ime = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val ime = app.ocmobile.ui.theme.rememberImeUp()
     val keepKeyboard = remember { ime }
-    if (keepKeyboard) androidx.activity.compose.BackHandler { onDismiss() }
-    Popup(popupPositionProvider = place, onDismissRequest = onDismiss, properties = PopupProperties(focusable = !keepKeyboard, dismissOnClickOutside = true)) {
+    if (keepKeyboard) androidx.activity.compose.BackHandler { close() }
+    Popup(popupPositionProvider = place, onDismissRequest = close, properties = PopupProperties(focusable = !keepKeyboard, dismissOnClickOutside = true)) {
         AnimatedVisibility(
             shown,
-            enter = fadeIn(tween(110)) + scaleIn(tween(130), initialScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
+            enter = fadeIn(tween(Mo.TAP, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
+            exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + scaleOut(tween(Mo.TAP, easing = Mo.Out), targetScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
         ) {
             Column(
                 Modifier.width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))
@@ -148,7 +153,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
                     val col = if (item.danger) c.danger else c.text
                     if (item.dividerAbove) Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
                     Row(
-                        Modifier.fillMaxWidth().clickable { onDismiss(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().clickable { close(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         item.icon?.let { Ico(it, tint = col, size = 22.dp); Spacer(Modifier.width(20.dp)) }
@@ -182,7 +187,7 @@ fun FloatSheet(
     fun close(after: () -> Unit = {}) {
         if (closing) return
         closing = true
-        scope.launch { open.animateTo(0f, if (motion) tween(110) else tween(0)); onDismiss(); after() }
+        scope.launch { open.animateTo(0f, if (motion) tween(Mo.TAP, easing = Mo.Out) else tween(0)); onDismiss(); after() }
     }
     androidx.compose.runtime.LaunchedEffect(Unit) { open.animateTo(1f, if (motion) tween(150, easing = androidx.compose.animation.core.FastOutSlowInEasing) else tween(0)) }
     Dialog(
@@ -217,7 +222,7 @@ fun FloatSheet(
             }
             val top = wanted.coerceIn(margin, (h - margin - cardH).coerceAtLeast(margin))
             // moves smoothly when the card grows (a sub-page) instead of jumping
-            val shownTop by androidx.compose.animation.core.animateFloatAsState(top, if (cardH > 0f && open.value >= 1f) tween(140) else tween(0), label = "top")
+            val shownTop by androidx.compose.animation.core.animateFloatAsState(top, if (cardH > 0f && open.value >= 1f) tween(Mo.SMALL, easing = Mo.Out) else tween(0), label = "top")
             // new design: a flat sheet like the almost dropdown, radius 16, it only fades and moves 4dp, no scaling
             val almost = app.ocmobile.ui.theme.Oc.almost
             val shift = with(dens) { 4.dp.toPx() }
@@ -235,7 +240,7 @@ fun FloatSheet(
                     }
                     .clip(shape).background(if (almost) c.surface else c.surface.copy(alpha = 0.96f)).border(1.dp, c.border, shape)
                     .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
-                    .animateContentSize(tween(140)),
+                    .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
             ) {
                 if (title != null) Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp)) {
                     IconBtn(if (onBack != null) app.ocmobile.ui.theme.Ic.Back else app.ocmobile.ui.theme.Ic.Close, onBack ?: { close() }, Modifier.align(Alignment.CenterStart), size = 40.dp)

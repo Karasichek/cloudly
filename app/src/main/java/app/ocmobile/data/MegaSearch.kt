@@ -103,7 +103,7 @@ object MegaSearch {
         }
         if (internal || run!!.phase == Phase.Report) return prep(text)
         if (run.phase == Phase.Paused) resume(run)
-        return prep("The user adds a hint while you search: $text")
+        return prep("The user adds a hint while you search: $text") // i18n-ignore
     }
 
     /** Before a new chat is made or the input cleared: the risk notice, if it wasn't accepted yet. False: the user said no. */
@@ -155,30 +155,30 @@ object MegaSearch {
 
     private fun instruction(): String {
         val time = prefs.megaTime.toLongOrNull()?.takeIf { it > 0 }?.let { "$it minutes" } ?: "no time limit"
-        val tokens = prefs.megaTokens.toLongOrNull()?.takeIf { it > 0 }?.let { "${it}k tokens" } ?: "no token limit"
+        val tokens = prefs.megaTokens.toLongOrNull()?.takeIf { it > 0 }?.let { "${it}k tokens" } ?: "no token limit" // i18n-ignore
         val prefer = prefs.megaPrefer.split(Regex("[\\s,]+")).filter { it.isNotBlank() }
         val par = prefs.megaParallel.toIntOrNull() ?: 1
         val report = when (prefs.megaReport) {
-            "short" -> "a short answer of a few sentences"
-            "table" -> "a comparison table first, then a short answer"
-            else -> "a short answer first, then the details under headings"
+            "short" -> "a short answer of a few sentences" // i18n-ignore
+            "table" -> "a comparison table first, then a short answer" // i18n-ignore
+            else -> "a short answer first, then the details under headings" // i18n-ignore
         }
         return buildList {
-            add("This is a Mega search: a long, careful web research task. The user watches a live view of every page you open.")
+            add("This is a Mega search: a long, careful web research task. The user watches a live view of every page you open.") // i18n-ignore
             add("- Search by fetching result pages, for example https://html.duckduckgo.com/html/?q=your+query (or use websearch if you have it), then open the best results with webfetch. Prefer primary sources over reposts.")
-            add("- After each page you open, write exactly one short line that starts with \"Found:\" and says what the page gave you, or \"Found: nothing useful\". Keep other text short while you search.")
-            if (par > 1) add("- Follow several leads. If you have helpers, you may run up to $par directions at once with the task tool.")
-            if (prefer.isNotEmpty()) add("- Check these sites first: ${prefer.joinToString(", ")}.")
-            blocked().takeIf { it.isNotEmpty() }?.let { add("- Never open: ${it.joinToString(", ")}.") }
+            add("- After each page you open, write exactly one short line that starts with \"Found:\" and says what the page gave you, or \"Found: nothing useful\". Keep other text short while you search.") // i18n-ignore
+            if (par > 1) add("- Follow several leads. If you have helpers, you may run up to $par directions at once with the task tool.") // i18n-ignore
+            if (prefer.isNotEmpty()) add("- Check these sites first: ${prefer.joinToString(", ")}.") // i18n-ignore
+            blocked().takeIf { it.isNotEmpty() }?.let { add("- Never open: ${it.joinToString(", ")}.") } // i18n-ignore
             when (prefs.megaActions) {
-                "read" -> add("- Only read pages. Do not run commands or change files.")
-                "download" -> add("- You may download files when it helps, but do not run commands.")
+                "read" -> add("- Only read pages. Do not run commands or change files.") // i18n-ignore
+                "download" -> add("- You may download files when it helps, but do not run commands.") // i18n-ignore
             }
-            add("- Hints from the user can arrive while you work: follow them.")
+            add("- Hints from the user can arrive while you work: follow them.") // i18n-ignore
             add("- Limits: $time, ${siteLimit} pages, $tokens. Keep going until you can answer well; the app stops you at a limit and asks for the report.")
-            add("- When you are done, write the report: $report. End it with every source you used as markdown links.")
-            if (prefs.megaSaveFile) add("- Also save the report as a markdown file in /root/outbox and put its link on its own line.")
-            if (prefs.megaSaveMemory) add("- Save the key facts you found to memory.")
+            add("- When you are done, write the report: $report. End it with every source you used as markdown links.") // i18n-ignore
+            if (prefs.megaSaveFile) add("- Also save the report as a markdown file in /root/outbox and put its link on its own line.") // i18n-ignore
+            if (prefs.megaSaveMemory) add("- Save the key facts you found to memory.") // i18n-ignore
         }.joinToString("\n")
     }
 
@@ -228,7 +228,7 @@ object MegaSearch {
             r.stopping = false
             r.sawBusy = false
             watch(r)
-            runCatching { hub.send(Graph.app, id, "Stop searching: $reason. Write the report now from what you found.", emptyList(), internal = true) }
+            runCatching { hub.send(Graph.app, id, "Stop searching: $reason. Write the report now from what you found.", emptyList(), internal = true) } // i18n-ignore
                 .onFailure { r.phase = Phase.Done; hub.toasts.tryEmit(it.message ?: "Couldn't ask for the report") }
         }
     }
@@ -251,7 +251,7 @@ object MegaSearch {
     fun resumeSearch(id: String) {
         val r = runs[id] ?: return
         resume(r)
-        Graph.scope.launch { runCatching { Graph.chats.send(Graph.app, id, "Continue the search where you stopped.", emptyList(), internal = true) } }
+        Graph.scope.launch { runCatching { Graph.chats.send(Graph.app, id, "Continue the search where you stopped.", emptyList(), internal = true) } } // i18n-ignore
     }
 
     // ---------- the card actions ----------
@@ -264,18 +264,18 @@ object MegaSearch {
             runCatching {
                 Graph.api.setSessionPermission(id, dir, kotlinx.serialization.json.JsonArray(listOf(rule("webfetch", "deny", "*://$host/*"), rule("webfetch", "deny", "*.$host/*"))))
             }
-            hint(id, "Skip $host: don't open it again and don't rely on it.")
+            hint(id, "Skip $host: don't open it again and don't rely on it.") // i18n-ignore
         }
     }
 
     fun deeper(id: String, url: String) {
         runs[id]?.deeper?.set(url, true)
-        Graph.scope.launch { hint(id, "Go deeper on $url: open the most useful pages it links to.") }
+        Graph.scope.launch { hint(id, "Go deeper on $url: open the most useful pages it links to.") } // i18n-ignore
     }
 
     fun keep(id: String, host: String) {
         runs[id]?.kept?.set(host, true)
-        Graph.scope.launch { hint(id, "Keep what you found on $host for the report.") }
+        Graph.scope.launch { hint(id, "Keep what you found on $host for the report.") } // i18n-ignore
     }
 
     private suspend fun hint(id: String, text: String) {
@@ -311,7 +311,7 @@ object MegaSearch {
                     val q = parts[j]
                     if (q.type == "tool") break
                     if (q.type == "text") q.text.lineSequence().map { it.trim().trimStart('*', '-', ' ') }
-                        .firstOrNull { it.startsWith("Found:", ignoreCase = true) }
+                        .firstOrNull { it.startsWith("Found:", ignoreCase = true) } // i18n-ignore
                         ?.let { found = it.substringAfter(':').trim().trim('*').ifBlank { null }; return@let }
                     if (found != null) break
                 }

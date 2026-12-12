@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import android.Manifest
 import android.content.Intent
@@ -20,7 +22,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +36,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -60,7 +60,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -75,92 +74,85 @@ import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.components.Heading
 import app.ocmobile.ui.components.Ico
 import app.ocmobile.ui.components.OcSwitch
-import app.ocmobile.ui.components.PixelWordmark
 import app.ocmobile.ui.components.Txt
 import app.ocmobile.ui.components.tap
-import app.ocmobile.ui.theme.AppIcons
 import app.ocmobile.ui.theme.Ic
-import app.ocmobile.ui.theme.Looks
 import app.ocmobile.ui.theme.Oc
 import kotlinx.coroutines.launch
 
 /*
- * First launch. While the person gets to know the app, the environment (Ubuntu + OpenCode) installs in the background,
- * so by the last step everything is usually ready. First the cl0udly mascot shows how things
- * work here (five screens), then: about you and memory → your settings → permissions → account. On Start
- * the cloud calls you "into its environment" and pulls you in, through its eye straight to the home screen.
+ * First launch, as calm as Claude's: welcome, your name, what it may use, an account. While the person reads,
+ * the environment (Ubuntu + OpenCode) installs in the background, so by the last step it is usually ready.
+ * Theme, icon and the cloud's habits are not asked: the defaults are good and all of it is in Settings.
+ * On Start the cloud calls you "into its environment" and pulls you in, through its eye straight to the home screen.
  */
 
-private val STEPS = listOf("Hi", "Chat", "Computer", "Team", "Play", "You", "Setup", "Access", "Account")
-private const val TOUR = 5      // the first five steps are the mascot's tour
+private val STEPS = listOf("Welcome", "Name", "Access", "Account")
 
 @Composable
 fun Onboarding() {
     val c = Oc.c
-    val ctx = LocalContext.current
     val prefs = Graph.prefs
     val rt by Graph.runtime.state.collectAsState()
     var step by rememberSaveable { mutableIntStateOf(0) }
     var forward by remember { mutableStateOf(true) }
-    var icon by rememberSaveable { mutableStateOf<String?>(null) }
     var account by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // the environment installs right away, in parallel with the tour
-    LaunchedEffect(Unit) { if (rt is RuntimeState.NotInstalled) Graph.scope.launch { Graph.runtime.install() } }
+    // a phone that can't run OpenCode itself (32-bit) still gets the welcome; it then connects to a computer
+    val local = Graph.paths.localSupported
+    // the environment installs right away, while the person reads
+    LaunchedEffect(Unit) { if (local && rt is RuntimeState.NotInstalled) Graph.scope.launch { Graph.runtime.install() } }
 
     fun go(to: Int) { forward = to > step; step = to.coerceIn(0, STEPS.lastIndex) }
     var entering by remember { mutableStateOf<String?>(null) }
     // "Start": first the cloud calls you in, then the home screen
     fun finish(acc: String) { if (entering == null) entering = acc }
     fun finishNow(acc: String) {
-        val chosen = icon ?: "look_cloud"
-        if (chosen != null && chosen != prefs.appIcon) { prefs.appIcon = chosen; runCatching { AppIcons.apply(ctx, chosen) } }
+        // the icon is never switched here: the plain cloud is already the one on the home screen
         prefs.loginSeen = true
         prefs.onboarded = true
+        if (!local) { Graph.chats.openRequest.value = "route:code"; return }
         when (acc) {
             "github" -> Graph.chats.openRequest.value = "route:connect:github-copilot"
             "google" -> Graph.chats.openRequest.value = "route:connect:google"
             "opencode" -> Graph.chats.openRequest.value = "route:console:"
         }
     }
-    val ready = rt is RuntimeState.Running
+    val ready = !local || rt is RuntimeState.Running
     // an account was picked while the environment installed: open sign-in as soon as the server is up
     LaunchedEffect(ready, account) { val a = account; if (ready && a != null) finish(a) }
 
     BackHandler(step > 0) { go(step - 1) }
 
     Column(Modifier.fillMaxSize().screenBackdrop("Onboarding1").statusBarsPadding().navigationBarsPadding().imePadding()) {
-        // top: back, step bars, "Skip"
+        // top: back and a thin progress line; nothing on the welcome screen
         Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                if (step > 0) Box(Modifier.size(44.dp).clip(CircleShape).tap { go(step - 1) }, contentAlignment = Alignment.Center) { Ico(Ic.Back, size = 22.dp) }
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (step > 0) Box(Modifier.size(48.dp).clip(CircleShape).tap { go(step - 1) }, contentAlignment = Alignment.Center) { Ico(Ic.Back, size = 22.dp) }
             }
-            Row(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                STEPS.indices.forEach { i ->
-                    val k by animateFloatAsState(if (i <= step) 1f else 0f, tween(260), label = "seg")
+            if (step > 0) Row(Modifier.weight(1f).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..STEPS.lastIndex).forEach { i ->
+                    val k by animateFloatAsState(if (i <= step) 1f else 0f, tween(Mo.SCREEN, easing = Mo.Out), label = "seg")
                     Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(c.border)) {
                         Box(Modifier.fillMaxWidth(k).height(3.dp).clip(CircleShape).background(c.text))
                     }
                 }
-            }
-            Box(Modifier.size(width = 56.dp, height = 44.dp), contentAlignment = Alignment.Center) {
-                if (step < STEPS.lastIndex) Txt("Skip", Modifier.clip(CircleShape).tap { go(if (step < TOUR) TOUR else STEPS.lastIndex) }.padding(8.dp), size = 15.sp, color = c.textDim)
-            }
+            } else Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(48.dp))
         }
 
         AnimatedContent(
             step, Modifier.weight(1f).fillMaxWidth(), label = "onboarding",
             transitionSpec = {
                 val d = if (forward) 1 else -1
-                (fadeIn(tween(220, delayMillis = 60)) + slideInHorizontally(tween(280)) { it / 6 * d }) togetherWith
-                    (fadeOut(tween(140)) + slideOutHorizontally(tween(240)) { -it / 6 * d })
+                (fadeIn(tween(Mo.SCREEN, 60, Mo.Out)) + slideInHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { it / 8 * d }) togetherWith
+                    (fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + slideOutHorizontally(tween(Mo.SCREEN, easing = Mo.Out)) { -it / 8 * d })
             },
         ) { s ->
             when (s) {
-                in 0 until TOUR -> TourStep(s)
-                TOUR -> YouStep()
-                TOUR + 1 -> SetupStep(icon ?: "look_cloud") { icon = it }
-                TOUR + 2 -> AccessStep()
+                0 -> WelcomeStep()
+                1 -> NameStep()
+                2 -> AccessStep()
                 else -> AccountStep(rt, account) { a -> if (ready) finish(a) else account = a }
             }
         }
@@ -171,15 +163,15 @@ fun Onboarding() {
                 Box(
                     Modifier.fillMaxWidth().height(56.dp).clip(Oc.pill).background(c.text).tap { go(step + 1) },
                     contentAlignment = Alignment.Center,
-                ) { Txt(when { step == 0 -> "Show me around"; step < TOUR - 1 -> "Next"; step == TOUR - 1 -> "Let's set up"; else -> "Continue" }, size = 17.sp, color = c.bg, weight = FontWeight.Medium) }
-                // the short way: no tour and no setup, a free model, and the chat as soon as OpenCode is ready
+                ) { Txt(if (step == 0) "Get started" else "Continue", size = 17.sp, color = c.bg, weight = FontWeight.Medium) }
+                // the short way: a free model, and the chat as soon as OpenCode is ready
                 if (step == 0) Box(
                     Modifier.fillMaxWidth().padding(top = 8.dp).height(48.dp).clip(Oc.pill).tap { account = "free"; if (ready) finish("free") else go(STEPS.lastIndex) },
                     contentAlignment = Alignment.Center,
                 ) { Txt("Start chatting right away", size = 16.sp, color = c.textDim) }
             }
             Spacer(Modifier.height(12.dp))
-            SetupLine(rt)
+            if (local) SetupLine(rt)
         }
     }
     entering?.let { acc -> EnterCloud { finishNow(acc) } }
@@ -226,54 +218,75 @@ private fun Scroll(content: @Composable ColumnScope.() -> Unit) =
 private fun Appear(shown: Boolean, i: Int, content: @Composable () -> Unit) =
     AnimatedVisibility(shown, enter = fadeIn(tween(160, delayMillis = 50 * i)) + slideInVertically(tween(200, delayMillis = 50 * i)) { it / 4 }) { content() }
 
-// ---------- 4. about you and memory ----------
+// ---------- 1. welcome ----------
 
 @Composable
-private fun YouStep() {
+private fun WelcomeStep() {
+    val c = Oc.c
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
+        app.ocmobile.ui.components.PixelCloud(Modifier.size(width = 150.dp, height = 102.dp), cue = 0)
+        Spacer(Modifier.height(28.dp))
+        Appear(shown, 0) { Heading("Hi, I'm cl0udly", size = 34.sp) }
+        Spacer(Modifier.height(10.dp))
+        Appear(shown, 1) { Txt("An agent that writes and runs code, right on this phone.", size = 18.sp, color = c.textDim, lineHeight = 25.sp) }
+        Spacer(Modifier.height(32.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Appear(shown, 2) { WelcomeLine(Ic.Terminal, "Code, files and a terminal", "No computer needed: OpenCode runs inside the app.") }
+            Appear(shown, 3) { WelcomeLine(Ic.Laptop, "Your computer too", "Connect it once, then work on it from here.") }
+            Appear(shown, 4) { WelcomeLine(Ic.Scroll, "Remembers what matters", "Only if you want, and you can read every note.") }
+        }
+    }
+}
+
+@Composable
+private fun WelcomeLine(icon: ImageVector, title: String, sub: String) {
+    val c = Oc.c
+    Row(verticalAlignment = Alignment.Top) {
+        Ico(icon, tint = c.text, size = 22.dp)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Txt(title, size = 16.sp, weight = FontWeight.Medium)
+            Txt(sub, size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+        }
+    }
+}
+
+// ---------- 2. your name ----------
+
+@Composable
+private fun NameStep() {
     val c = Oc.c
     val prefs = Graph.prefs
+    var name by remember { mutableStateOf(prefs.userName) }
+    var memory by remember { mutableStateOf(prefs.memoryEnabled) }
     Scroll {
-        StepTitle("A bit about you", "So I can greet you and, if you want, remember what matters.")
-        Txt("What should it call you?", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
-        Spacer(Modifier.height(8.dp))
-        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 16.dp, vertical = 15.dp)) {
-            if (prefs.userName.isEmpty()) Txt("Your name", size = 17.sp, color = c.textDim)
+        StepTitle("What should I call you?", "Just a name for greetings. Change it any time in Profile.")
+        Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 16.dp, vertical = 16.dp)) {
+            if (name.isEmpty()) Txt("Your name", size = 17.sp, color = c.textDim)
             BasicTextField(
-                prefs.userName, { prefs.userName = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+                name, { name = it.take(40); prefs.userName = name }, Modifier.fillMaxWidth(), singleLine = true,
                 textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body), cursorBrush = SolidColor(c.text),
             )
         }
-        Spacer(Modifier.height(26.dp))
-        Txt("Memory", Modifier.padding(horizontal = 24.dp), size = 14.sp, color = c.textDim)
-        Spacer(Modifier.height(8.dp))
-        Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Choice(prefs.memoryEnabled, Ic.Scroll, "Remember me", "Keeps short notes about you and your projects on this phone, so you don't repeat yourself. You can see and delete everything.") { prefs.memoryEnabled = true; prefs.memoryAuto = true }
-            Choice(!prefs.memoryEnabled, Ic.Ghost, "Start fresh every chat", "Nothing is saved between chats. You can turn memory on later.") { prefs.memoryEnabled = false }
+        Spacer(Modifier.height(16.dp))
+        Row(
+            Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp))
+                .tap(scale = 0.98f) { memory = !memory; prefs.memoryEnabled = memory; if (memory) prefs.memoryAuto = true }.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Txt("Remember me", size = 16.sp, weight = FontWeight.Medium)
+                Txt("Short notes about you and your projects, kept on this phone. You can see and delete them all.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            OcSwitch(memory) { memory = it; prefs.memoryEnabled = it; if (it) prefs.memoryAuto = true }
         }
     }
 }
 
-@Composable
-private fun Choice(on: Boolean, icon: ImageVector, title: String, sub: String, onClick: () -> Unit) {
-    val c = Oc.c
-    Row(
-        Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(if (on) 2.dp else 1.dp, if (on) c.link else c.border, Oc.round(18.dp))
-            .tap(scale = 0.98f, onClick = onClick).padding(16.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Ico(icon, tint = if (on) c.link else c.textDim, size = 22.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Txt(title, size = 16.sp, weight = FontWeight.Medium)
-            Spacer(Modifier.height(3.dp))
-            Txt(sub, size = 14.sp, color = c.textDim, lineHeight = 20.sp)
-        }
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.size(22.dp).clip(CircleShape).border(2.dp, if (on) c.link else c.border, CircleShape).padding(5.dp).then(if (on) Modifier.background(c.link, CircleShape) else Modifier))
-    }
-}
-
-// ---------- 5. permissions ----------
+// ---------- 3. permissions ----------
 
 @Composable
 private fun AccessStep() {
@@ -292,7 +305,7 @@ private fun AccessStep() {
     val notif = NotificationManagerCompat.from(ctx).areNotificationsEnabled()
     val battery = ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
     Scroll {
-        StepTitle("Give it a hand", "All optional. Each one makes a feature work — you can change them later in Android settings.")
+        StepTitle("What it may use", "All optional. Each one makes something work, and you can change them later in Android settings.")
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Access(Ic.Bell, "Notifications", "Answers, progress on the lock screen and Allow / Deny buttons", notif) {
                 ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -301,10 +314,7 @@ private fun AccessStep() {
                 @Suppress("BatteryLife")
                 ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            Access(Ic.Mic, "Microphone", "Dictation and voice mode", has(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
-            Access(Ic.Pin, "Location", "Only when you ask OpenCode where you are", has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-            }
+            Access(Ic.Mic, "Microphone", "Dictation", has(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
             Row(
                 Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -312,7 +322,7 @@ private fun AccessStep() {
                 Ico(Ic.Phone, tint = c.accent, size = 22.dp); Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Txt("Let OpenCode use this phone", size = 16.sp, weight = FontWeight.Medium)
-                    Txt("Reminders, alarms, clipboard, camera, Downloads", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
+                    Txt("Clipboard, camera, Downloads and links", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                 }
                 OcSwitch(prefs.phoneTools) { prefs.phoneTools = it }
             }
@@ -338,16 +348,23 @@ private fun Access(icon: ImageVector, title: String, sub: String, granted: Boole
     }
 }
 
-// ---------- 6. account ----------
+// ---------- 4. account ----------
 
 @Composable
 private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> Unit) {
     val c = Oc.c
+    // this phone can't run OpenCode itself: the last step leads to a computer that does
+    if (!Graph.paths.localSupported) return Scroll {
+        StepTitle("Connect your computer", "This phone can't run OpenCode itself. Pair it with a computer that does, and chat from here.")
+        Column(Modifier.padding(horizontal = 20.dp)) {
+            AccountOption("remote", chosen, true, Ic.Laptop, "Connect a computer", "Remote devices: a QR code or an address", primary = true, onPick = onPick)
+        }
+    }
     val ready = rt is RuntimeState.Running
     Scroll {
-        StepTitle("Connect an account", "Free models work without one. Sign in to unlock more — keys stay on this phone.")
+        StepTitle("Connect an account", "Free models work without one. Sign in to unlock more: keys stay on this phone.")
         Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            AccountOption("free", chosen, ready, Ic.Sparkle, "Start free", "No account — free models right away", primary = true, onPick = onPick)
+            AccountOption("free", chosen, ready, Ic.Sparkle, "Start free", "No account, free models right away", primary = true, onPick = onPick)
             AccountOption("github", chosen, ready, Ic.GitHub, "Continue with GitHub", "Copilot's free models", onPick = onPick)
             AccountOption("google", chosen, ready, Ic.Globe, "Continue with Google", "Gemini's free tier", onPick = onPick)
             AccountOption("opencode", chosen, ready, Ic.Key, "OpenCode account", "Zen and Go plans", onPick = onPick)
@@ -358,7 +375,7 @@ private fun AccountStep(rt: RuntimeState, chosen: String?, onPick: (String) -> U
                 Txt("Retry setup", size = 16.sp)
             }
         } else if (chosen != null && !ready) {
-            Txt("Almost there — it opens as soon as setup finishes.", Modifier.padding(24.dp), size = 14.sp, color = c.textDim, align = TextAlign.Center)
+            Txt("Almost there. It opens as soon as setup finishes.", Modifier.padding(24.dp), size = 14.sp, color = c.textDim, align = TextAlign.Center)
         }
     }
 }
@@ -544,7 +561,7 @@ private fun EnterCloud(onDone: () -> Unit) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Appear(shown, 0) {
                 Box(Modifier.graphicsLayer { alpha = (2f - zoom.value).coerceIn(0f, 1f) }.clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Txt("Come on in —\nwelcome to my dev environment!", size = 19.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 26.sp)
+                    Txt("Come on in,\nwelcome to my dev environment!", size = 19.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 26.sp)
                 }
             }
             Spacer(Modifier.height(28.dp))

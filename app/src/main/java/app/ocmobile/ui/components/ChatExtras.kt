@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -86,21 +87,51 @@ fun InterruptedBanner(onOpen: (String) -> Unit) {
     }
 }
 
-/** Above the input: open in the preview a site the agent started or wrote. */
+/** What the user closed over the input, per chat, so it doesn't come back with the next frame. */
+object Dismissed {
+    val keys = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    fun has(k: String) = keys[k] == true
+    fun add(k: String) { keys[k] = true }
+}
+
+/**
+ * Above the input: open in the preview a site the agent started or wrote. A dev server is shown only while
+ * it answers (the agent often starts one to check the build and stops it), and a cross puts a chip away.
+ */
 @Composable
 fun PreviewChips(chat: Chat, id: String, nav: Nav) {
     val c = Oc.c
     val targets = remember(chat.messages.size, chat.messages.lastOrNull()?.parts?.size) { previewTargets(chat) }
-    if (targets.isEmpty()) return
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        targets.forEach { (label, url) ->
-            Row(
-                Modifier.clip(CircleShape).background(c.surface).border(1.dp, c.border, CircleShape).tap(scale = 0.96f) { nav.push(Route.Preview(url, id)) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Ico(Ic.Play, tint = c.accent, size = 15.dp); Spacer(Modifier.width(7.dp))
-                Txt("Preview $label", size = 14.sp, maxLines = 1)
+        .filter { (_, url) -> !Dismissed.has("preview:$id:$url") }
+    // which addresses answer now; checked again every few seconds while the chat is open
+    val live by androidx.compose.runtime.produceState(emptySet<String>(), targets) {
+        while (true) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { targets.map { it.second }.filter(::answers).toSet() }
+            kotlinx.coroutines.delay(4000)
+        }
+    }
+    val shown = targets.filter { it.second in live }
+    androidx.compose.animation.AnimatedVisibility(
+        shown.isNotEmpty(),
+        enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.SMALL, easing = app.ocmobile.ui.theme.Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.SMALL, easing = app.ocmobile.ui.theme.Mo.Out)),
+        exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.TAP, easing = app.ocmobile.ui.theme.Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(app.ocmobile.ui.theme.Mo.SMALL, easing = app.ocmobile.ui.theme.Mo.Out)),
+    ) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            shown.forEach { (label, url) ->
+                Row(
+                    Modifier.clip(CircleShape).background(c.bg).border(1.dp, c.border, CircleShape),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(Modifier.tap(scale = 0.97f) { nav.push(Route.Preview(url, id)) }.padding(start = 12.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // a small green dot: it is running right now
+                        androidx.compose.foundation.layout.Box(Modifier.padding(end = 8.dp).size(6.dp).clip(CircleShape).background(c.ok))
+                        Txt("Preview $label", size = 13.sp, maxLines = 1)
+                    }
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.size(30.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add("preview:$id:$url") },
+                        contentAlignment = Alignment.Center,
+                    ) { Ico(Ic.Close, tint = c.textDim, size = 14.dp) }
+                }
             }
         }
     }

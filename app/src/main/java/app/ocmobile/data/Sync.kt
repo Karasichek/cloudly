@@ -75,7 +75,7 @@ object Sync {
                 r.onSuccess { n -> if (n != null) { found = true; done(d, n) } }
                     .onFailure { status = "Could not sync with ${d.name}: ${it.message ?: it.javaClass.simpleName}" }
             }
-            if (!found && manual && !status.startsWith("Could not")) status = "No computer on this network"
+            if (!found && manual && !status.startsWith("Could not")) status = "No computer on this network" // i18n-ignore
         } finally { running = false; lock.unlock() }
     }
 
@@ -158,11 +158,11 @@ object Sync {
         val req = Request.Builder().url("$url/sync/memory").header("Authorization", Credentials.basic("opencode", password))
             .post(mine.toRequestBody("application/zip".toMediaType())).build()
         http.newCall(req).execute().use { r ->
-            if (!r.isSuccessful) error("memory: HTTP ${r.code}")
+            if (!r.isSuccessful) error("memory: HTTP ${r.code}") // i18n-ignore
             val tmp = File(Graph.paths.downloads, "sync-memory").apply { deleteRecursively(); mkdirs() }
             MemoryIO.unzip(r.body.byteStream(), tmp)
             // a computer that merges against the last sync sends the result to take as is (removals included)
-            if (r.header("X-Memory-Exact") == "1") MemoryIO.replaceWith(tmp, Memory.dir()) else MemoryIO.import(tmp, Memory.dir())
+            if (r.header("X-Memory-Exact") == "1") MemoryIO.replaceWith(tmp, Memory.dir()) else MemoryIO.import(tmp, Memory.dir()) // i18n-ignore
             tmp.deleteRecursively()
         }
         Memory.sync()

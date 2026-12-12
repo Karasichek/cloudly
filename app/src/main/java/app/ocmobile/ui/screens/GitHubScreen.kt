@@ -116,7 +116,7 @@ fun GitHubScreen(nav: Nav) {
                         Txt("Connect GitHub", size = 24.sp, weight = FontWeight.Medium, family = mono)
                         Spacer(Modifier.height(8.dp))
                         Txt(
-                            "Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.",
+                            "Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests as you, with no co-authors.",
                             size = 15.sp, color = c.textDim, lineHeight = 21.sp, align = TextAlign.Center,
                         )
                         (st as? GitHub.State.Failed)?.let {

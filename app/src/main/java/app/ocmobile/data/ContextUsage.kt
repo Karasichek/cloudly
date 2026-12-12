@@ -56,7 +56,7 @@ object ContextUsage {
     /** Memory and rules: the global AGENTS.md (with the shelves) and the project's AGENTS.md. */
     fun memoryTokens(directory: String?): Long {
         if (Graph.devices.isRemote) return 0
-        val files = listOfNotNull(Graph.paths.globalAgentsMd, directory?.let { File(Graph.paths.host(it), "AGENTS.md") })
+        val files = listOfNotNull(Graph.paths.globalAgentsMd, directory?.let { File(Graph.paths.host(it), "AGENTS.md") }) // i18n-ignore
         return files.sumOf { f -> runCatching { if (f.exists()) tok(f.length().toInt()) else 0L }.getOrDefault(0L) }
     }
 

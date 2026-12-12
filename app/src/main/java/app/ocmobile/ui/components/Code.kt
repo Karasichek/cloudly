@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -197,7 +199,7 @@ private val KEYWORDS = setOf(
     // shared by most languages people ask about
     "if", "else", "for", "while", "do", "return", "break", "continue", "switch", "case", "default", "try", "catch", "finally", "throw",
     "class", "interface", "enum", "struct", "new", "this", "self", "super", "import", "from", "export", "package", "as", "in", "is",
-    "true", "false", "null", "nil", "None", "True", "False", "undefined", "void",
+    "true", "false", "null", "nil", "None", "True", "False", "undefined", "void", // i18n-ignore
     // JS/TS
     "const", "let", "var", "function", "async", "await", "yield", "typeof", "instanceof", "extends", "implements", "static", "public", "private", "protected", "readonly", "type",
     // Kotlin/Java/Swift
@@ -319,7 +321,7 @@ private fun parseDiff(diff: String): List<DiffRow> {
     diff.lineSequence().take(2000).forEach { l ->
         when {
             l.startsWith("+++ ") -> file = l.removePrefix("+++ ").removePrefix("b/").trim().takeIf { it != "/dev/null" } ?: file
-            l.startsWith("--- ") || l.startsWith("diff ") || l.startsWith("index ") || l.startsWith("Index:") || l.startsWith("====") -> {}
+            l.startsWith("--- ") || l.startsWith("diff ") || l.startsWith("index ") || l.startsWith("Index:") || l.startsWith("====") -> {} // i18n-ignore
             l.startsWith("@@") -> {
                 hunk.find(l)?.let { old = it.groupValues[1].toInt(); new = it.groupValues[2].toInt() }
                 if (out.isNotEmpty()) out.add(DiffRow('@', "", null))

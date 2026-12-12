@@ -41,7 +41,7 @@ object Graph {
     lateinit var app: Application
     // one failed background job (a dropped connection, a file gone) shows as a toast instead of closing the app
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
-        android.util.Log.e("cl0udly", "background job failed", e)
+        android.util.Log.e("cl0udly", "background job failed", e) // i18n-ignore
         if (::chats.isInitialized) chats.toasts.tryEmit(e.message?.take(200) ?: "Something went wrong")
     })
     lateinit var prefs: Prefs
@@ -66,10 +66,22 @@ object Graph {
         devices = Devices(prefs)
         api = OpenCodeApi(prefs)
         runtime = RuntimeController(a, paths, prefs, api)
+        // a fresh install gets the welcome even when Android brought the settings back from its backup (they carry
+        // "onboarded" from the old install, so the first launch went straight to the home screen). An update doesn't
+        // count: only an install whose first and last install times are the same. The mark lives outside the backup.
+        val install = a.getSharedPreferences("install", android.content.Context.MODE_PRIVATE)
+        if (!install.getBoolean("seen", false)) {
+            runCatching { a.packageManager.getPackageInfo(a.packageName, 0) }.getOrNull()?.let { if (it.firstInstallTime == it.lastUpdateTime) prefs.onboarded = false }
+            install.edit().putBoolean("seen", true).apply()
+        }
         // people who used the app before the welcome screen existed don't see it again
         if (!prefs.onboarded && paths.rootfsReady && prefs.loginSeen) prefs.onboarded = true
-        // no local server on this phone: the tour waits for it, so go straight to the app and connect a computer
-        if (!paths.localSupported) { prefs.onboarded = true; prefs.loginSeen = true }
+        // no local server on this phone: no sign-in screen for it, but the welcome is shown (it used to be skipped,
+        // which left these phones without one; those that skipped it and never gave a name get it once now)
+        if (!paths.localSupported) {
+            prefs.loginSeen = true
+            if (!prefs.welcomeOffered) { if (prefs.userName.isBlank()) prefs.onboarded = false; prefs.welcomeOffered = true }
+        }
         events = EventHub(api, runtime)
         chats = ChatHub(api, events, prefs)
         usage = UsageTracker(a, api, prefs, events)

@@ -43,10 +43,10 @@ private fun Kit() {
     Skeleton(Modifier.width(280.dp), lines = 3)
 }
 
-@Preview(name = "cloud dark", widthDp = 360)
+@Preview(name = "cloud dark", widthDp = 360) // i18n-ignore
 @Composable
 private fun KitDark() = CloudPreview(true) { Kit() }
 
-@Preview(name = "cloud light", widthDp = 360)
+@Preview(name = "cloud light", widthDp = 360) // i18n-ignore
 @Composable
 private fun KitLight() = CloudPreview(false) { Kit() }

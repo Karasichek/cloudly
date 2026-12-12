@@ -106,6 +106,8 @@ object Ic {
     val FilePlus by lazy { icon("file_plus", "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5", "M12 12v6", "M9 15h6") }
     val Diff by lazy { icon("diff", "M12 3v10", "M7 8h10", "M7 19h10") }
     val Git by lazy { icon("git", "M6 3v12", "M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M18 9a9 9 0 0 1-9 9") }
+    val Flag by lazy { icon("flag", "M5 21V4", "M5 4h12l-2.5 4.5L17 13H5z") }
+    val ChatOff by lazy { icon("chatoff", "M7 18H6a4 4 0 0 1-.6-7.95A5 5 0 0 1 12 6.2a4.6 4.6 0 0 1 7.6 3.9A4 4 0 0 1 18 18h-6l-4 3z", "M3 3l18 18") }
     val Undo by lazy { icon("undo", "M3 7v6h6", "M21 17a9 9 0 0 0-15-6.7L3 13") }
     val Crop by lazy { icon("crop", "M6 2v14a2 2 0 0 0 2 2h14", "M18 22V8a2 2 0 0 0-2-2H2") }
     val Mic by lazy { icon("mic", "M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z", "M19 10v1a7 7 0 0 1-14 0v-1", "M12 18v4", "M8 22h8") }

@@ -42,9 +42,9 @@ sealed interface Route {
     data object Team : Route
     data object Integrations : Route
     data object Mascot : Route
+    data object Reflect : Route
     data object MascotSettings : Route
     data object MegaSettings : Route
-    data object Reflect : Route
     data object Layout : Route
     data class Preview(val url: String, val sessionId: String?) : Route
 }
@@ -86,6 +86,7 @@ object NavMemory {
         Route.NewCode,
         Route.Memory,
         Route.Edition,
+        Route.Reflect,
         Route.Login,
         Route.Code,
         Route.Artifacts,
@@ -117,7 +118,6 @@ object NavMemory {
         Route.MascotSettings,
         Route.MegaSettings,
         Route.Integrations,
-        Route.Reflect,
         Route.Layout,
         ).associateBy { it.toString() }
     }
@@ -126,10 +126,10 @@ object NavMemory {
         // an anonymous chat isn't remembered: it's deleted as soon as you leave it
         val parts = stack.mapNotNull { r ->
             when (r) {
-                is Route.Chat -> ("Chat:" + r.id).takeUnless { app.ocmobile.Graph.chats.isIncognito(r.id) }
+                is Route.Chat -> ("Chat:" + r.id).takeUnless { app.ocmobile.Graph.chats.isIncognito(r.id) } // i18n-ignore
                 // sign-in screens too: on some phones (Xiaomi) the app is killed while the browser is open
-                is Route.ConsoleLogin -> "ConsoleLogin:" + r.method
-                is Route.Connect -> "Connect:" + r.providerId
+                is Route.ConsoleLogin -> "ConsoleLogin:" + r.method // i18n-ignore
+                is Route.Connect -> "Connect:" + r.providerId // i18n-ignore
                 else -> r.toString().takeIf { it in objects }
             }
         }

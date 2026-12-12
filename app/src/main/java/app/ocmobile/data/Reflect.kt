@@ -65,12 +65,14 @@ object Reflect {
     /** The message for "write my summary": the numbers and the chat names, for the model to put into words. */
     fun prompt(s: Stats, period: String): String = buildString {
         val span = when (period) { "week" -> "week"; "year" -> "year"; else -> "month" }
-        appendLine("Look back at my last $span with you and sum it up in a few short paragraphs: what I was building or figuring out, what connected the chats, what I could do next. Plain words, no lists of numbers, no praise.")
+        appendLine("Look back at my last $span with you and sum it up in a few short paragraphs: what I was building or figuring out, what connected the chats, what I could do next. Plain words, no lists of numbers, no praise.") // i18n-ignore
         appendLine()
-        appendLine("Chats: ${s.total}, on ${s.activeDays} of ${s.days} days, longest streak ${s.longestStreak} days.")
-        if (s.kinds.isNotEmpty()) appendLine("Kinds: " + s.kinds.joinToString { "${it.first.name.lowercase()} ${it.second}" })
-        if (s.projects.isNotEmpty()) appendLine("Folders: " + s.projects.joinToString { "${it.first} ${it.second}" })
-        appendLine("Chat names:")
+        appendLine("Chats: ${s.total}, on ${s.activeDays} of ${s.days} days, longest streak ${s.longestStreak} days.") // i18n-ignore
+        if (s.kinds.isNotEmpty()) appendLine("Kinds: " + s.kinds.joinToString { "${it.first.name.lowercase()} ${it.second}" }) // i18n-ignore
+        if (s.projects.isNotEmpty()) appendLine("Folders: " + s.projects.joinToString { "${it.first} ${it.second}" }) // i18n-ignore
+        appendLine("Chat names:") // i18n-ignore
         s.titles.takeLast(120).forEach { appendLine("- $it") }
+        // the app's language, so a Brazilian or Russian user doesn't get the summary in English
+        when (I18n.code) { "pt" -> "Brazilian Portuguese"; "ru" -> "Russian"; else -> null }?.let { appendLine(); appendLine("Write it in $it.") } // i18n-ignore
     }
 }

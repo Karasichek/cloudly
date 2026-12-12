@@ -42,20 +42,18 @@ object DrawerSections {
         Section("projects", "Projects", Ic.Folder, Route.Projects),
         Section("artifacts", "Artifacts", Ic.Puzzle, Route.Artifacts),
         Section("memory", "Memory", Ic.Sparkle, Route.Memory),
-        Section("mascot", "cl0udly", Ic.Cloud, Route.Mascot),
+        Section("mascot", "Mini game", Ic.Cloud, Route.Mascot),
         Section("skills", "Skills", Ic.Scroll, Route.Skills),
         Section("team", "Sub-agents", Ic.Users, Route.Team),
         Section("connectors", "Connectors", Ic.Puzzle, Route.Connectors),
         Section("usage", "Usage", Ic.Chart, Route.Usage),
-        Section("reflect", "Reflect", Ic.Clock, Route.Reflect),
         Section("settings", "Settings", Ic.Sliders, Route.Settings),
     )
 
     private fun order(): List<String> {
-        val o = Graph.prefs.drawerSections.split(',').filter { it.isNotBlank() }
-        // Reflect is new: it shows once in menus saved before it, and stays off if turned off after that
-        if (!Graph.prefs.reflectOffered) { Graph.prefs.reflectOffered = true; if ("reflect" !in o) (o + "reflect").also { Graph.prefs.drawerSections = it.joinToString(",") }.let { return it } }
-        return o
+        // a section that was taken out (Reflect) drops out of the order, or the arrows would trip over it
+        val keys = all.map { it.key }.toSet()
+        return Graph.prefs.drawerSections.split(',').filter { it in keys }
     }
 
     fun shown(): List<Section> { val byKey = all.associateBy { it.key }; return order().mapNotNull { byKey[it] } }

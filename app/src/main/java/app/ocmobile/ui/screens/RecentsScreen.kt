@@ -1,5 +1,8 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.ui.text.withStyle
 import app.ocmobile.ui.theme.kimiLike
 import app.ocmobile.ui.theme.screenBackdrop
@@ -88,7 +91,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
     var hits by remember { mutableStateOf<List<app.ocmobile.data.Search.Hit>>(emptyList()) }
     var memHits by remember { mutableStateOf<List<app.ocmobile.data.Search.MemoryHit>>(emptyList()) }
     LaunchedEffect(query) {
-        if (query.trim().length < 2) { hits = emptyList(); memHits = emptyList(); return@LaunchedEffect }
+        if (app.ocmobile.data.Search.words(query).sumOf { it.length } < 2) { hits = emptyList(); memHits = emptyList(); return@LaunchedEffect }
         kotlinx.coroutines.delay(300)
         hits = app.ocmobile.data.Search.chats(query.trim())
         memHits = app.ocmobile.data.Search.memory(query.trim())
@@ -100,10 +103,12 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
     val base = if (filter == "archived") all.values.filter { it.parentID == null && it.time.archived != null }.sortedByDescending { it.time.updated } else sessions
     val projects = remember(query, sessions) {
         if (!Graph.prefs.searchProjects || query.isBlank()) emptyList()
-        else knownProjects().map { it.first }.filter { it.substringAfterLast('/').contains(query.trim(), true) }
+        else knownProjects().map { it.first }.filter { app.ocmobile.data.Search.matches(it.substringAfterLast('/'), app.ocmobile.data.Search.words(query)) }
     }
+    // every word of the query, in any order, in the title or the folder ("отчёт май" finds "Май: отчет по продажам")
+    val words = remember(query) { app.ocmobile.data.Search.words(query) }
     val list = base.filter { s ->
-        (query.isBlank() || s.displayTitle.contains(query, true) || s.directory.contains(query, true)) && when (filter) {
+        (words.isEmpty() || app.ocmobile.data.Search.matches(s.displayTitle + " " + s.directory.substringAfterLast('/'), words)) && when (filter) {
             "pinned" -> s.id in pinned
             "working" -> statuses[s.id] != null
             "input" -> s.id in needInput
@@ -136,7 +141,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
             val focus = remember { androidx.compose.ui.focus.FocusRequester() }
             LaunchedEffect(Unit) {
                 if (fromDrawer) {
-                    fly.animateTo(0f, androidx.compose.animation.core.spring(0.82f, 260f))
+                    fly.animateTo(0f, androidx.compose.animation.core.spring(1f, 400f))
                     runCatching { focus.requestFocus() }
                 }
             }
@@ -156,9 +161,9 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 }
             }
-            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, "Nothing here", if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp))
+            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, if (query.isNotBlank()) "Nothing found" else "Nothing here", if (query.isNotBlank()) "No chat, project or memory has these words." else if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp), mood = if (query.isNotBlank()) app.ocmobile.ui.components.MiniMood.Search else app.ocmobile.ui.components.MiniMood.Idle)
             LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 120.dp)) {
-                items(list, key = { it.id }) { s ->
+                items(list, key = { it.id }) { s -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     var actions by remember { mutableStateOf(false) }
                     Row(
                         Modifier.fillMaxWidth().tap(scale = 1f, onLongClick = { if (!selecting) actions = true }) { if (selecting) { if (s.id in selected) selected.remove(s.id) else selected.add(s.id) } else nav.openChat(s.id) }
@@ -176,18 +181,18 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                         Ico(if (statuses[s.id] != null) Ic.Zap else if (app.ocmobile.data.ChatKind.of(s) == app.ocmobile.data.ChatKind.Code) Ic.Code else Ic.Chat, tint = if (statuses[s.id] != null) c.accent else c.textDim, size = 22.dp)
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            androidx.compose.material3.Text(marked(s.displayTitle, query.trim(), c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
+                            androidx.compose.material3.Text(marked(s.displayTitle, words, c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
                             Txt(ago(s.time.updated) + " · " + s.directory.substringAfterLast('/').ifBlank { "/" }, size = 15.sp, color = c.textDim, maxLines = 1)
                         }
                         if (s.id in needInput || s.id in unseen) Box(Modifier.size(10.dp).clip(CircleShape).background(if (s.id in needInput) c.link else c.text))
                     }
-                }
+                }}
                 if (projects.isNotEmpty()) {
                     item(key = "h-proj") { app.ocmobile.ui.components.SectionLabel("Projects") }
                     items(projects, key = { "pr$it" }) { d ->
                         Row(Modifier.fillMaxWidth().tap(scale = 1f) { Graph.prefs.currentDir = d; nav.root(Route.Home) }.padding(horizontal = 20.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                             Ico(Ic.Folder, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(16.dp))
-                            androidx.compose.material3.Text(marked(d.substringAfterLast('/').ifBlank { "/" }, query.trim(), c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
+                            androidx.compose.material3.Text(marked(d.substringAfterLast('/').ifBlank { "/" }, words, c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
                         }
                     }
                 }
@@ -195,9 +200,14 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     item(key = "h-msg") { app.ocmobile.ui.components.SectionLabel("In messages") }
                     items(hits.size, key = { "m$it" }) { i ->
                         val h = hits[i]
-                        Column(Modifier.fillMaxWidth().tap(scale = 1f) { nav.openChat(h.sessionId) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
-                            Txt(h.title.ifBlank { "Untitled" } + " · " + ago(h.time), size = 14.sp, color = c.textDim, maxLines = 1)
-                            androidx.compose.material3.Text(marked((if (h.user) "You: " else "") + h.snippet, query.trim(), c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
+                        // opens the chat on the message itself, not at its end
+                        Column(Modifier.fillMaxWidth().tap(scale = 1f) { app.ocmobile.data.Search.jump = h.sessionId to h.messageId; nav.openChat(h.sessionId) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.Text(marked(h.title.ifBlank { app.ocmobile.data.I18n.t("Untitled") }, words, c.accent), Modifier.weight(1f, fill = false), color = c.textDim, fontSize = 14.sp, maxLines = 1, fontFamily = Oc.body)
+                                Txt(" · " + ago(h.time) + if (h.more > 0) " · " + app.ocmobile.data.I18n.t("%d more").replace("%d", h.more.toString()) else "", size = 14.sp, color = c.textDim, maxLines = 1)
+                            }
+                            Spacer(Modifier.padding(top = 2.dp))
+                            androidx.compose.material3.Text(marked((if (h.user) app.ocmobile.data.I18n.t("You") + ": " else "") + h.snippet, words, c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
                         }
                     }
                 }
@@ -207,7 +217,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                         val h = memHits[i]
                         Column(Modifier.fillMaxWidth().tap(scale = 1f) { nav.push(Route.Memory) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
                             Txt(h.shelf, size = 14.sp, color = c.textDim, maxLines = 1)
-                            androidx.compose.material3.Text(marked(h.line, query.trim(), c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
+                            androidx.compose.material3.Text(marked(h.line, words, c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
                         }
                     }
                 }
@@ -220,15 +230,23 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
     }
 }
 
-/** The text with every match of [q] in the accent color and a little bolder, so you see why it was found. */
-private fun marked(text: String, q: String, accent: androidx.compose.ui.graphics.Color) = androidx.compose.ui.text.buildAnnotatedString {
-    if (q.length < 2) { append(text); return@buildAnnotatedString }
-    var at = 0
-    while (true) {
-        val i = text.indexOf(q, at, ignoreCase = true)
-        if (i < 0) { append(text.substring(at)); break }
-        append(text.substring(at, i))
-        withStyle(androidx.compose.ui.text.SpanStyle(color = accent, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) { append(text.substring(i, i + q.length)) }
-        at = i + q.length
+/**
+ * The text with every word of the query marked, like a highlighter: a soft accent background under the
+ * letters and the letters a little bolder, so you see at a glance why it was found. Matched folded
+ * (case, ё as е), which keeps every char in its place, so the marks land on the original letters.
+ */
+private fun marked(text: String, words: List<String>, accent: androidx.compose.ui.graphics.Color) = androidx.compose.ui.text.buildAnnotatedString {
+    append(text)
+    if (words.sumOf { it.length } < 2) return@buildAnnotatedString
+    val folded = app.ocmobile.data.Search.fold(text)
+    val style = androidx.compose.ui.text.SpanStyle(background = accent.copy(alpha = 0.28f), fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+    for (w in words) {
+        var at = 0
+        while (true) {
+            val i = folded.indexOf(w, at)
+            if (i < 0) break
+            addStyle(style, i, i + w.length)
+            at = i + w.length
+        }
     }
 }

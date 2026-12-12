@@ -57,7 +57,7 @@ object FreeModels {
         apply(
             COPILOT_ID,
             JSONObject()
-                .put("name", "GitHub Copilot")
+                .put("name", "GitHub Copilot") // i18n-ignore
                 .put("npm", "@ai-sdk/openai-compatible")
                 .put(
                     "options",
@@ -69,9 +69,9 @@ object FreeModels {
                 .put(
                     "models",
                     JSONObject()
-                        .put("gpt-4.1-2025-04-14", model("GPT-4.1", 128000, 16384, true, false, true))
-                        .put("gpt-4o-2024-11-20", model("GPT-4o", 128000, 16384, true, false, true))
-                        .put("gpt-4o-mini-2024-07-18", model("GPT-4o mini", 128000, 16384, true, false, true)),
+                        .put("gpt-4.1-2025-04-14", model("GPT-4.1", 128000, 16384, true, false, true)) // i18n-ignore
+                        .put("gpt-4o-2024-11-20", model("GPT-4o", 128000, 16384, true, false, true)) // i18n-ignore
+                        .put("gpt-4o-mini-2024-07-18", model("GPT-4o mini", 128000, 16384, true, false, true)), // i18n-ignore
                 ),
         )
         if (select) finish(COPILOT_ID, COPILOT_DEFAULT) else { runCatching { Graph.api.disposeAll() }; runCatching { Graph.catalog.refresh() }; Vault.save() }
@@ -90,7 +90,7 @@ object FreeModels {
         val next = Limits.nextFree()
         if (next != null) { p.providerId = next.first; p.modelId = next.second; p.variant = "" }
         else { p.providerId = ""; p.modelId = "" }
-        Graph.chats.toasts.tryEmit("Pollinations no longer works without a key. " + (next?.let { "Switched to ${it.third}." } ?: "Pick another model."))
+        Graph.chats.toasts.tryEmit("Pollinations no longer works without a key. " + (next?.let { "Switched to ${it.third}." } ?: "Pick another model.")) // i18n-ignore
     }
 
     /** On this phone the provider goes through ToolCallFix; a computer can't reach the phone's localhost. */

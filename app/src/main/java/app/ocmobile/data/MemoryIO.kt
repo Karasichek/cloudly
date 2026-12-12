@@ -129,7 +129,7 @@ object MemoryIO {
             }
         }
         return buildString {
-            append("## Map of your memory\nYour memory is large, so here is its map (the same graph the user sees): core shelves in full, the rest as one line each. ")
+            append("## Map of your memory\nYour memory is large, so here is its map (the same graph the user sees): core shelves in full, the rest as one line each. ") // i18n-ignore
             append("When a topic comes up, open that shelf ($path/<file>) and follow its linked shelves to find connected facts; don't open shelves you don't need.\n")
             g.nodes.forEachIndexed { i, n ->
                 if (n.kind != 1) return@forEachIndexed

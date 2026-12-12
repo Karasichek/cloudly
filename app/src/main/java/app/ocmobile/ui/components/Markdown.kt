@@ -1,5 +1,7 @@
 package app.ocmobile.ui.components
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -304,7 +306,7 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
                 val boxed = sec.first() is Block.Head
                 Column(
                     (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, c.border, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
-                        .then(if (i == sections.lastIndex) Modifier.animateContentSize(androidx.compose.animation.core.tween(160)) else Modifier),
+                        .then(if (i == sections.lastIndex) Modifier.animateContentSize(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) else Modifier),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) { sec.forEachIndexed { j, b -> MdBlock(b, chat, family, mono, headTop = !(boxed && j == 0)) } }
             }

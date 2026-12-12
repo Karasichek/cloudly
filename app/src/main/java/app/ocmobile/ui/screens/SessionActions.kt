@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -90,7 +92,7 @@ fun SessionActionsMenu(s: Session, open: Boolean, onDismiss: () -> Unit) {
     val motion = rememberMotionEnabled()
     Popup(popupPositionProvider = place, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
         val p = remember { Animatable(if (motion) 0f else 1f) }
-        LaunchedEffect(Unit) { p.animateTo(1f, tween(130)) }
+        LaunchedEffect(Unit) { p.animateTo(1f, tween(Mo.SMALL, easing = Mo.Out)) }
         Column(
             Modifier
                 .graphicsLayer {

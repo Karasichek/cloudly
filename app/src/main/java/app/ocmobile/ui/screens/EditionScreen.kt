@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,7 +88,7 @@ fun EditionScreen(nav: Nav) {
                 ) {
                     listOf("new" to "New", "classic" to "Classic").forEach { (id, label) ->
                         val on = (Graph.prefs.cloudStyle == "classic") == (id == "classic")
-                        val bg by androidx.compose.animation.animateColorAsState(if (on) c.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(140), label = "style")
+                        val bg by androidx.compose.animation.animateColorAsState(if (on) c.text else androidx.compose.ui.graphics.Color.Transparent, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "style")
                         Box(
                             Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(50)).background(bg).clickable { Graph.prefs.cloudStyle = id },
                             contentAlignment = Alignment.Center,
@@ -96,19 +98,13 @@ fun EditionScreen(nav: Nav) {
             }
             Txt("Colors, fonts and corners switch right away. Light and dark mode work in every interface.", Modifier.padding(horizontal = 6.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, lineHeight = 19.sp)
             // intro animation and icon for the chosen look
-            val ctx = androidx.compose.ui.platform.LocalContext.current
             var intro by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(Graph.prefs.introEnabled) }
-            val match = app.ocmobile.ui.theme.AppIcons.all.firstOrNull { it.id == "look_" + Graph.prefs.edition }
             app.ocmobile.ui.components.SettingsGroup(Modifier.padding(top = 4.dp)) {
                 app.ocmobile.ui.components.SettingsRow("Launch animation", subtitle = "Plays when the app starts; tap to skip", icon = Ic.Play, trailing = {
                     app.ocmobile.ui.components.OcSwitch(intro) { intro = it; Graph.prefs.introEnabled = it }
                 })
                 app.ocmobile.ui.components.SettingsRow("Play it now", icon = Ic.Sparkle, onClick = { app.ocmobile.ui.components.Intro.replay.intValue++ })
-                if (match != null) app.ocmobile.ui.components.SettingsRow(
-                    if (Graph.prefs.appIcon == match.id) "Icon matches this interface" else "Use the ${match.label} icon",
-                    subtitle = "Any icon can still be picked in Settings → App icon", icon = Ic.Image,
-                    onClick = { Graph.prefs.appIcon = match.id; app.ocmobile.ui.theme.AppIcons.apply(ctx, match.id) },
-                )
+
             }
         }
     }
@@ -129,7 +125,7 @@ internal fun LookPreview(l: Look) {
                 Spacer(Modifier.height(6.dp))
                 val msg = "make it blue"
                 when (l.user) {
-                    "plain" -> Txt("You — $msg", size = 10.sp, color = p.textDim, family = font)
+                    "plain" -> Txt("You: $msg", size = 10.sp, color = p.textDim, family = font)
                     "line" -> Box(Modifier.align(Alignment.End).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(msg, size = 10.sp, color = p.text, family = font) }
                     "card" -> Box(Modifier.align(Alignment.End).clip(r(10.dp)).background(p.surface).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(msg, size = 10.sp, color = p.text, family = font) }
                     else -> if (l.id == "terminal") Row(Modifier.fillMaxWidth().height(22.dp).background(p.surface)) {
@@ -137,7 +133,7 @@ internal fun LookPreview(l: Look) {
                     } else Box(Modifier.align(Alignment.End).clip(r(12.dp)).background(p.userBubble).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(msg, size = 10.sp, color = p.text, family = font) }
                 }
                 Spacer(Modifier.height(5.dp))
-                val ans = "Done — the button is blue."
+                val ans = "Done, the button is blue."
                 when (l.reply) {
                     "bubble" -> Box(Modifier.clip(r(12.dp)).background(p.surface).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(ans, size = 10.sp, color = p.text, family = font) }
                     "card" -> Box(Modifier.fillMaxWidth().clip(r(10.dp)).background(p.surface).border(1.dp, p.border, r(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) { Txt(ans, size = 10.sp, color = p.text, family = font) }

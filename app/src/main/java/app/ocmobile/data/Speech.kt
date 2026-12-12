@@ -67,7 +67,8 @@ object Speech {
     fun applyVoice(tts: android.speech.tts.TextToSpeech, text: String, pitch: Float = 1f) {
         val loc = ttsLocale(text)
         tts.language = loc
-        voicesFor(tts, loc).let { vs -> (vs.firstOrNull { it.name == Graph.prefs.ttsVoice } ?: vs.firstOrNull())?.let { tts.voice = it } }
+        // the most natural voice, or one of the two offered after it; any other voice picked before falls back to the first
+        voicesFor(tts, loc).let { vs -> (vs.take(3).firstOrNull { it.name == Graph.prefs.ttsVoice } ?: vs.firstOrNull())?.let { tts.voice = it } }
         tts.setPitch(pitch)
         tts.setSpeechRate(1f)
     }

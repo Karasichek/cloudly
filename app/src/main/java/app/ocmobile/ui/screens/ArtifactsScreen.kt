@@ -1,5 +1,8 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.animation.core.tween
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,7 +141,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
             list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(32.dp) }
             list.isEmpty() -> EmptyState(Ic.Puzzle, "No artifacts yet", "Files that OpenCode creates in your sessions will show up here.", Modifier.padding(top = 80.dp))
             else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(list, key = { it.file + it.sessionTitle }) { a ->
+                items(list, key = { it.file + it.sessionTitle }) { a -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     Row(
                         Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
                             .tap(scale = 0.985f) { open = a }.padding(14.dp),
@@ -159,7 +162,7 @@ fun ArtifactsScreen(nav: Nav, onMenu: () -> Unit) {
                             Txt(if (a.adds + a.dels > 0) "Edited ${ago(a.updated)} · +${a.adds} −${a.dels}" else "Edited ${ago(a.updated)}", size = 15.sp, color = c.textDim, maxLines = 1)
                         }
                     }
-                }
+                }}
             }
         }
     }
@@ -236,7 +239,7 @@ private fun saveToDownloads(ctx: android.content.Context, name: String, text: St
     if (android.os.Build.VERSION.SDK_INT >= 29) {
         val v = android.content.ContentValues().apply {
             put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
-            put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/cl0udly")
+            put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/cl0udly") // i18n-ignore
         }
         val uri = ctx.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v) ?: error("no file")
         ctx.contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray()) }

@@ -47,9 +47,8 @@ import app.ocmobile.ui.theme.screenBackdrop
 import kotlinx.coroutines.launch
 
 private val WEEKDAYS = mapOf(1 to "Sunday", 2 to "Monday", 3 to "Tuesday", 4 to "Wednesday", 5 to "Thursday", 6 to "Friday", 7 to "Saturday")
-private val PERIODS = listOf("week" to "Past week", "month" to "Past month", "year" to "Past year")
 
-/** Reflect: your time with cl0udly over a week, a month or a year, from the chat list on the phone. */
+/** Reflect: your year with cl0udly, from the chat list on the phone. Kept out of the way until it can make a picture to share. */
 @Composable
 fun ReflectScreen(nav: Nav, onMenu: () -> Unit) {
     val c = Oc.c
@@ -57,17 +56,11 @@ fun ReflectScreen(nav: Nav, onMenu: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     val all by Graph.chats.allSessions.collectAsState()
-    val period = prefs.reflectPeriod
+    val period = "year"
     val s = remember(all, period) { Reflect.of(all.values, period) }
-    var pick by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().screenBackdrop("Reflect")) {
-        TopBar("Reflect", left = { app.ocmobile.ui.components.MenuBtn(onMenu) }, right = {
-            Box {
-                app.ocmobile.ui.components.SmallButton(PERIODS.first { it.first == period }.second, { pick = true })
-                if (pick) FloatMenu({ pick = false }, PERIODS.map { (k, l) -> FloatItem(l, selected = k == period) { prefs.reflectPeriod = k } }, alignEnd = true)
-            }
-        })
+        TopBar("Your year", left = { app.ocmobile.ui.components.IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             if (s.total == 0) {
                 Txt("No chats in this time yet. Come back after a few.", Modifier.padding(24.dp), size = 16.sp, color = c.textDim)

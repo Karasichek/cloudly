@@ -33,7 +33,7 @@ object Backup {
     private const val PREFS_FILE = "/root/.ocmobile-prefs.json"
     private const val TMP = "/tmp/ocmobile-backup.tgz"
     /** Heavy and recoverable things are left out. */
-    private val EXCLUDE = listOf("root/.cache", "root/.npm", "root/.bun/install/cache", "root/.local/share/opencode/log", "root/.local/share/opencode/bin", "root/outbox/opencode-backup-*", "*/node_modules")
+    private val EXCLUDE = listOf("root/.cache", "root/.npm", "root/.bun/install/cache", "root/.local/share/opencode/log", "root/.local/share/opencode/bin", "root/.local/share/opencode/snapshot", "root/outbox/opencode-backup-*", "*/node_modules")
 
     sealed interface State {
         data object Idle : State
@@ -84,7 +84,7 @@ object Backup {
                 val log = StringBuilder()
                 val rc = Graph.runtime.runGuest(listOf("/bin/bash", "-lc", "rm -f $TMP; tar -czf $TMP $ex -C / root"), timeoutSec = 1800) { log.appendLine(it) }
                 // tar returns 1 if a file changed on the fly; the archive is still fine
-                if (rc != 0 && rc != 1) error("tar failed: " + log.lines().takeLast(3).joinToString(" "))
+                if (rc != 0 && rc != 1) error("tar failed: " + log.lines().takeLast(3).joinToString(" ")) // i18n-ignore
                 Graph.paths.host(TMP)
             }
             state.value = State.Working("Saving to Downloads")
@@ -104,7 +104,7 @@ object Backup {
             }
             out.delete()
             Graph.paths.host(PREFS_FILE).delete()
-            state.value = State.Saved("Downloads/OpenCode/$name", size)
+            state.value = State.Saved("Downloads/OpenCode/$name", size) // i18n-ignore
         } catch (e: kotlinx.coroutines.CancellationException) {
             runCatching { Graph.paths.host(TMP).delete(); Graph.paths.host(PREFS_FILE).delete() }
             state.value = State.Idle

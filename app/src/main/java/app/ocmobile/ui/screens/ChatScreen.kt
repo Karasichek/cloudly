@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.components.bottomBarPadding
 import app.ocmobile.ui.components.tap
 import androidx.compose.animation.core.Animatable
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -128,6 +131,14 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var touching by remember { mutableStateOf(false) }
     var voice by remember { mutableStateOf(false) }
     var sendingNow by remember { mutableStateOf(false) }
+    // this chat's own model in the picker while it is open, the last picked one again after
+    androidx.compose.runtime.DisposableEffect(id) {
+        app.ocmobile.data.ChatModels.enter(id)
+        onDispose { app.ocmobile.data.ChatModels.leave(id) }
+    }
+    // an older chat with nothing saved yet: its model is read from the replies once they load
+    val loaded = chat.messages.isNotEmpty()
+    LaunchedEffect(id, loaded) { if (loaded) app.ocmobile.data.ChatModels.enter(id) }
     // what you were typing stays with the chat (across leaving it and closing the app) until you send or erase it
     LaunchedEffect(id) {
         (Graph.chats.drafts.remove(id) ?: Graph.prefs.draft(id).takeIf { it.isNotEmpty() })?.let { state.text = it }
@@ -210,6 +221,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
         }
     }
     // first time the chat is shown: straight to the end, without scrolling through the whole history
+    // opened from a search result: to that message instead (it lights up for a moment)
+    val jumpTo = remember(id) { app.ocmobile.data.Search.jump?.takeIf { it.first == id }?.second.also { if (it != null) app.ocmobile.data.Search.jump = null } }
+    var lit by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(chat.messages.isNotEmpty()) {
         if (chat.messages.isNotEmpty() && megaRun == null) {
             androidx.compose.runtime.withFrameNanos { }
@@ -263,18 +277,25 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     // no edge the text stops at, and the padding keeps the first and last lines clear of both
     val dens = androidx.compose.ui.platform.LocalDensity.current
     var topPad by remember { mutableStateOf(0.dp) }
-    var bottomPad by remember { mutableStateOf(0.dp) }
+    // the input's height: it changes on every frame while the input opens and folds, so the list and the
+    // "to the end" button read it while laying out, not while composing (that rebuilt the whole chat each frame)
+    val bottomPadState = remember { mutableStateOf(0.dp) }
+    var bottomPad by bottomPadState
     Box(Modifier.fillMaxSize().lookBackdrop().imePadding()) {
         Box(Modifier.fillMaxSize()) {
-            if (chat.loading && chat.messages.isEmpty()) {
-                // the shape of a conversation while it loads: a short question on the right, a reply under it
+            val skeleton = chat.loading && chat.messages.isEmpty()
+            // the shape of a conversation while it loads, fading out as the messages fade in
+            androidx.compose.animation.AnimatedVisibility(skeleton, enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(tween(Mo.MEDIUM, easing = Mo.Out))) {
+                // a short question on the right, a reply under it
                 Column(Modifier.fillMaxSize().padding(top = topPad).padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     Row { Spacer(Modifier.weight(0.4f)); app.ocmobile.ui.components.Skeleton(Modifier.weight(0.6f), lines = 1, height = 40.dp) }
                     app.ocmobile.ui.components.Skeleton(lines = 4)
                     Row { Spacer(Modifier.weight(0.5f)); app.ocmobile.ui.components.Skeleton(Modifier.weight(0.5f), lines = 1, height = 40.dp) }
                     app.ocmobile.ui.components.Skeleton(lines = 3)
                 }
-            } else if (megaLive) {
+            }
+            if (skeleton) Unit
+            else if (megaLive) {
                 app.ocmobile.ui.mega.MegaScene(id, chat, topPad, bottomPad)
             } else {
                 if (megaRun != null) app.ocmobile.ui.mega.MegaBackdrop(id, chat, topPad, bottomPad) { megaBand = it }
@@ -289,6 +310,20 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             }
                         }
                     }
+                }
+                LaunchedEffect(jumpTo, turns.size) {
+                    if (jumpTo == null || lit == jumpTo + "/done") return@LaunchedEffect
+                    val at = turns.indexOfFirst { t -> t.any { it.id == jumpTo } }
+                    if (at < 0) {
+                        // older than the 400 loaded, or not here yet: wait for the load, then the end as usual
+                        if (chat.live) { lit = jumpTo + "/done"; listState.scrollToItem(chat.messages.size) }
+                        return@LaunchedEffect
+                    }
+                    stick = false
+                    listState.scrollToItem(at, -with(dens) { 96.dp.roundToPx() })
+                    lit = jumpTo
+                    kotlinx.coroutines.delay(1600)
+                    lit = jumpTo + "/done"
                 }
                 // Like in Claude: a message sent here goes to the top of the screen with room below for the reply,
                 // instead of sitting at the bottom with nowhere to scroll; the room shrinks as the reply fills it.
@@ -335,14 +370,15 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             touching = e.changes.any { it.pressed }
                         }
                     }
-                }, state = listState, verticalArrangement = Arrangement.spacedBy(when (Graph.prefs.chatDensity) { "compact" -> 8.dp; "roomy" -> 30.dp; else -> 18.dp }), contentPadding = PaddingValues(top = topPad + 8.dp + (if (megaRun != null) megaBand else 0.dp), bottom = bottomPad + 12.dp)) {
+                }, state = listState, verticalArrangement = Arrangement.spacedBy(when (Graph.prefs.chatDensity) { "compact" -> 8.dp; "roomy" -> 30.dp; else -> 18.dp }), contentPadding = remember(topPad, megaRun != null, megaBand) { LivePadding(topPad + 8.dp + (if (megaRun != null) megaBand else 0.dp)) { bottomPadState.value + 12.dp } }) {
                     items(turns, key = { it.first().key }) { turn ->
                         val m = turn.last()
                         val head = turn.first()
                         val open = { u: String -> val l = imageList(); viewer = l to l.indexOf(u).coerceAtLeast(0) }
                         // our own bubble already appeared as a draft (zzzz-local-…); the real one from the server replaces it without appearing twice
                         Appear(animate = chat.live && head.id !in chat.initialIds && !(m.info.isUser && !m.id.startsWith("zzzz-local")), modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)) {
-                            Column {
+                            val found by androidx.compose.animation.core.animateFloatAsState(if (lit != null && turn.any { it.id == lit }) 1f else 0f, tween(if (lit != null) 150 else 600), label = "found")
+                            Column(if (found > 0f) Modifier.background(Oc.c.accent.copy(alpha = 0.12f * found), Oc.round(16.dp)) else Modifier) {
                             ChapterLine(id, head.id)
                             if (head !== m) ChapterLine(id, m.id)
                             if (m.info.isUser) {
@@ -362,7 +398,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     item(key = "tail") {
                         // "Thinking…" fades in and out: without it the chat tail jumped in height
                         // the room is a minimum outside the size animation: it gives way as the reply grows, without lagging behind it
-                        Column(Modifier.fillMaxWidth().heightIn(min = with(dens) { room.toDp() }).animateContentSize(tween(140)).padding(horizontal = 20.dp)) {
+                        Column(Modifier.fillMaxWidth().heightIn(min = with(dens) { room.toDp() }).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)).padding(horizontal = 20.dp)) {
                             chat.loadError?.let { Txt(it, size = 14.sp, color = c.danger) }
                             // right after a reply ends the mascot reacts for a moment, by its eyes
                             val outcome = app.ocmobile.ui.components.MascotSignals.outcome
@@ -401,9 +437,9 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 info.totalItemsCount == 0 || info.visibleItemsInfo.lastOrNull()?.index == info.totalItemsCount - 1
             } }
             androidx.compose.animation.AnimatedVisibility(
-                !stick && !endSeen, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = bottomPad + 8.dp),
-                enter = androidx.compose.animation.fadeIn(tween(140)) + androidx.compose.animation.scaleIn(tween(140), initialScale = 0.8f),
-                exit = androidx.compose.animation.fadeOut(tween(140)) + androidx.compose.animation.scaleOut(tween(140), targetScale = 0.8f),
+                !stick && !endSeen, Modifier.align(Alignment.BottomEnd).padding(end = 12.dp).offset { androidx.compose.ui.unit.IntOffset(0, -(bottomPadState.value + 8.dp).roundToPx()) },
+                enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.8f),
+                exit = androidx.compose.animation.fadeOut(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.scaleOut(tween(Mo.SMALL, easing = Mo.Out), targetScale = 0.8f),
             ) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
@@ -495,23 +531,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Ico(Ic.Edit, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
-                    Txt("Editing message — session rewinds to it", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
+                    Txt("Editing a message: the chat goes back to it", size = 14.sp, color = c.textDim, modifier = Modifier.weight(1f))
                     IconBtn(Ic.Close, { editing = null; state.clear() }, size = 40.dp, iconSize = 18.dp)
                 }
             }
             app.ocmobile.ui.components.InterruptedCard(id)
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.PreviewChips(chat, id, nav)
-            // quick replies: one tap sends a phrase you use often
-            if (Graph.prefs.quickOn && !busy && editing == null && myQuestion == null && myPerm == null && chat.messages.isNotEmpty()) {
-                val phrases = Graph.prefs.quickPhrases.lines().map { it.trim() }.filter { it.isNotEmpty() }
-                if (phrases.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    phrases.forEach { ph ->
-                        Txt(ph, Modifier.clip(Oc.round(16.dp)).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.round(16.dp))
-                            .clickable { stick = true; scope.launch { runCatching { hub.send(ctx, id, ph, emptyList()) }.onFailure { hub.toasts.tryEmit(it.message ?: "Send failed") } } }
-                            .padding(horizontal = 14.dp, vertical = 8.dp), size = 14.sp, raw = true)
-                    }
-                }
-            }
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.HelperClouds(id)
             // folder · branch of a code chat, a tap opens Git (Settings → Layout)
             val dir = chat.directory
@@ -523,8 +548,8 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             if (myQuestion == null && myPerm == null) app.ocmobile.ui.components.ProgressCard(chat.todos, busy, id, fresh)
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
-                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(160)) { it / 4 }) togetherWith
-                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90))
+                    (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) { it / 4 }) togetherWith
+                        androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out))
                 }) { _ ->
                     if (myQuestion != null) QuestionPanel(myQuestion, chat.directory)
                     else if (myPerm != null && myPerm.permission == "task") app.ocmobile.ui.components.TaskPermissionPanel(myPerm, chat.directory)
@@ -632,7 +657,7 @@ private fun Appear(animate: Boolean, modifier: Modifier = Modifier, content: @Co
     // with animations off a new message is simply there
     val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
     val p = remember { Animatable(if (animate && motion) 0f else 1f) }
-    LaunchedEffect(Unit) { if (animate && motion) p.animateTo(1f, tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { if (animate && motion) p.animateTo(1f, tween(Mo.MEDIUM, easing = Mo.Out)) }
     // a sent message rises a little from the input and settles; alpha runs ahead so it never looks half there
     Box(modifier.graphicsLayer {
         val k = p.value
@@ -680,7 +705,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
                     val name = f.str("file") ?: ""
                     when (kept[name]) {
                         "keep" -> Txt("Kept", size = 13.sp, color = c.ok, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
-                        "undone" -> Txt("Undone — the file is back as it was", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
+                        "undone" -> Txt("Undone, the file is back as it was", size = 13.sp, color = c.textDim, modifier = Modifier.padding(top = 6.dp, start = 6.dp))
                         else -> if (!Graph.devices.isRemote) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             app.ocmobile.ui.components.SmallButton("Keep", { kept[name] = "keep" }, filled = true)
                             app.ocmobile.ui.components.SmallButton("Undo", { confirm = f })
@@ -725,10 +750,14 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
     val c = Oc.c
     val ctx = LocalContext.current
     val free = r.message.contains("Free usage", ignoreCase = true)
+    val vpn = free && app.ocmobile.runtime.Dns.onVpn(ctx)
+    val dns = !free && Regex("EAI_AGAIN|ENOTFOUND|getaddrinfo").containsMatchIn(r.message) // i18n-ignore
     app.ocmobile.ui.components.Notice(
         if (free) Ic.Clock else Ic.Warning,
-        if (free) "The free limit is used up" else r.title ?: "The provider is not answering",
-        if (free) "OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away."
+        if (free) "The free limit is used up" else if (dns) "No connection to the provider" else r.title ?: "The provider is not answering",
+        if (free) app.ocmobile.data.I18n.t("OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away.") +
+            (if (vpn) " " + app.ocmobile.data.I18n.t("A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.") else "")
+        else if (dns) "The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment."
         else "OpenCode keeps trying by itself. Stop it to send your next message with another model.",
         app.ocmobile.ui.components.Tone.Wait, Modifier.padding(top = 12.dp),
         meta = r.nextAt?.let { at -> {
@@ -741,7 +770,9 @@ private fun RetryCard(r: app.ocmobile.data.RetryInfo, nav: Nav, onStop: () -> Un
         } },
         details = r.message,
         actions = {
-            if (free) app.ocmobile.ui.components.NoticeButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, primary = true)
+            // the exceptions live in the VPN app; the phone's VPN page opens its settings with the gear
+            if (vpn) app.ocmobile.ui.components.NoticeButton("VPN settings", { runCatching { ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }, primary = true)
+            if (free) app.ocmobile.ui.components.NoticeButton("Free options", { nav.push(app.ocmobile.ui.Route.Login) }, primary = !vpn)
             else app.ocmobile.ui.components.NoticeButton("Connect provider", { nav.push(app.ocmobile.ui.Route.Providers) }, primary = true)
             r.link?.let { l -> app.ocmobile.ui.components.NoticeButton(r.label?.replaceFirstChar { it.uppercase() } ?: "Open", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(l)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }) }
             app.ocmobile.ui.components.NoticeButton("Stop", onStop, danger = true)
@@ -789,8 +820,8 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
     ) {
         androidx.compose.animation.AnimatedVisibility(
             shown,
-            enter = androidx.compose.animation.fadeIn(tween(110)) +
-                androidx.compose.animation.scaleIn(tween(130), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
+            enter = androidx.compose.animation.fadeIn(tween(Mo.TAP, easing = Mo.Out)) +
+                androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
                 Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))
@@ -828,25 +859,33 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
 
 /** Above the input in a code chat: the folder and, in a git repo, its branch. A tap opens the Git panel. */
 @Composable
-private fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
+internal fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
     val c = Oc.c
     val branch by androidx.compose.runtime.produceState<String?>(null, dir, git) {
         value = if (git) runCatching { app.ocmobile.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
     }
     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, onGit)
-        branch?.let { Chip(Ic.Branch, it, onGit) }
+        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, Modifier.weight(1f, fill = false), onGit)
+        branch?.let { Chip(Ic.Branch, it, Modifier.weight(1f, fill = false), onGit) }
     }
 }
 
 @Composable
-private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, onClick: () -> Unit) {
+private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Row(
-        Modifier.clip(Oc.pill).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier.clip(Oc.pill).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))
         Txt(text, size = 14.sp, maxLines = 1)
     }
+}
+
+/** Content padding whose bottom is read while the list lays out, so a moving input only moves the list. */
+private class LivePadding(private val top: androidx.compose.ui.unit.Dp, private val bottom: () -> androidx.compose.ui.unit.Dp) : PaddingValues {
+    override fun calculateTopPadding() = top
+    override fun calculateBottomPadding() = bottom()
+    override fun calculateLeftPadding(layoutDirection: androidx.compose.ui.unit.LayoutDirection) = 0.dp
+    override fun calculateRightPadding(layoutDirection: androidx.compose.ui.unit.LayoutDirection) = 0.dp
 }

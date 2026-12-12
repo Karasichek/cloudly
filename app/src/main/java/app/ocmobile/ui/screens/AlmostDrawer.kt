@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -71,7 +73,10 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
     val loaded = Graph.chats.loaded.collectAsState().value
     val pinnedIds = prefs.pinnedSet()
     val pinned = if (prefs.drawerPinned) sessions.filter { it.id in pinnedIds } else emptyList()
-    val recent = sessions.filter { !prefs.drawerPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it) } ?: l }
+    // "Show more" adds 20 at a time, for as long as the menu stays open
+    var more by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    val rest = sessions.count { !prefs.drawerPinned || it.id !in pinnedIds }
+    val recent = sessions.filter { !prefs.drawerPinned || it.id !in pinnedIds }.let { l -> prefs.drawerRecent.toIntOrNull()?.let { l.take(it + more) } ?: l }
     fun go(r: Route) { close(); nav.root(r) }
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // settings live in the header, so the list doesn't repeat them
@@ -101,19 +106,23 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
                 }
                 if (pinned.isNotEmpty()) {
                     item { Label("Pinned", Modifier.rise(after, shown)) }
-                    itemsIndexed(pinned, key = { _, it -> "p" + it.id }) { k, it -> ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }
+                    itemsIndexed(pinned, key = { _, it -> "p" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }}
                 }
                 if (!loaded && recent.isEmpty() && pinned.isEmpty()) {
-                    item { app.ocmobile.ui.components.Skeleton(Modifier.padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 16.dp) }
+                    item(key = "loading") { app.ocmobile.ui.components.Skeleton(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = null, fadeOutSpec = tween(Mo.TAP, easing = Mo.Out)).padding(horizontal = 24.dp, vertical = 14.dp), lines = 5, height = 16.dp) }
                 } else if (prefs.group() != "none") {
                     val needIds = (Graph.chats.questions.value.map { it.sessionID } + Graph.chats.permissions.value.map { it.sessionID }).toSet()
                     listGroups(recent, prefs.group(), statuses.keys, needIds, Graph.chats.doneUnseen.value).forEach { (label, list) ->
                         item(key = "h$label") { Label(label, Modifier.rise(after, shown)) }
-                        itemsIndexed(list, key = { _, it -> "r" + it.id }) { k, it -> ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }
+                        itemsIndexed(list, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }}
                     }
                 } else {
                     item { Label("Recents", Modifier.rise(after, shown)) }
-                    itemsIndexed(recent, key = { _, it -> "r" + it.id }) { k, it -> ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }
+                    itemsIndexed(recent, key = { _, it -> "r" + it.id }) { k, it -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) { ChatLine(it, statuses[it.id], nav, close, Modifier.rise(after + 1 + k, shown)) }}
+                }
+                // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
+                if (loaded && recent.size < rest) item {
+                    Txt("Show more", Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 15.dp), size = 16.sp, color = c.textDim)
                 }
                 if (loaded && recent.isEmpty() && pinned.isEmpty()) item { Txt("No chats yet", Modifier.padding(start = 24.dp, top = 6.dp), size = 15.sp, color = c.textDim) }
             }

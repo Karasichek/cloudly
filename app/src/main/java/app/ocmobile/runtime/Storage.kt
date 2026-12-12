@@ -9,8 +9,8 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 
 /** What the local Ubuntu takes on the phone, in bytes, split the way a person thinks about it. */
-data class StorageUse(val opencode: Long, val previous: Long, val aptCache: Long, val home: Long, val system: Long) {
-    val total get() = opencode + previous + aptCache + home + system
+data class StorageUse(val opencode: Long, val previous: Long, val aptCache: Long, val home: Long, val system: Long, val snapshots: Long = 0) {
+    val total get() = opencode + previous + aptCache + home + system + snapshots
     /** What [Storage.clean] can give back without touching chats or files. */
     val freeable get() = previous + aptCache
 }
@@ -27,6 +27,9 @@ object Storage {
         "Acquire::CompressionTypes::Order:: \"gz\";\n" +
         "DPkg::Post-Invoke { \"rm -f /var/cache/apt/archives/*.deb /var/cache/apt/archives/partial/*.deb /var/cache/apt/*.bin || true\"; };\n"
 
+    /** Where OpenCode keeps its per-project snapshots (git copies of the files, for undo). */
+    const val SNAPSHOTS = "/root/.local/share/opencode/snapshot"
+
     /** Writes [APT_SLIM] when it is missing or older; cheap, so it runs on every server start. */
     fun slimApt(paths: RuntimePaths) {
         runCatching {
@@ -41,9 +44,11 @@ object Storage {
         val oc = size(paths.opencodeBin) + size(File(paths.opencodeBin.parentFile, "opencode.next"))
         val prev = size(File(paths.opencodeBin.parentFile, "opencode.prev"))
         val apt = size(paths.host("/var/cache/apt")) + size(paths.host("/var/lib/apt/lists"))
-        val home = size(paths.host("/root"))
+        // OpenCode's copies of the projects for undoing its edits: they grow with every task and can take gigabytes
+        val snaps = size(paths.host(SNAPSHOTS))
+        val home = size(paths.host("/root")) - snaps
         val all = size(root) + size(paths.downloads)
-        return StorageUse(oc, prev, apt, home, (all - oc - prev - apt - home).coerceAtLeast(0))
+        return StorageUse(oc, prev, apt, home, (all - oc - prev - apt - home - snaps).coerceAtLeast(0), snaps)
     }
 
     /**

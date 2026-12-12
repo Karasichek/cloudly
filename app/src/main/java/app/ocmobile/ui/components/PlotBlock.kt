@@ -101,7 +101,7 @@ fun PlotBlock(src: String, modifier: Modifier = Modifier) {
                     Txt(cv.label, size = 12.sp, color = c.textDim, family = Oc.mono, raw = true)
                 }
             }
-            spec.errors.forEach { Txt("Couldn't read: $it", size = 12.sp, color = c.danger, raw = true) }
+            spec.errors.forEach { Txt(app.ocmobile.data.I18n.t("Couldn't read:") + " " + app.ocmobile.data.I18n.t(it), size = 12.sp, color = c.danger, raw = true) }
         }
     }
 }

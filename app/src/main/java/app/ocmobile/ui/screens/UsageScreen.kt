@@ -90,7 +90,7 @@ private fun UsageHero(snap: app.ocmobile.data.UsageSnapshot) {
     val c = Oc.c
     val wins = listOf(Triple("5 hours", snap.fiveHour, 1f), Triple("7 days", snap.week, 0.62f), Triple("30 days", snap.month, 0.36f))
     val grow = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 120f)) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.tween(400, easing = app.ocmobile.ui.theme.Mo.Out)) }
     fun tint(w: UsageWindow, a: Float) = if (w.percent >= 85) c.danger else c.accent.copy(alpha = a)
     Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(28.dp)).background(c.surface).border(1.dp, c.border, Oc.round(28.dp)).padding(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -198,14 +198,20 @@ fun UsageScreen(nav: Nav) {
             }
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 SmallButton("Edit limits", { edit = true })
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                SmallButton("Billing", { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://opencode.ai/console")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) })
                 SmallButton(if (refreshing) "Refreshing…" else "Refresh", { Graph.usage.refreshOfficial(force = true); scope.launch { Graph.usage.backfill() } })
                 if (refreshing) Spinner(18.dp, stroke = 2.dp)
             }
             Txt(
-                (snap.officialAt?.let { "Limits from opencode.ai, updated ${((System.currentTimeMillis() - it) / 60_000).let { m -> if (m < 1) "just now" else "$m min ago" }}. " } ?: "Limits estimated on this device. ") +
-                    "Costs below are list prices of ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} seen here, about ${money(snap.totalMonth)} in 30 days.",
+                (snap.officialAt?.let { "Limits from opencode.ai, updated ${((System.currentTimeMillis() - it) / 60_000).let { m -> if (m < 1) "just now" else "$m min ago" }}. " } ?: "Limits estimated on this device. ") + // i18n-ignore
+                    "Costs below are list prices of ${app.ocmobile.ui.components.Fmt.count(snap.tracked.toLong(), "reply", "replies")} seen here, about ${money(snap.totalMonth)} in 30 days.", // i18n-ignore
                 size = 14.sp, color = c.textDim, modifier = Modifier.padding(horizontal = 20.dp), lineHeight = 20.sp,
             )
+            Spacer(Modifier.height(16.dp))
+            app.ocmobile.ui.components.SettingsGroup {
+                app.ocmobile.ui.components.SettingsRow("Your year with cl0udly", subtitle = "Days, hours and what you talked about", icon = Ic.Clock, chevron = true, onClick = { nav.push(app.ocmobile.ui.Route.Reflect) })
+            }
         }
     }
 

@@ -67,7 +67,7 @@ object Integrations {
 
     /** The skill that tells the agent how integrations look, so "make me a Telegram bot" ends in one that shows here. */
     fun installSkill() = runCatching {
-        val f = File(Graph.paths.host("/root/.config/opencode/skill/cl0udly-integrations"), "SKILL.md")
+        val f = File(Graph.paths.host("/root/.config/opencode/skill/cl0udly-integrations"), "SKILL.md") // i18n-ignore
         if (f.exists() && f.readText().contains("format: 1")) return@runCatching
         f.parentFile.mkdirs(); root.mkdirs()
         f.writeText(SKILL)

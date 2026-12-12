@@ -42,7 +42,7 @@ fun IconPickerSheet(onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             items(AppIcons.all, key = { it.id }) { icon ->
-                val sel = Graph.prefs.appIcon == icon.id
+                val sel = AppIcons.current(Graph.prefs.appIcon) == icon.id
                 Column(
                     Modifier.fillMaxWidth().clip(Oc.round(20.dp))
                         .clickable { Graph.prefs.appIcon = icon.id; AppIcons.apply(ctx, icon.id) }.padding(vertical = 8.dp),

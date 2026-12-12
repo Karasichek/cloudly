@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import app.ocmobile.ui.theme.screenBackdrop
 import android.annotation.SuppressLint
 import android.content.ClipboardManager
@@ -195,7 +197,7 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { if (stage == "web" || stage == "browser") Steps(if (webStage == "keys") 1 else if (webStage == "console") 1 else 0) }
             Spacer(Modifier.width(48.dp))
         }
-        AnimatedContent(stage, Modifier.weight(1f), label = "acct", transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) }) { s ->
+        AnimatedContent(stage, Modifier.weight(1f), label = "acct", transitionSpec = { fadeIn(tween(Mo.SCREEN, easing = Mo.Out)) togetherWith fadeOut(tween(Mo.SMALL, easing = Mo.Out)) }) { s ->
             when (s) {
                 "choose" -> Choose(
                     onMethod = { m ->
@@ -221,9 +223,9 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                                 addJavascriptInterface(object {
                                     @JavascriptInterface fun onKey(k: String) { post { accept(k) } }
                                     @JavascriptInterface fun onStage(st: String) { post { webStage = st } }
-                                }, "Android")
+                                }, "Android") // i18n-ignore
                                 webViewClient = object : WebViewClient() {
-                                    override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript(INJECT.replace("%METHOD%", via), null) }
+                                    override fun onPageFinished(v: WebView, u: String) { v.evaluateJavascript(INJECT.replace("%METHOD%", via), null) } // i18n-ignore
                                 }
                                 loadUrl(CONSOLE_LOGIN)
                             }
@@ -307,7 +309,7 @@ private fun Choose(onMethod: (String) -> Unit, onPaste: () -> Unit) {
         Spacer(Modifier.height(20.dp))
         Heading("Connect OpenCode", size = 30.sp)
         Spacer(Modifier.height(8.dp))
-        Txt("One account, one key — it unlocks both plans. You pay OpenCode directly; the key stays on this phone.", size = 16.sp, color = c.textDim, lineHeight = 23.sp)
+        Txt("One account, one key that unlocks both plans. You pay OpenCode directly; the key stays on this phone.", size = 16.sp, color = c.textDim, lineHeight = 23.sp)
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Plan(Modifier.weight(1f), "Zen", "Pay as you go", "Hand-picked top models, checked to work well with the agent.", Ic.Sparkle)
@@ -317,7 +319,7 @@ private fun Choose(onMethod: (String) -> Unit, onPaste: () -> Unit) {
         Txt("Sign in with", size = 14.sp, color = c.textDim)
         Spacer(Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Method(Ic.GitHub, "GitHub", "Fastest — done inside the app") { onMethod("github") }
+            Method(Ic.GitHub, "GitHub", "Fastest, done inside the app") { onMethod("github") }
             Method(Ic.Mail, "Email", "A code arrives in your inbox") { onMethod("email") }
             Method(Ic.Globe, "Google", "Opens your browser for a moment") { onMethod("google") }
         }
@@ -408,7 +410,7 @@ private fun Done(onStart: () -> Unit) {
     val c = Oc.c
     val ctx = LocalContext.current
     val pop = remember { Animatable(0.4f) }
-    LaunchedEffect(Unit) { pop.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
+    LaunchedEffect(Unit) { pop.animateTo(1f, androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)) }
     val providers = Graph.catalog.providers.value
     val zen = providers.firstOrNull { it.id == "opencode" }?.models?.size ?: 0
     val go = providers.firstOrNull { it.id == "opencode-go" }?.models?.size ?: 0

@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import app.ocmobile.ui.theme.Mo
+
 import androidx.compose.animation.animateContentSize
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -129,22 +131,12 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
     val userDir = remember(text) { if (app.ocmobile.ui.components.isRtl(text)) androidx.compose.ui.text.style.TextDirection.Rtl else androidx.compose.ui.text.style.TextDirection.Ltr }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.End) {
-        if (images.isNotEmpty()) {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                images.forEach { p -> p.raw.str("url")?.let { u -> ImageThumb(p.raw.str("preview") ?: u, 132.dp, { onImage(u) }) } }
-            }
-        }
+        if (images.isNotEmpty()) SentImages(images, onImage)
         files.forEach { (name, src) ->
-            val host = (src as? app.ocmobile.ui.components.ViewSrc.Local)?.file
-            Row(
-                Modifier.padding(bottom = 8.dp).clip(Oc.round(14.dp)).background(c.userBubble)
-                    .then(if (src != null) Modifier.clickable { app.ocmobile.ui.components.FileView.open(src) } else Modifier)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp)); Txt(name, size = 15.sp, maxLines = 1)
-                host?.let { Spacer(Modifier.width(8.dp)); Txt(app.ocmobile.data.Attachments.human(it.length()), size = 13.sp, color = c.textDim) }
-            }
+            app.ocmobile.ui.components.FileChip(
+                name, srcSize(src), src?.let { s -> { app.ocmobile.ui.components.FileView.open(s) } },
+                Modifier.padding(bottom = 8.dp),
+            )
         }
         if (text.isNotBlank()) {
             if (Oc.terminal) {
@@ -163,7 +155,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                 }
                 // Notebook: no bubble, a label and text with a bar on the left
                 "plain" -> Column(Modifier.fillMaxWidth().longPressAnchored(onLong)) {
-                    Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label)
+                    Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
                     Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                         Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
                         Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
@@ -210,6 +202,11 @@ private fun Modifier.widthIn85(): Modifier {
 fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onLong: () -> Unit, onRetry: (() -> Unit)?, first: Boolean = true, parts: List<Part> = m.parts) {
     // the hidden notes that ride with a message of ours (the time, the attachment numbering) are never shown
     @Suppress("NAME_SHADOWING") val parts = parts.filter { !(it.type == "text" && it.raw.str("synthetic") == "true") }
+    // the summary of a compacted chat is a line across the chat, like Claude's; its text opens on a tap
+    if (m.info.isSummary) {
+        CompactedLine(parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }, m.info.time.completed != null)
+        return
+    }
     val c = Oc.c
     val clip = LocalClipboardManager.current
     val info = m.info
@@ -225,8 +222,8 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         // the buttons under a reply slide out smoothly instead of jerking the chat when the reply ends
         AnimatedVisibility(
             info.time.completed != null && info.errorMessage == null && (textAll.isNotBlank() || last),
-            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(140)),
-            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(120)),
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
         ) { Column {
             val ctx = androidx.compose.ui.platform.LocalContext.current
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -259,10 +256,10 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         if (!first && look.reply == "plain") Unit
         else if (look.id == "hairline") Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(c.accent)); Spacer(Modifier.width(10.dp))
-            Txt("OPENCODE · " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label)
+            Txt("OPENCODE · " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
         } else if (look.reply == "card" || look.user == "plain") Row(verticalAlignment = Alignment.CenterVertically) {
             if (look.reply == "card") { Box(Modifier.size(6.dp).clip(CircleShape).background(c.link)); Spacer(Modifier.width(8.dp)) }
-            Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null)
+            Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null) // i18n-ignore
             if (look.reply == "card") { Spacer(Modifier.width(6.dp)); Txt(hhmm(info.time.created), size = 12.sp, color = c.textDim) }
         }
         // Like in Claude: consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
@@ -284,7 +281,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
                 }
                 "reasoning" -> if (p.text.isNotBlank()) ReasoningBlock(p)
                 "tool" -> ToolCard(p, onImage)
-                "file" -> if (isImagePart(p)) p.raw.str("url")?.let { u -> ImageThumb(u, app.ocmobile.ui.components.TILE, { onImage(u) }, Modifier.clip(Oc.round(18.dp))) }
+                "file" -> if (isImagePart(p)) p.raw.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                     else PartFileChip(p)
                 "subtask" -> InfoLine(Ic.Bot, "Subtask: " + (p.raw.str("description") ?: p.raw.str("prompt") ?: ""))
                 "patch" -> InfoLine(Ic.Diff, "Patch · ${p.raw.arr("files")?.size ?: 0} files")
@@ -366,8 +363,11 @@ internal fun troubleOf(name: String?, message: String): Trouble {
         m.contains("timeout") || m.contains("timed out") || m.contains("network") || m.contains("fetch failed") || m.contains("econn") || m.contains("unable to connect") || m.contains("socket") ->
             Trouble("Couldn't reach the model's server", "Check the connection and try again.", model = false)
         // the new model's provider runs its own filter over the whole chat, pictures included
-        m.contains("content filter") || m.contains("content_filter") || m.contains("content-filter") || m.contains("content management policy") ->
+        m.contains("content filter") || m.contains("content_filter") || m.contains("content-filter") || m.contains("content management policy") -> // i18n-ignore
             Trouble("The model's provider blocked this reply", "Its filter flagged something in this chat, often a picture. Another model may answer, or ask in a new chat.")
+        // the provider (often a reseller) dropped the reply midway; it may have charged for the part it sent
+        m.contains("stream_interrupted") || m.contains("stream interrupted") || m.contains("поток прерван") ->
+            Trouble("The provider cut the reply off midway", "This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.")
         m.contains("overloaded") || m.contains("503") || m.contains("502") || m.contains("unavailable") ->
             Trouble("The model's server is busy right now", "Continue in a moment, or pick another model.")
         else -> Trouble("Something went wrong with this reply", "Continue the work, or pick another model.")
@@ -422,7 +422,7 @@ private fun ReasoningBlock(p: Part) {
             Spacer(Modifier.width(4.dp))
             Ico(if (open) Ic.ChevronDown else Ic.ChevronRight, tint = c.textDim, size = 16.dp)
         }
-        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150))) {
+        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))) {
             Row(Modifier.padding(top = 6.dp)) {
                 Box(Modifier.width(2.dp).heightIn(min = 20.dp).background(c.border)); Spacer(Modifier.width(12.dp))
                 Txt(p.text.trim(), size = 15.sp, color = c.textDim, lineHeight = 22.sp)
@@ -438,7 +438,7 @@ private fun ReasoningBlock(p: Part) {
 private fun SoftIn(animate: Boolean, content: @Composable () -> Unit) {
     val motion = app.ocmobile.ui.theme.rememberMotionEnabled()
     val a = remember { androidx.compose.animation.core.Animatable(if (animate && motion) 0f else 1f) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { if (a.value < 1f) a.animateTo(1f, androidx.compose.animation.core.tween(160)) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (a.value < 1f) a.animateTo(1f, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) }
     Box(Modifier.graphicsLayer { alpha = a.value }) { content() }
 }
 
@@ -571,10 +571,10 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
         }
         // live terminal: while a command runs its output is visible right away, without expanding
         val live = name == "bash" && (status == "running" || status == "pending") && !open
-        AnimatedVisibility(live, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(220))) {
+        AnimatedVisibility(live, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out))) {
             LiveTerminal(input?.firstStr("command").orEmpty(), state?.obj("metadata")?.str("output").orEmpty())
         }
-        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(180)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(80)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(150))) {
+        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))) {
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (name == "todowrite") {
                     input?.arr("todos")?.forEach { t ->
@@ -589,10 +589,10 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
                 } else {
                     input?.firstStr("command")?.let { CodeBlock(it, "shell") }
                     if (diff != null && diff.isNotBlank()) DiffView(diff)
-                    else if (output.isNotBlank()) CodeBlock(output.take(6000) + if (output.length > 6000) "\n… (${output.length - 6000} more chars)" else "", if (status == "error") "error" else "output")
+                    else if (output.isNotBlank()) CodeBlock(output.take(6000) + if (output.length > 6000) "\n… (${output.length - 6000} more chars)" else "", if (status == "error") "error" else "output") // i18n-ignore
                     state?.arr("attachments")?.forEach { a ->
                         val o = a as? JsonObject ?: return@forEach
-                        if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> ImageThumb(u, 200.dp, { onImage(u) }) }
+                        if (o.str("mime")?.startsWith("image/") == true) o.str("url")?.let { u -> app.ocmobile.ui.components.ChatImage(u, { onImage(u) }) }
                     }
                 }
             }
@@ -686,7 +686,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).padding(top = 6.dp)) {
             item.options.forEachIndexed { i, o ->
                 val sel = o.label in picked[page]
-                val box by androidx.compose.animation.animateColorAsState(if (sel) c.text else c.surfaceHigh, androidx.compose.animation.core.tween(120), label = "qBox")
+                val box by androidx.compose.animation.animateColorAsState(if (sel) c.text else c.surfaceHigh, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qBox")
                 Row(
                     Modifier.fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 0.985f) {
                         if (item.multiple) { if (sel) picked[page].remove(o.label) else picked[page].add(o.label) }
@@ -707,7 +707,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
             }
         }
         // the answer line lights up while you write in it, the way Claude's does
-        val lineBg by androidx.compose.animation.animateColorAsState(if (writing || dict.active) c.surfaceHigh else c.surface, androidx.compose.animation.core.tween(140), label = "qLine")
+        val lineBg by androidx.compose.animation.animateColorAsState(if (writing || dict.active) c.surfaceHigh else c.surface, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qLine")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 10.dp, top = 4.dp).clip(Oc.round(24.dp)).background(lineBg)
                 .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
@@ -732,7 +732,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
             } else Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             val ready = typed || (item.multiple && picked[page].isNotEmpty())
-            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surface.copy(alpha = 0f), androidx.compose.animation.core.tween(120), label = "qBtn")
+            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surface.copy(alpha = 0f), androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qBtn")
             Box(
                 Modifier.height(52.dp).clip(Oc.pill).background(fill).then(if (ready) Modifier else Modifier.border(1.dp, c.textDim.copy(alpha = 0.5f), Oc.pill))
                     .tap { if (ready) next() else skip() }.padding(horizontal = 22.dp),
@@ -829,7 +829,6 @@ private fun smoothText(target: String, live: Boolean): String {
 /** A file the agent put into its reply (not a picture): its name; a tap opens it in the app's viewer. */
 @Composable
 private fun PartFileChip(p: Part) {
-    val c = Oc.c
     val name = p.raw.str("filename") ?: "file"
     val url = p.raw.str("url").orEmpty()
     val src = when {
@@ -838,12 +837,35 @@ private fun PartFileChip(p: Part) {
         url.startsWith("file:") -> app.ocmobile.ui.components.OutFiles.host(Uri.parse(url).path ?: "")?.let { app.ocmobile.ui.components.ViewSrc.Local(it) }
         else -> null
     }
-    Row(
-        Modifier.clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))
-            .then(if (src != null) Modifier.clickable { app.ocmobile.ui.components.FileView.open(src) } else Modifier)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) { Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(8.dp)); Txt(name, size = 15.sp, maxLines = 1) }
+    app.ocmobile.ui.components.FileChip(name, srcSize(src), src?.let { s -> { app.ocmobile.ui.components.FileView.open(s) } })
+}
+
+/** How big a file is when that's known without a trip to the computer. */
+private fun srcSize(src: app.ocmobile.ui.components.ViewSrc?): Long? = when (src) {
+    is app.ocmobile.ui.components.ViewSrc.Local -> src.file.length()
+    is app.ocmobile.ui.components.ViewSrc.Data -> src.url.substringAfter(',').length * 3L / 4
+    else -> null
+}
+
+/**
+ * Pictures you sent, on the right: one at its own shape; two side by side; more as a grid of squares
+ * three to a row, so a handful of photos doesn't run off the screen.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SentImages(images: List<Part>, onImage: (String) -> Unit) {
+    val pics = images.mapNotNull { p -> p.raw.str("url")?.let { u -> (p.raw.str("preview") ?: u) to u } }
+    if (pics.size == 1) {
+        val (shown, full) = pics[0]
+        app.ocmobile.ui.components.ChatImage(shown, { onImage(full) }, Modifier.padding(bottom = 8.dp))
+        return
+    }
+    val side = if (pics.size == 2) 118.dp else 84.dp
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.padding(bottom = 8.dp).widthIn(max = side * 3 + 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) { pics.forEach { (shown, full) -> ImageThumb(shown, side, { onImage(full) }) } }
 }
 
 /**
@@ -905,6 +927,34 @@ private fun RememberCard(p: Part) {
                 Graph.prefs.answerMemory(call, true)
             }, filled = true)
             SmallButton("No", { Graph.prefs.answerMemory(call, false) })
+        }
+    }
+}
+
+/** "Compacted conversation" between two lines; a tap shows the summary the model kept. */
+@Composable
+private fun CompactedLine(summary: String, done: Boolean) {
+    val c = Oc.c
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(Oc.round(12.dp)).clickable(enabled = done && summary.isNotBlank()) { open = !open }.padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f).height(1.dp).background(c.border))
+            Txt(if (done) "Compacted conversation" else "Compacting the conversation…", Modifier.padding(horizontal = 14.dp), size = 15.sp, color = c.textDim)
+            Box(Modifier.weight(1f).height(1.dp).background(c.border))
+        }
+        AnimatedVisibility(
+            open,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
+        ) {
+            Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp)) {
+                Txt("What the model kept", size = 13.sp, color = c.textDim)
+                Spacer(Modifier.height(8.dp))
+                Txt(summary, size = 14.sp, color = c.textDim, lineHeight = 20.sp, raw = true)
+            }
         }
     }
 }
