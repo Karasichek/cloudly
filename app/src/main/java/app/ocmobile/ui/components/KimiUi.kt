@@ -519,7 +519,7 @@ fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
 fun KimiAddPanel(
     onDismiss: () -> Unit,
     sessionId: String?,
-    nav: Nav,
+    nav: Nav?,
     onCamera: () -> Unit,
     onPhotos: () -> Unit,
     onFiles: () -> Unit,
@@ -592,13 +592,13 @@ fun KimiAddPanel(
                                 // no Agent and Plan mode rows: build and plan switch from the top of the chat
                                 KimiNavRow("Permission", permLabel[prefs.permissionMode]) { page = "perm" }
                                 KimiDivider()
-                                KimiNavRow("Sub-agents", teamLabel()) { go { nav.push(Route.Team) } }
+                                KimiNavRow("Sub-agents", teamLabel()) { go { nav?.push(Route.Team) } }
                                 if (!fromMenu) {
-                                    KimiNavRow("Connectors", null) { go { nav.push(Route.Connectors) } }
-                                    KimiNavRow("Skills", null) { go { nav.push(Route.Skills) } }
+                                    KimiNavRow("Connectors", null) { go { nav?.push(Route.Connectors) } }
+                                    KimiNavRow("Skills", null) { go { nav?.push(Route.Skills) } }
                                 }
-                                KimiNavRow("Scheduled", null) { go { nav.root(Route.Scheduled) } }
-                                KimiNavRow("Devices", null) { go { nav.push(Route.Code) } }
+                                KimiNavRow("Scheduled", null) { go { nav?.root(Route.Scheduled) } }
+                                KimiNavRow("Devices", null) { go { nav?.push(Route.Code) } }
                                 if (onVoice != null) KimiNavRow("Call", null) { go(onVoice) }
                                 KimiDivider()
                                 KimiToggleRow("Memory", prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); app.ocmobile.data.Memory.sync() }
