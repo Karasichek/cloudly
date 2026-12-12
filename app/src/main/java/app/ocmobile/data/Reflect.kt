@@ -73,6 +73,6 @@ object Reflect {
         appendLine("Chat names:") // i18n-ignore
         s.titles.takeLast(120).forEach { appendLine("- $it") }
         // the app's language, so a Brazilian or Russian user doesn't get the summary in English
-        when (I18n.code) { "pt" -> "Brazilian Portuguese"; "ru" -> "Russian"; else -> null }?.let { appendLine(); appendLine("Write it in $it.") } // i18n-ignore
+        when (I18n.code) { "ru" -> "Russian"; else -> null }?.let { appendLine(); appendLine("Write it in $it.") } // i18n-ignore
     }
 }

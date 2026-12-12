@@ -162,7 +162,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
                 var lang by remember { mutableStateOf(prefs.language) }
                 var langOpen by remember { mutableStateOf(false) }
-                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский", "pt" to "Português (Brasil)")
+                val langName = mapOf("system" to "System", "en" to "English", "ru" to "Русский")
                 SettingsRow("Language", icon = Ic.Globe, trailing = { Txt(langName[lang] ?: "System", size = 16.sp, color = c.textDim) }, chevron = true, onClick = { langOpen = true })
                 if (langOpen) app.ocmobile.ui.components.PickerFrame("Language", { langOpen = false }, skipHalf = false) {
                     langName.forEach { (id, name) ->

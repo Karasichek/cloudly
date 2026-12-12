@@ -10,7 +10,7 @@ object Speech {
     val languages = listOf(
         "" to "Auto (the language you type in)", "ru-RU" to "Русский", "en-US" to "English", "uk-UA" to "Українська",
         "be-BY" to "Беларуская", "kk-KZ" to "Қазақ", "de-DE" to "Deutsch", "fr-FR" to "Français", "es-ES" to "Español",
-        "it-IT" to "Italiano", "pl-PL" to "Polski", "pt-BR" to "Português", "tr-TR" to "Türkçe", "zh-CN" to "中文", "ja-JP" to "日本語",
+        "it-IT" to "Italiano", "pl-PL" to "Polski", "tr-TR" to "Türkçe", "zh-CN" to "中文", "ja-JP" to "日本語",
     )
 
     fun label(): String = languages.firstOrNull { it.first == Graph.prefs.speechLang }?.second ?: Graph.prefs.speechLang

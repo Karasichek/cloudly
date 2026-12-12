@@ -200,7 +200,6 @@ object WhatsNew {
         "0.0.3 beta-2" to listOf(
             "Pages and pictures in Artifacts run right away, the code and more are in ⋮",
             "Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others",
-            "Much more of the app in Portuguese and Russian, notifications too",
             "Updates are found sooner: the app checks when you come back to it",
             "A task cut off by a stopped server can continue by itself (Server settings)",
         ),
@@ -210,7 +209,6 @@ object WhatsNew {
             "Long replies split into cards at each heading, toggle it in the chat's menu",
             "The agent's question pops up like in Claude, with a mic for your own answer",
             "A smoother input: sizes like in Claude, the keyboard always comes up",
-            "Brazilian Portuguese",
             "Files the agent wrote show up in Artifacts even without git",
         ),
         "0.0.2 beta-5" to listOf(

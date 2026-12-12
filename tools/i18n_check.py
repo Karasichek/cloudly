@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Interface texts that would show up in English for a Russian or Portuguese user.
+"""Interface texts that would show up in English for a Russian user.
 
     python3 tools/i18n_check.py            # every language, short list
-    python3 tools/i18n_check.py pt -v      # one language, with file:line for each text
+    python3 tools/i18n_check.py ru -v      # one language, with file:line for each text
 
 The app is written in English and I18n.t looks each text up in i18n/<lang>.tsv (exact match) or
 i18n/<lang>.patterns.tsv (regex, for texts with numbers and names). This reads every string literal in

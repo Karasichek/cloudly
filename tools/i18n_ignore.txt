@@ -26,7 +26,6 @@ Français
 Español
 Italiano
 Polski
-Português
 Türkçe
 MEMORY.md
 SKILL.md

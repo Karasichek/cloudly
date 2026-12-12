@@ -1578,7 +1578,6 @@ Charts and pictures right in a reply: ask for a graph or a drawing	График�
 Long replies split into cards at each heading, toggle it in the chat's menu	Длинные ответы делятся на карточки по заголовкам, включается в меню чата
 The agent's question pops up like in Claude, with a mic for your own answer	Вопрос агента всплывает как в Claude, свой ответ можно надиктовать
 A smoother input: sizes like in Claude, the keyboard always comes up	Поле ввода ровнее: размеры как в Claude, клавиатура всегда появляется
-Brazilian Portuguese	Бразильский португальский
 Files the agent wrote show up in Artifacts even without git	Файлы, которые написал агент, видны в Артефактах и без git
 *happy cloud noises*	*радостные звуки облачка*
 A bit about you	Немного о тебе
@@ -1722,7 +1721,6 @@ Permissions decide what OpenCode may change without asking.	Разрешения
 Pet me	Погладь меня
 Pictures/OpenCode	Картинки/OpenCode
 Pollinations no longer works without a key. Pick another model.	Pollinations больше не работает без ключа. Выбери другую модель.
-Português (Brasil)	Португальский (Бразилия)
 Projects you create show up here.	Проекты, которые ты создаёшь, появляются здесь.
 Publish this site to GitHub Pages (create the repo if needed) and send me the link.	Опубликуй этот сайт на GitHub Pages (создай репозиторий, если нужно) и пришли мне ссылку.
 Read a file	Прочитать файл
@@ -1860,7 +1858,6 @@ When the server comes back, a task it stopped in the middle goes on by itself	К
 Sign-ins, API keys, your own server (Ollama, vLLM)	Входы, API-ключи, свой сервер (Ollama, vLLM)
 Pages and pictures in Artifacts run right away, the code and more are in ⋮	Страницы и картинки в Артефактах сразу запускаются, код и остальное в ⋮
 Providers show their own icons: Claude, OpenAI, Gemini, Ollama and others	У провайдеров свои значки: Claude, OpenAI, Gemini, Ollama и другие
-Much more of the app in Portuguese and Russian, notifications too	Гораздо больше приложения на русском и португальском, уведомления тоже
 Updates are found sooner: the app checks when you come back to it	Обновления находятся быстрее: приложение проверяет их, когда ты в него возвращаешься
 A task cut off by a stopped server can continue by itself (Server settings)	Задача, прерванная остановкой сервера, может продолжиться сама (настройки сервера)
 Resume	Продолжить

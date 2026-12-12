@@ -290,7 +290,7 @@ object ChessGame {
 
     private const val DIR = "/tmp"
 
-    private fun language() = when (I18n.code) { "ru" -> "Russian"; "pt" -> "Brazilian Portuguese"; else -> "English" }
+    private fun language() = when (I18n.code) { "ru" -> "Russian"; else -> "English" }
 
     /** Asks the picked model for its move; an answer it can't play is replaced by the engine's move. */
     private suspend fun askModel(p: Chess.Position): Pair<Int?, String?> {
