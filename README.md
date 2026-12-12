@@ -6,7 +6,7 @@
 <h3>Свободный OpenCode-сервер прямо на телефоне.</h3>
 <p>Запускай OpenCode локально на Android (без root и ПК) или подключайся к серверу на компьютере.</p>
 <p>
-<a href="https://github.com/Karasichek/cl0udly-mobile/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="Latest release" src="docs/badges/release-light.svg" height="32"></picture></a>
+<a href="https://github.com/Karasichek/cl0udly-mobile/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="Latest release" src="docs/badges/release-light.svg" height="32"></picture></a>
 <a href="https://github.com/Karasichek/cl0udly-mobile/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="Downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8 or newer" src="docs/badges/android-light.svg" height="32"></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
@@ -49,7 +49,7 @@
 
 ## 📦 Установка
 
-1. Скачай APK под своё устройство из [GitHub Releases](https://github.com/Karasichek/cl0udly-mobile/releases/latest).
+1. Скачай APK под своё устройство из [GitHub Releases](https://github.com/Karasichek/cl0udly-mobile/releases). Самые свежие сборки — сверху (RC помечены как pre-release, это нормально и стабильнее всего).
 2. Установи APK (разреши установку из источника, если попросит Android).
 3. Открой cl0udly и пройди setup. Первый локальный запуск скачает Ubuntu и OpenCode — нужен интернет и свободное место.
 4. Войди в провайдер / настрой модель и начинай чат.
