@@ -175,7 +175,7 @@ object MegaSearch {
                 "download" -> add("- You may download files when it helps, but do not run commands.") // i18n-ignore
             }
             add("- Hints from the user can arrive while you work: follow them.") // i18n-ignore
-            add("- Limits: $time, ${siteLimit} pages, $tokens. Keep going until you can answer well; the app stops you at a limit and asks for the report.")
+            add("- Limits: $time, $siteLimit pages, $tokens. Keep going until you can answer well; the app stops you at a limit and asks for the report.")
             add("- When you are done, write the report: $report. End it with every source you used as markdown links.") // i18n-ignore
             if (prefs.megaSaveFile) add("- Also save the report as a markdown file in /root/outbox and put its link on its own line.") // i18n-ignore
             if (prefs.megaSaveMemory) add("- Save the key facts you found to memory.") // i18n-ignore

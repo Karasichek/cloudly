@@ -443,7 +443,6 @@ fun ComposerHost(
         }
         }
     }
-    }
 
     }
 

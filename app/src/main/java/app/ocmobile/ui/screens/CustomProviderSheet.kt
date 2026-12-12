@@ -85,7 +85,7 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
                             picked.addAll(wanted.map { it.id })
                             if (list.isEmpty()) error = "The server didn't list its models. Type a model name below."
                         }
-                        .onFailure { error = it.message ?: "Couldn't reach ${base}" }
+                        .onFailure { error = it.message ?: "Couldn't reach $base" }
                     looked = true; busy = false
                 }
             }, enabled = !busy && (pollinations && key.isNotBlank() || !pollinations && url.isNotBlank()), modifier = Modifier.fillMaxWidth(), filled = false)
