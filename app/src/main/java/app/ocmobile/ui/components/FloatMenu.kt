@@ -116,6 +116,10 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
     val edge = with(LocalDensity.current) { 10.dp.roundToPx() }
     var above by remember { mutableStateOf(false) }
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
+    // closing shrinks the card back into the button first, then it leaves
+    var leaving by remember { mutableStateOf(false) }
+    val close = { if (!leaving) { leaving = true; shown.targetState = false } }
+    androidx.compose.runtime.LaunchedEffect(shown.isIdle, shown.currentState) { if (leaving && shown.isIdle && !shown.currentState) onDismiss() }
     val shape = RoundedCornerShape(28.dp)
     val place = remember(at) {
         object : PopupPositionProvider {

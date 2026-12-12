@@ -1,5 +1,7 @@
 package app.ocmobile.ui.screens
 
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.ui.res.painterResource
 import app.ocmobile.ui.theme.AppIcons
 import app.ocmobile.ui.theme.Mo
 
