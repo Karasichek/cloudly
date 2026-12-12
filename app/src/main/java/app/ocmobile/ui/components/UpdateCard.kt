@@ -108,7 +108,7 @@ fun UpdateCard(version: String, lines: List<String>, offerDesign: Boolean, onDon
         if (cardShown) Column(
             Modifier.padding(horizontal = 28.dp).widthIn(max = 340.dp).fillMaxWidth()
                 .graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 18.dp.toPx(); scaleX = 0.96f + 0.04f * enter.value; scaleY = scaleX }
-                .clip(RoundedCornerShape(26.dp)).background(c.surface).border(1.5.dp, Cream, RoundedCornerShape(26.dp)),
+                .clip(RoundedCornerShape(28.dp)).background(c.surface).border(1.5.dp, Cream, RoundedCornerShape(28.dp)),
         ) {
             SkyPicture(version, Modifier.padding(8.dp).onGloballyPositioned { origin = it.boundsInRoot().center })
             AnimatedContent(step, label = "updateStep", transitionSpec = {

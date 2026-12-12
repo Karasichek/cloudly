@@ -230,7 +230,7 @@ fun FloatSheet(
             // new design: a flat sheet like the almost dropdown, radius 16, it only fades and moves 4dp, no scaling
             val almost = app.ocmobile.ui.theme.Oc.almost
             val shift = with(dens) { 4.dp.toPx() }
-            val shape = RoundedCornerShape(if (almost) 16.dp else 26.dp)
+            val shape = RoundedCornerShape(if (almost) 16.dp else 28.dp)
             Column(
                 Modifier.offset { IntOffset(0, shownTop.toInt()) }
                     .padding(horizontal = 12.dp).fillMaxWidth()

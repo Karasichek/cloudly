@@ -185,7 +185,7 @@ private fun LineButton(icon: ImageVector, description: String, onClick: () -> Un
 private fun Line(label: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Row(
-        modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).tap(scale = 0.98f, onClick = onClick)
+        modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).tap(scale = 0.98f, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = if (Graph.prefs.drawerCompact) 6.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

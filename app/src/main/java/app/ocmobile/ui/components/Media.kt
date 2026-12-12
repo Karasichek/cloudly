@@ -80,7 +80,7 @@ fun ImageThumb(url: String, size: androidx.compose.ui.unit.Dp, onClick: () -> Un
     val shape = Oc.round(16.dp)
     AsyncImage(
         model = imageModel(url), contentDescription = app.ocmobile.data.I18n.t("Image, tap to open"), contentScale = ContentScale.Crop,
-        modifier = modifier.size(size).clip(Oc.round(14.dp)).background(Color(0x22888888)).clickable(onClick = onClick),
+        modifier = modifier.size(size).clip(Oc.round(12.dp)).background(Color(0x22888888)).clickable(onClick = onClick),
     )
 }
 
@@ -98,7 +98,7 @@ fun ChatImage(url: String, onClick: () -> Unit, modifier: Modifier = Modifier, m
         r >= max / maxHeight -> max to (max / r).coerceAtLeast(72.dp)
         else -> (maxHeight * r).coerceAtLeast(72.dp) to maxHeight
     }
-    val shape = Oc.round(18.dp)
+    val shape = Oc.round(16.dp)
     AsyncImage(
         model = imageModel(url), contentDescription = null, contentScale = ContentScale.Crop,
         onSuccess = { st -> st.painter.intrinsicSize.let { if (it.width > 0 && it.height > 0) ratio = it.width / it.height } },

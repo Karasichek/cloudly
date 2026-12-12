@@ -140,7 +140,7 @@ private fun copy(ctx: Context, s: String) =
 @Composable
 private fun CodeStep(ctx: Context, st: GitHub.State.Code, mono: androidx.compose.ui.text.font.FontFamily?) {
     val c = Oc.c
-    val shape = when (Oc.look.id) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); else -> Oc.round(24.dp) }
+    val shape = when (Oc.look.id) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(4.dp); else -> Oc.round(28.dp) }
     Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
         Txt("Enter this code on GitHub", size = 20.sp, weight = FontWeight.Medium)

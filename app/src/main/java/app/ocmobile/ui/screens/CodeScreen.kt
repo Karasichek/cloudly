@@ -196,7 +196,7 @@ private fun SessionCard(s: Session, status: String?, needInput: Set<String>, que
     var actions by remember { mutableStateOf(false) }
     val dir = s.directory.trimEnd('/').substringAfterLast('/').ifBlank { "/" }
     Column(
-        Modifier.fillMaxWidth().clip(Oc.round(30.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(30.dp))
+        Modifier.fillMaxWidth().clip(Oc.round(28.dp)).background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .22f)).border(1.dp, c.border.copy(alpha = .6f), Oc.round(28.dp))
             .tap(scale = 0.985f, onLongClick = { actions = true }) { nav.openChat(s.id) }.padding(16.dp),
     ) {
         SessionActionsMenu(s, actions) { actions = false }
@@ -256,7 +256,7 @@ private fun AddDeviceSheet(onDismiss: () -> Unit) {
     OcSheet(onDismiss, "Add device", skipHalf = false) {
         Column(Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Txt("Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:", size = 16.sp, color = c.textDim, lineHeight = 22.sp)
-            Txt(QR_COMMAND, Modifier.clip(Oc.round(14.dp)).background(c.codeBg).padding(12.dp), size = 13.sp, family = Oc.mono)
+            Txt(QR_COMMAND, Modifier.clip(Oc.round(12.dp)).background(c.codeBg).padding(12.dp), size = 13.sp, family = Oc.mono)
             // ZXing scanner (no Google Play services); the phone's camera app can also open the link
             val scan = androidx.activity.compose.rememberLauncherForActivityResult(com.journeyapps.barcodescanner.ScanContract()) { result ->
                 val text = result.contents

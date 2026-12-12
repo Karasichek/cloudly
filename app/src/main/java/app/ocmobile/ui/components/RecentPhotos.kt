@@ -86,9 +86,9 @@ fun RecentPhotos(attached: Set<Uri>, onToggle: (Uri) -> Unit) {
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(photos, key = { it.toString() }) { u ->
             val on = u in attached
-            Box(Modifier.size(88.dp).clip(Oc.round(14.dp)).tap(scale = 0.94f) { onToggle(u) }) {
+            Box(Modifier.size(88.dp).clip(Oc.round(12.dp)).tap(scale = 0.94f) { onToggle(u) }) {
                 AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.size(88.dp).background(c.surfaceHigh))
-                if (on) Box(Modifier.size(88.dp).border(3.dp, c.link, Oc.round(14.dp)))
+                if (on) Box(Modifier.size(88.dp).border(3.dp, c.link, Oc.round(12.dp)))
                 Box(
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape)
                         .background(if (on) c.link else androidx.compose.ui.graphics.Color.Black.copy(alpha = .25f))

@@ -99,7 +99,7 @@ fun SessionActionsMenu(s: Session, open: Boolean, onDismiss: () -> Unit) {
                     alpha = p.value; scaleX = 0.92f + 0.08f * p.value; scaleY = scaleX
                     transformOrigin = TransformOrigin(1f, if (below) 0f else 1f)
                 }
-                .width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(min = 210.dp).clip(Oc.round(22.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(22.dp))
+                .width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(min = 210.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp))
                 .padding(vertical = 6.dp),
         ) {
             MenuItem(Ic.Pin, if (pinned) "Unpin" else "Pin") { Graph.prefs.togglePin(s.id); onDismiss() }

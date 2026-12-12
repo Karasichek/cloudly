@@ -206,7 +206,7 @@ fun MediaTile(f: File) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val m = OutFiles.mime(f)
     var menu by remember { mutableStateOf(false) }
-    val shape = Oc.round(18.dp)
+    val shape = Oc.round(16.dp)
     val audio = m.startsWith("audio/")
     val playing = audio && Player.path == f.path && Player.playing
     if (audio) DisposableEffect(f.path) { onDispose { if (Player.path == f.path) Player.stop() } }
@@ -257,7 +257,7 @@ fun MediaTile(f: File) {
 fun ExtBadge(name: String, size: androidx.compose.ui.unit.Dp = 40.dp) {
     val c = Oc.c
     val ext = name.substringAfterLast('.', "").take(4).uppercase()
-    Box(Modifier.size(size).clip(Oc.round(10.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(Oc.round(8.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) {
         if (ext.isBlank()) Ico(Ic.File, tint = c.textDim, size = size * 0.5f)
         else Txt(ext, size = if (ext.length > 3) 10.sp else 11.sp, color = c.textDim, weight = FontWeight.Medium, family = Oc.mono, raw = true, maxLines = 1)
     }
@@ -301,7 +301,7 @@ fun FileCard(f: File) {
 @Composable
 private fun CardFrame(content: @Composable () -> Unit) {
     val c = Oc.c
-    Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp))) { content() }
+    Box(Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp))) { content() }
 }
 
 @Composable
@@ -476,7 +476,7 @@ private fun RemoteCard(path: String, directory: String?, o: kotlinx.serializatio
     val size = if (binary) content.length * 3L / 4 else content.toByteArray().size.toLong()
     CardFrame {
         Row(Modifier.tap(onClick = { FileView.open(ViewSrc.Remote(path, directory)) }).padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(Oc.round(10.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Laptop, tint = c.textDim, size = 20.dp) }
+            Box(Modifier.size(40.dp).clip(Oc.round(8.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Laptop, tint = c.textDim, size = 20.dp) }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Txt(name, size = 15.sp, weight = FontWeight.Medium, maxLines = 1)

@@ -246,7 +246,7 @@ fun ComposerHost(
     androidx.compose.runtime.LaunchedEffect(imeOpening) { if (imeOpening) noKeyboard = false }
     val open = longDraft || (focused && (imeOpening || noKeyboard))
     val morph = androidx.compose.animation.core.animateFloatAsState(if (open) 1f else 0f, tween(MORPH_MS, delayMillis = if (open && !longDraft) MORPH_DELAY else 0, easing = MORPH_EASE), label = "inputMorph")
-    val cloudShape = remember { MorphRound { 31f - 7f * morph.value } }
+    val cloudShape = remember { MorphRound { 32f - 12f * morph.value } }
 
     Column(modifier) {
     SlashMenu(state, nav)
@@ -255,17 +255,18 @@ fun ComposerHost(
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
     // Material 3 Expressive: a text field is extra-large, not a full pill; Kimi's is a touch rounder.
-    val fieldRadius = if (look.kimiLike) 34.dp else if (compact) 28.dp else 30.dp
+    val fieldRadius = if (look.kimiLike) 32.dp else if (compact) 28.dp else 28.dp
+    val inputRadius = if (look == "cloud") 32f - 12f * morph.value else if (compact) (if (look.kimiLike) 32f else 28f) else 28f
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             // winter: a drift lying on the bar's top edge (outside its clip)
-            .then(if (dashed || Oc.terminal) Modifier else Modifier.snowLid(if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp))
+            .then(if (dashed || Oc.terminal) Modifier else Modifier.snowLid(inputRadius.dp))
             .then(if (look == "cloud") Modifier else Modifier.animateContentSize(OcMotion.spatial()))
-            .clip(if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(30.dp))
+            .clip(if (look == "cloud") cloudShape else if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(28.dp))
             .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; look == "cloud" -> androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f); else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
             .then(
                 when {
-                    dashed -> Modifier.dashedBorder(c.textDim, 30.dp)
+                    dashed -> Modifier.dashedBorder(c.textDim, 28.dp)
                     look == "cloud" -> Modifier.border(1.dp, cloudEdge, cloudShape)
                     compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp))
                     Oc.terminal -> Modifier.drawBehind { drawRect(c.link, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
@@ -275,7 +276,7 @@ fun ComposerHost(
                 },
             )
             // winter: frost runs round the edge while the agent works
-            .frostEdge(busy && !dashed && !Oc.terminal, if (look == "cloud") (if (open) 24.dp else 31.dp) else if (compact) (if (look.kimiLike) 34.dp else 28.dp) else 30.dp),
+            .frostEdge(busy && !dashed && !Oc.terminal, inputRadius.dp),
     ) {
         // the cl0udly input does not animate its size (typing would lag), so the strip does: on send it folds
         // away instead of snapping, and the chat behind does not jump by its height
@@ -392,14 +393,14 @@ fun ComposerHost(
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     // agent: switched with a tap, like Tab in the terminal
                     Row(
-                        Modifier.clip(Oc.round(10.dp)).tap(scale = 0.96f) { haptic(); prefs.agent = if (prefs.agent == "plan") "build" else "plan" }.padding(horizontal = 8.dp, vertical = 8.dp),
+                        Modifier.clip(Oc.round(8.dp)).tap(scale = 0.96f) { haptic(); prefs.agent = if (prefs.agent == "plan") "build" else "plan" }.padding(horizontal = 8.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Txt(prefs.agent.replaceFirstChar { it.uppercase() }, size = 14.sp, color = if (Oc.terminal) c.link else c.text, maxLines = 1)
                         if (Oc.desktop) { Spacer(Modifier.width(2.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp) }
                     }
                     Row(
-                        Modifier.weight(1f, fill = false).clip(Oc.round(10.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
+                        Modifier.weight(1f, fill = false).clip(Oc.round(8.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Txt(modelName, size = 14.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
@@ -407,7 +408,7 @@ fun ComposerHost(
                     }
                     if (Oc.desktop && prefs.variant.isNotBlank()) {
                         Row(
-                            Modifier.clip(Oc.round(10.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
+                            Modifier.clip(Oc.round(8.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Txt(app.ocmobile.data.Levels.title(prefs.variant), size = 14.sp, maxLines = 1)
@@ -680,7 +681,7 @@ private fun AddSheet(
 private fun Tile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Column(
-        modifier.clip(Oc.round(24.dp)).background(c.surface).clickable(onClick = onClick).padding(vertical = 16.dp),
+        modifier.clip(Oc.round(20.dp)).background(c.surface).clickable(onClick = onClick).padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(52.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, size = 26.dp) }
@@ -854,7 +855,7 @@ private fun CloudSend(ready: Boolean, stopping: Boolean, readyCol: androidx.comp
             },
         ) { k ->
             when (k) {
-                1 -> Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(c.text))
+                1 -> Box(Modifier.size(12.dp).clip(RoundedCornerShape(4.dp)).background(c.text))
                 2 -> Ico(Ic.Waveform, tint = c.bg, size = 20.dp)
                 else -> Ico(Ic.ArrowUp, tint = arrowInk, size = 20.dp)
             }

@@ -233,8 +233,8 @@ fun ConsoleLoginScreen(method: String, nav: Nav) {
                     )
                     // hint at the bottom: what's happening now
                     Row(
-                        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(14.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surfaceHigh)
-                            .border(1.dp, c.border, Oc.round(22.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
+                        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(14.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh)
+                            .border(1.dp, c.border, Oc.round(20.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (webStage != "login") { Spinner(18.dp, stroke = 2.dp); Spacer(Modifier.width(12.dp)) }

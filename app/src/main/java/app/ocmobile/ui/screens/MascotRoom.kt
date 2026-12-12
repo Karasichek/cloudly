@@ -98,7 +98,7 @@ fun MascotRoom(nav: Nav) {
     Column(Modifier.fillMaxSize().screenBackdrop("MascotRoom")) {
         TopBar(GAMES.firstOrNull { it.first == game }?.second ?: "Mini game", left = { IconBtn(Ic.Back, { if (game != null) game = null else nav.pop() }) })
         if (busyId != null) Row(
-            Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp))
                 .tap(scale = 0.98f) { nav.openChat(busyId) }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -186,7 +186,7 @@ private fun ChessShowcase(onPlay: () -> Unit, onHistory: () -> Unit) {
     val g = app.ocmobile.data.ChessGame
     val board = remember(v, g.current) { g.pos.board.copyOf() }
     val going = g.hasGame && !g.finished
-    Column(Modifier.fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(12.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(12.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(Oc.round(12.dp)).tap(scale = 0.99f) { onPlay() }) {
             val surface = c.surface; val accent = c.accent
             Canvas(Modifier.fillMaxSize()) { drawMiniBoard(board, g.hasGame && g.youBlack, surface, accent) }
@@ -203,11 +203,11 @@ private fun ChessShowcase(onPlay: () -> Unit, onHistory: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).clip(Oc.round(14.dp)).background(c.accent).tap { onPlay() }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).background(c.accent).tap { onPlay() }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
                 Txt(if (going) "Continue" else "Play", size = 15.sp, color = c.bg, weight = FontWeight.SemiBold)
             }
             Row(
-                Modifier.clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).tap { onHistory() }.padding(horizontal = 16.dp, vertical = 13.dp),
+                Modifier.clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onHistory() }.padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Clock, tint = c.text, size = 18.dp)
@@ -222,7 +222,7 @@ private fun ChessShowcase(onPlay: () -> Unit, onHistory: () -> Unit) {
 private fun MoreRow(title: String, sub: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().tap(scale = 0.99f, onClick = onClick).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 56.dp, height = 44.dp).clip(Oc.round(10.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { icon() }
+        Box(Modifier.size(width = 56.dp, height = 44.dp).clip(Oc.round(8.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { icon() }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Txt(title, size = 15.sp, weight = FontWeight.Medium)

@@ -69,7 +69,7 @@ private fun money(x: Double) = app.ocmobile.ui.components.Fmt.money(x)
 private fun UsageCard(title: String, w: UsageWindow) {
     val c = Oc.c
     val pct = w.percent
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.surface).padding(horizontal = 20.dp, vertical = 18.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(horizontal = 20.dp, vertical = 18.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Txt(title, size = 21.sp, modifier = Modifier.weight(1f))
             Txt(if (pct > 0 && pct < 1) "<1% used" else app.ocmobile.ui.components.Fmt.percent(pct) + " used", size = 17.sp, color = c.textDim)
@@ -137,7 +137,7 @@ private fun DailyBars(days: List<Double>) {
     val max = (days.maxOrNull() ?: 0.0).coerceAtLeast(0.0001)
     val grow = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
-    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.surface).border(1.dp, c.border, Oc.round(24.dp)).padding(18.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(18.dp)) {
         Row(Modifier.fillMaxWidth()) {
             Txt("Today ≈ ${money(days.lastOrNull() ?: 0.0)}", size = 15.sp, modifier = Modifier.weight(1f))
             Txt("14 days ≈ ${money(days.sum())}", size = 13.sp, color = c.textDim)
@@ -174,7 +174,7 @@ fun UsageScreen(nav: Nav) {
             DailyBars(snap.daily)
             SectionLabel("Models, last 30 days, estimated", Modifier.padding(bottom = 0.dp))
             if (snap.byModel.isEmpty()) {
-                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.surface).padding(20.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(20.dp)) {
                     Txt("No paid usage yet", size = 20.sp)
                     Txt("Once the agent answers, each model's cost shows up here.", size = 16.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp))
                 }
@@ -187,7 +187,7 @@ fun UsageScreen(nav: Nav) {
                                 Column(horizontalAlignment = Alignment.End) {
                                     Txt("≈ " + money(m.cost), size = 17.sp)
                                     val share = if (snap.totalMonth > 0) (m.cost / snap.totalMonth).toFloat() else 0f
-                                    Box(Modifier.padding(top = 6.dp).width(56.dp).height(3.dp).clip(Oc.round(2.dp)).background(c.border)) {
+                                    Box(Modifier.padding(top = 6.dp).width(56.dp).height(3.dp).clip(Oc.round(0.dp)).background(c.border)) {
                                         Box(Modifier.fillMaxHeight().fillMaxWidth(share.coerceIn(0.02f, 1f)).background(c.accent))
                                     }
                                 }

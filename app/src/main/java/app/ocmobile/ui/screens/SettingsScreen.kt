@@ -122,7 +122,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Txt(prefs.userName.ifBlank { "OpenCode" }, size = 22.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
             } else Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp))
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).border(1.dp, c.border, Oc.round(20.dp))
                     .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -142,13 +142,13 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
             }
             if (prefs.signedIn.isBlank()) {
-                Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp)).padding(24.dp)) {
+                Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(20.dp)).border(1.dp, c.border, Oc.round(20.dp)).padding(24.dp)) {
                     Txt("Sign in for more", size = 21.sp)
                     Txt("Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Sign in", { nav.push(Route.Login) })
                 }
             } else if (!hasGo && providers.size <= 1) {
-                Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(22.dp)).border(1.dp, c.border, Oc.round(22.dp)).padding(24.dp)) {
+                Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(20.dp)).border(1.dp, c.border, Oc.round(20.dp)).padding(24.dp)) {
                     Txt("Want more models?", size = 21.sp)
                     Txt("Connect OpenCode Go, Zen or any other provider to unlock stronger models.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
                     Pill("Connect", { nav.push(Route.Providers) })
@@ -622,7 +622,7 @@ internal fun ColorModeCards() {
         listOf("light" to "Light", "dark" to "Dark", "system" to "System").forEach { (k, l) ->
             val on = prefs.colorMode == k
             Column(Modifier.weight(1f), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                val shape = Oc.round(14.dp)
+                val shape = Oc.round(12.dp)
                 androidx.compose.foundation.layout.Box(
                     Modifier.fillMaxWidth().height(64.dp).clip(shape)
                         .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, shape)

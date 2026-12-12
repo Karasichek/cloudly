@@ -160,7 +160,7 @@ private fun MessengerHome(code: Boolean, onPick: (String) -> Unit) {
         Txt(if (code) "online · ready to code" else "online", size = 14.sp, color = c.link)
         Spacer(Modifier.height(22.dp))
         Column(
-            Modifier.clip(Oc.round(18.dp)).background(c.surface).padding(horizontal = 20.dp, vertical = 16.dp),
+            Modifier.clip(Oc.round(16.dp)).background(c.surface).padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Txt("No messages here yet…", size = 15.sp, weight = FontWeight.SemiBold)
@@ -169,7 +169,7 @@ private fun MessengerHome(code: Boolean, onPick: (String) -> Unit) {
             Spacer(Modifier.height(12.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ideas(code).forEach { i ->
-                    Txt(i.title, Modifier.clip(Oc.round(14.dp)).background(c.userBubble).tap { onPick(i.prompt) }.padding(horizontal = 12.dp, vertical = 7.dp), size = 14.sp)
+                    Txt(i.title, Modifier.clip(Oc.round(12.dp)).background(c.userBubble).tap { onPick(i.prompt) }.padding(horizontal = 12.dp, vertical = 7.dp), size = 14.sp)
                 }
             }
         }
@@ -190,10 +190,10 @@ private fun CardsHome(code: Boolean, onPick: (String) -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { i ->
                     Column(
-                        Modifier.weight(1f).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp))
+                        Modifier.weight(1f).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp))
                             .tap(scale = 0.97f) { onPick(i.prompt) }.padding(14.dp),
                     ) {
-                        Box(Modifier.size(34.dp).clip(Oc.round(10.dp)).background(c.progressTrack), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(34.dp).clip(Oc.round(8.dp)).background(c.progressTrack), contentAlignment = Alignment.Center) {
                             Ico(i.icon, tint = c.accent, size = 18.dp)
                         }
                         Spacer(Modifier.height(14.dp))

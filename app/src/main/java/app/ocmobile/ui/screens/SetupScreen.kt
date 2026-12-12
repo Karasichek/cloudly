@@ -105,7 +105,7 @@ fun SetupScreen(rt: RuntimeState) {
                 AnimatedVisibility(details, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.MEDIUM, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
                     Txt(
                         log.takeLast(8).joinToString("\n"), size = 11.sp, color = c.textDim, family = Oc.mono, maxLines = 10, raw = true,
-                        modifier = Modifier.padding(top = 8.dp).fillMaxWidth().clip(Oc.round(14.dp)).background(c.codeBg).padding(12.dp),
+                        modifier = Modifier.padding(top = 8.dp).fillMaxWidth().clip(Oc.round(12.dp)).background(c.codeBg).padding(12.dp),
                     )
                 }
             }

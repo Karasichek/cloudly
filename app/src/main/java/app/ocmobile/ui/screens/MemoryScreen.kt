@@ -133,7 +133,7 @@ fun MemoryScreen(nav: Nav) {
             }
         } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding().padding(bottom = 32.dp)) {
             // Summary
-            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.surface).border(1.dp, c.border, Oc.round(24.dp)).padding(20.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(20.dp)) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Txt("$total", size = 40.sp, family = Oc.heading, weight = FontWeight.SemiBold, lineHeight = 44.sp)
                     Spacer(Modifier.width(10.dp))
@@ -205,7 +205,7 @@ fun MemoryScreen(nav: Nav) {
                                     .tap(scale = 0.97f) { open = f }.padding(14.dp),
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(Modifier.size(32.dp).clip(Oc.round(10.dp)).background(c.progressTrack), contentAlignment = Alignment.Center) {
+                                    Box(Modifier.size(32.dp).clip(Oc.round(8.dp)).background(c.progressTrack), contentAlignment = Alignment.Center) {
                                         Ico(shelfIcon(f.name), tint = c.accent, size = 17.dp)
                                     }
                                     Spacer(Modifier.weight(1f))

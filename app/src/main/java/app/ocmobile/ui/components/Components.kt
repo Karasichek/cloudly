@@ -305,9 +305,9 @@ fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScop
     val m = when {
         // cl0udly: a paper sheet with a 1px edge, rows split by 1px lines
         Oc.almost -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.border).border(1.dp, c.border, RoundedCornerShape(20.dp))
-        Oc.look.id == "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(18.dp)).background(c.border)
+        Oc.look.id == "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.border)
         // the gaps between rows show the page colour, not the pictures drawn behind the page
-        else -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(24.dp)).background(c.bg)
+        else -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.bg)
     }
     val gap = if (Oc.almost || Oc.look.id == "chatgpt") 1.dp else 2.dp
     Column(m, verticalArrangement = Arrangement.spacedBy(gap), content = content)
@@ -360,7 +360,7 @@ fun SettingsRow(
 }
 
 @Composable
-fun Card(modifier: Modifier = Modifier, shape: Shape = Oc.round(24.dp), content: @Composable ColumnScope.() -> Unit) {
+fun Card(modifier: Modifier = Modifier, shape: Shape = Oc.round(20.dp), content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.clip(shape).background(Oc.c.surface), content = content)
 }
 

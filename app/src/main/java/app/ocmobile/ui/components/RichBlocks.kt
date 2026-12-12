@@ -102,7 +102,7 @@ object Charts {
 @Composable
 private fun RichCard(icon: ImageVector, title: String?, content: @Composable () -> Unit) {
     val c = Oc.c
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(28.dp)
     Column(Modifier.fillMaxWidth().widthIn(max = 640.dp).clip(shape).background(c.surface).border(1.dp, c.border, shape).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).border(1.dp, c.border, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Ico(icon, tint = c.text, size = 20.dp) }
@@ -124,7 +124,7 @@ fun DrawingArea(picture: Boolean, modifier: Modifier = Modifier) {
     val motion = rememberMotionEnabled()
     val t by if (motion) rememberInfiniteTransition(label = "draw").animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart), label = "t")
         else remember { androidx.compose.runtime.mutableFloatStateOf(0.6f) }
-    Canvas(modifier.fillMaxWidth().aspectRatio(1.45f).clip(RoundedCornerShape(14.dp))) {
+    Canvas(modifier.fillMaxWidth().aspectRatio(1.45f).clip(RoundedCornerShape(16.dp))) {
         val w = size.width; val h = size.height
         if (picture) {
             // a dot grid; a diagonal wave sweeps over it and lifts the dots it passes
@@ -222,7 +222,7 @@ private fun AxisChart(spec: Charts.Spec, colors: List<Color>) {
                 vals.take(n).forEachIndexed { i, v ->
                     val x = left + slot * i + slot * 0.15f + bw * si
                     val y = base + (py(v) - base) * k
-                    drawRoundRect(col, Offset(x, minOf(y, base)), Size(bw * 0.86f, kotlin.math.abs(base - y)), androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+                    drawRoundRect(col, Offset(x, minOf(y, base)), Size(bw * 0.86f, kotlin.math.abs(base - y)), androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
                 }
             } else {
                 val p = Path()
@@ -270,7 +270,7 @@ fun SvgBlock(src: String, done: Boolean) {
                 val req = remember(src) {
                     coil3.request.ImageRequest.Builder(ctx).data(src.toByteArray()).decoderFactory(coil3.svg.SvgDecoder.Factory()).build()
                 }
-                coil3.compose.AsyncImage(req, contentDescription = title, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
+                coil3.compose.AsyncImage(req, contentDescription = title, modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillWidth)
             }
         }
     }

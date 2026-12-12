@@ -341,7 +341,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
                     if (r.prompt.isNotBlank()) {
                         var full by remember { mutableStateOf(false) }
                         Spacer(Modifier.height(10.dp))
-                        Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).clickable { full = !full }.padding(14.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).background(c.surface).clickable { full = !full }.padding(14.dp)) {
                             Txt(if (full || r.prompt.length <= 240) r.prompt else r.prompt.take(240) + "…", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                             if (r.prompt.length > 240) Txt(if (full) "Show less" else "Show the whole brief", size = 13.sp, color = c.link, modifier = Modifier.padding(top = 6.dp))
                         }
@@ -379,7 +379,7 @@ fun TaskPermissionPanel(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.accent.copy(alpha = 0.5f), Oc.round(22.dp)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.accent.copy(alpha = 0.5f), Oc.round(20.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HelperGlyph("asking", 32.dp, agent)
             Spacer(Modifier.width(12.dp))

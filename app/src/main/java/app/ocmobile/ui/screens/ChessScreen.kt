@@ -425,7 +425,7 @@ private fun MoveList(v: Int) {
                 val lastOne = i * 2 + j == sans.size - 1
                 Txt(
                     s, size = 13.sp, weight = if (lastOne) FontWeight.SemiBold else null, raw = true,
-                    modifier = Modifier.clip(Oc.round(6.dp)).background(if (lastOne) c.surfaceHigh else Color.Transparent).padding(horizontal = 4.dp, vertical = 2.dp),
+                    modifier = Modifier.clip(Oc.round(4.dp)).background(if (lastOne) c.surfaceHigh else Color.Transparent).padding(horizontal = 4.dp, vertical = 2.dp),
                 )
             }
             Spacer(Modifier.width(10.dp))
@@ -451,7 +451,7 @@ private fun ControlBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     val c = Oc.c
     val fg = when { primary -> c.bg; enabled -> c.text; else -> c.textDim.copy(alpha = 0.5f) }
     Column(
-        modifier.clip(Oc.round(14.dp)).background(if (primary) c.accent else c.surface).border(1.dp, if (primary) c.accent else c.border, Oc.round(14.dp))
+        modifier.clip(Oc.round(12.dp)).background(if (primary) c.accent else c.surface).border(1.dp, if (primary) c.accent else c.border, Oc.round(12.dp))
             .tap(enabled = enabled, onClick = onClick).padding(vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -549,10 +549,10 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
         ) { Txt("Rematch", size = 16.sp, color = c.bg, weight = FontWeight.SemiBold) }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).tap { onNew() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onNew() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                 Txt("New game", size = 14.sp)
             }
-            Box(Modifier.weight(1f).clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).tap { onBoard() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onBoard() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                 Txt("Look at the board", size = 14.sp)
             }
         }
@@ -636,7 +636,7 @@ private fun HistoryRow(g: ChessEntry, now: Boolean, onOpen: () -> Unit, onDelete
             }
             Txt(java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale(I18n.code)).format(java.util.Date(g.updated)), size = 12.sp, color = c.textDim, raw = true)
         }
-        if (sure) Box(Modifier.clip(Oc.round(10.dp)).background(c.danger).tap { onDelete() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+        if (sure) Box(Modifier.clip(Oc.round(8.dp)).background(c.danger).tap { onDelete() }.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Txt("Delete", size = 13.sp, color = Color.White, weight = FontWeight.Medium)
         } else Box(Modifier.size(40.dp).clip(Oc.round(20.dp)).tap { sure = true }, contentAlignment = Alignment.Center) {
             Ico(Ic.Trash, tint = c.textDim, size = 20.dp)
@@ -716,7 +716,7 @@ private fun NewGamePage(onClose: () -> Unit, onDone: () -> Unit) {
             Spacer(Modifier.height(22.dp))
             if (engine) {
                 Label("Difficulty")
-                Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))) {
+                Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp))) {
                     LEVELS.forEachIndexed { i, (name, what) ->
                         val on = level == i + 1
                         Row(
@@ -740,7 +740,7 @@ private fun NewGamePage(onClose: () -> Unit, onDone: () -> Unit) {
                 val all = providers.flatMap { p -> p.models.values.map { "${p.id}/${it.id}" to (it.name.ifBlank { it.id }) } }
                 if (all.isEmpty()) Txt("No models yet: connect a provider in Settings.", size = 13.sp, color = c.textDim)
                 else Column(
-                    Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).verticalScroll(rememberScrollState()),
+                    Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).verticalScroll(rememberScrollState()),
                 ) {
                     all.forEach { (key, name) ->
                         val on = key == model
@@ -763,8 +763,8 @@ private fun NewGamePage(onClose: () -> Unit, onDone: () -> Unit) {
                 listOf("white" to "White", "random" to "Random", "black" to "Black").forEach { (id, label) ->
                     val on = side == id
                     Column(
-                        Modifier.weight(1f).clip(Oc.round(14.dp)).background(if (on) c.surfaceHigh else c.surface)
-                            .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(14.dp)).tap { side = id }.padding(vertical = 12.dp),
+                        Modifier.weight(1f).clip(Oc.round(12.dp)).background(if (on) c.surfaceHigh else c.surface)
+                            .border(if (on) 2.dp else 1.dp, if (on) c.text else c.border, Oc.round(12.dp)).tap { side = id }.padding(vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Canvas(Modifier.size(44.dp)) {
@@ -785,7 +785,7 @@ private fun NewGamePage(onClose: () -> Unit, onDone: () -> Unit) {
             }
 
             Spacer(Modifier.height(22.dp))
-            Row(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Txt("Talk during the game", size = 15.sp)
                     Txt("cl0udly comments on your moves. You can turn it off during the game too.", size = 12.sp, color = c.textDim, lineHeight = 16.sp)

@@ -86,7 +86,7 @@ fun UsageRing(chat: Chat?, nav: Nav) {
     val col = levelColor(f, ringColor())
     val onClick = { Graph.usage.recompute(); open = true }
     when (look) {
-        "terminal" -> Box(Modifier.height(44.dp).clip(RoundedCornerShape(6.dp)).tap(onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+        "terminal" -> Box(Modifier.height(44.dp).clip(RoundedCornerShape(4.dp)).tap(onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
             Txt("[${(f * 100).toInt()}%]", size = 14.sp, family = Oc.mono, color = col)
         }
         "kimi", "cloud" -> Box(
@@ -412,7 +412,7 @@ private fun Marker(color: Color, free: Boolean) {
         if (free) {
             if (round) drawCircle(color, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
             else drawRect(color, Offset(0.5f.dp.toPx(), 0.5f.dp.toPx()), Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), style = Stroke(1.dp.toPx()))
-        } else if (round) drawCircle(color) else drawRoundRect(color, cornerRadius = CornerRadius(if (look == "hairline") 0f else 3.dp.toPx()))
+        } else if (round) drawCircle(color) else drawRoundRect(color, cornerRadius = CornerRadius(if (look == "hairline") 0f else 4.dp.toPx()))
     }
 }
 

@@ -116,7 +116,7 @@ internal fun LookPreview(l: Look) {
     val p: OcColors = l.dark
     val font: FontFamily = when (l.id) { "terminal" -> FontFamily.Monospace; else -> GoogleSansFlex }
     val head: FontFamily = when (l.id) { "claude" -> SerifDisplay; else -> font }
-    val r: (Dp) -> Shape = { d -> when (l.id) { "terminal" -> RoundedCornerShape(0.dp); "desktop" -> RoundedCornerShape(6.dp); else -> RoundedCornerShape((d * l.radius).let { x -> l.radiusMax?.let { x.coerceAtMost(it.dp) } ?: x }) } }
+    val r: (Dp) -> Shape = { d -> when (l.id) { "terminal" -> RoundedCornerShape(0.dp); "desktop" -> RoundedCornerShape(8.dp); else -> RoundedCornerShape((d * l.radius).let { x -> l.radiusMax?.let { x.coerceAtMost(it.dp) } ?: x }) } }
     val send = l.sendColor?.invoke(p) ?: p.text
     Box(Modifier.fillMaxWidth().height(132.dp).clip(r(14.dp)).background(p.bg).padding(9.dp)) {
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {

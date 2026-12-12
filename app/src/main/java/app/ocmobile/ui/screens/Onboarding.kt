@@ -319,7 +319,7 @@ private fun AccessStep() {
             }
             Access(Ic.Mic, "Microphone", "Dictation", has(Manifest.permission.RECORD_AUDIO)) { ask.launch(arrayOf(Manifest.permission.RECORD_AUDIO)) }
             Row(
-                Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp),
+                Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Phone, tint = c.accent, size = 22.dp); Spacer(Modifier.width(14.dp))
@@ -337,7 +337,7 @@ private fun AccessStep() {
 private fun Access(icon: ImageVector, title: String, sub: String, granted: Boolean, onAsk: () -> Unit) {
     val c = Oc.c
     Row(
-        Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp),
+        Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = c.accent, size = 22.dp); Spacer(Modifier.width(14.dp))
@@ -425,7 +425,7 @@ private fun TourStep(i: Int) {
     Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         // a speech bubble above the mascot
         Appear(shown, 0) {
-            Box(Modifier.clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Box(Modifier.clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Txt(page.say, size = 20.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
             }
         }
@@ -444,7 +444,7 @@ private fun TourPicture(i: Int) {
     val c = Oc.c
     val mono = Oc.mono
     when (i) {
-        1 -> Column(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        1 -> Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Txt(app.ocmobile.data.I18n.t("Ran 2 commands, edited") + " ", size = 14.sp, color = c.textDim, raw = true); Txt("app.py", size = 14.sp)
                 Txt(" +12", size = 14.sp, color = c.ok); Txt(" −3", size = 14.sp, color = c.danger)
@@ -528,7 +528,7 @@ private fun SetupStep(icon: String, onIcon: (String) -> Unit) {
 private fun SetupSwitch(icon: ImageVector, title: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
     val c = Oc.c
     Row(
-        Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).tap(scale = 0.98f) { onChange(!on) }.padding(16.dp),
+        Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).tap(scale = 0.98f) { onChange(!on) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = if (on) c.link else c.textDim, size = 22.dp)
@@ -563,7 +563,7 @@ private fun EnterCloud(onDone: () -> Unit) {
     Box(Modifier.fillMaxSize().background(c.bg).tap { }, contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Appear(shown, 0) {
-                Box(Modifier.graphicsLayer { alpha = (2f - zoom.value).coerceIn(0f, 1f) }.clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                Box(Modifier.graphicsLayer { alpha = (2f - zoom.value).coerceIn(0f, 1f) }.clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
                     Txt("Come on in,\nwelcome to my dev environment!", size = 19.sp, weight = FontWeight.SemiBold, align = TextAlign.Center, lineHeight = 26.sp)
                 }
             }

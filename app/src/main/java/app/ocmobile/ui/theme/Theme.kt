@@ -251,14 +251,17 @@ object Oc {
     val mono: FontFamily
         @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") FontFamily.Monospace else Oc.body
 
-    /** M3 Expressive corner scale: 4 / 8 / 12 / 16 / 28; anything rounder is a pill. */
+    /** M3 Expressive shape scale: none 0, XS 4, S 8, M 12, L 16, L-increased 20, XL 28, XL-increased 32, XXL 48. */
     fun snapRadius(dp: Float): Dp = when {
-        dp <= 0.5f -> 0.dp
-        dp <= 5f -> 4.dp
-        dp <= 9f -> 8.dp
-        dp <= 13f -> 12.dp
-        dp <= 21f -> 16.dp
-        else -> 28.dp
+        dp <= 2f -> 0.dp
+        dp <= 6f -> 4.dp
+        dp <= 10f -> 8.dp
+        dp <= 14f -> 12.dp
+        dp <= 18f -> 16.dp
+        dp <= 24f -> 20.dp
+        dp <= 30f -> 28.dp
+        dp <= 40f -> 32.dp
+        else -> 48.dp
     }
 
     /** Corner radius: soft for Claude, restrained for desktop, square for terminal; new looks use their own multiplier. */
@@ -277,7 +280,7 @@ object Oc {
     val pill: Shape
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
             "terminal" -> RoundedCornerShape(0.dp)
-            "desktop" -> RoundedCornerShape(10.dp)
+            "desktop" -> RoundedCornerShape(12.dp)
             else -> Looks.of(Graph.prefs.edition).pill?.let { RoundedCornerShape(it.dp) } ?: CircleShape
         }
 }

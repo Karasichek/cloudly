@@ -146,7 +146,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
             }
             val pill = Oc.look.id.kimiLike
-            val barShape = if (pill) CircleShape else Oc.round(22.dp)
+            val barShape = if (pill) CircleShape else Oc.round(20.dp)
             Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth()
                     .graphicsLayer { translationY = fly.value * size.height * 14f; alpha = 1f - fly.value * 0.3f }

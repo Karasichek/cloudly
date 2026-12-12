@@ -120,7 +120,7 @@ fun UpdateHost() {
             // the cause as a quiet line with a mark, not red text
             (st as? State.Failed)?.let {
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.surfaceHigh).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surfaceHigh).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(c.warn))
                     Spacer(Modifier.width(12.dp))
                     Txt(it.message, size = 14.sp, color = c.textDim, lineHeight = 20.sp)

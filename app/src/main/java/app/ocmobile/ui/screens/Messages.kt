@@ -162,7 +162,7 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     }
                 }
                 // Cards: a card with a header
-                "card" -> Column(Modifier.widthIn85().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).longPressAnchored(onLong).padding(14.dp)) {
+                "card" -> Column(Modifier.widthIn85().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).longPressAnchored(onLong).padding(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent)); Spacer(Modifier.width(8.dp))
                         Txt("You", size = 13.sp, color = c.textDim, weight = FontWeight.Medium); Spacer(Modifier.width(6.dp)); Txt(hhmm(m.info.time.created), size = 12.sp, color = c.textDim)
@@ -170,10 +170,10 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
                     Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
                 }
                 // Hairline: a 1px frame, no fill
-                "line" -> Box(Modifier.widthIn85().clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).longPressAnchored(onLong).padding(horizontal = 16.dp, vertical = 11.dp)) {
+                "line" -> Box(Modifier.widthIn85().clip(Oc.round(8.dp)).border(1.dp, c.border, Oc.round(8.dp)).longPressAnchored(onLong).padding(horizontal = 16.dp, vertical = 11.dp)) {
                     Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
-                else -> Box(Modifier.widthIn85().clip(Oc.round(22.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                else -> Box(Modifier.widthIn85().clip(Oc.round(20.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
                     Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
                 }
             }
@@ -213,7 +213,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     val look = Oc.look
     val frame = when (look.reply) {
         "bubble" -> Modifier.padding(start = 10.dp, end = 40.dp).clip(TailShape(right = false)).background(c.surface).padding(start = 20.dp, end = 14.dp, top = 10.dp, bottom = 10.dp)
-        "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(14.dp)
+        "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(14.dp)
         else -> Modifier.fillMaxWidth().padding(horizontal = 20.dp)
     }
     val textAll = parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }
@@ -389,7 +389,7 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, parts: 
     // stopped by hand: no card, a quiet line like in Claude, with the way back one tap away
     if (t.quiet) {
         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(10.dp).clip(Oc.round(2.dp)).background(c.textDim))
+            Box(Modifier.size(10.dp).clip(Oc.round(0.dp)).background(c.textDim))
             Spacer(Modifier.width(10.dp))
             Txt("Stopped", size = 14.sp, color = c.textDim)
             Spacer(Modifier.width(6.dp))
@@ -415,7 +415,7 @@ private fun ReasoningBlock(p: Part) {
     val c = Oc.c
     var open by remember { mutableStateOf(false) }
     Column {
-        Row(Modifier.clip(Oc.round(10.dp)).clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.clip(Oc.round(8.dp)).clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (Oc.look.id == "cloud") app.ocmobile.ui.components.MiniCloudIcon(16.dp) else Ico(Ic.Cloud, tint = c.textDim, size = 16.dp)
             Spacer(Modifier.width(8.dp))
             Txt("Thinking", size = 14.sp, color = c.textDim)
@@ -557,7 +557,7 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
     val head = if (plan != null) "Plan ${plan.count { it == "completed" }}/${plan.size}"
         else title ?: (name + toolSummary(input).let { if (it.isBlank()) "" else ": $it" })
 
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Ico(toolIcon(name), tint = c.textDim, size = 20.dp); Spacer(Modifier.width(12.dp))
             Txt(head, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp))
@@ -611,7 +611,7 @@ private fun LiveTerminal(command: String, output: String, inset: Boolean = true)
     val blink by t.animateFloat(1f, 0f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(530, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "blink")
     val lines = remember(output) { output.trimEnd().lines().takeLast(10).map { it.take(400) } }
     Column(
-        Modifier.fillMaxWidth().then(if (inset) Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp) else Modifier).clip(Oc.round(14.dp)).background(c.codeBg)
+        Modifier.fillMaxWidth().then(if (inset) Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp) else Modifier).clip(Oc.round(12.dp)).background(c.codeBg)
             .horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text("$ " + command.lineSequence().first().take(200), color = c.link, fontFamily = Oc.mono, fontSize = 12.sp, softWrap = false)
@@ -629,7 +629,7 @@ fun PermissionCard(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         Graph.scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(24.dp)).background(c.surface).border(1.dp, c.border, Oc.round(24.dp)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 22.dp); Spacer(Modifier.width(10.dp))
             Txt("Permission needed", size = 17.sp, weight = FontWeight.Medium)
@@ -671,7 +671,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
     // like the Claude app: a big question, numbered answers with their hints under them, then "Something else", a mic and Skip
     Column(
         Modifier.padding(horizontal = 14.dp).fillMaxWidth().heightIn(max = screenH * 0.7f)
-            .clip(Oc.round(30.dp)).background(c.surface).border(1.dp, c.border, Oc.round(30.dp)),
+            .clip(Oc.round(28.dp)).background(c.surface).border(1.dp, c.border, Oc.round(28.dp)),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = 10.dp, bottom = 6.dp)) {
@@ -694,7 +694,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
                     }.padding(vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(40.dp).clip(Oc.round(10.dp)).background(box), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(Oc.round(8.dp)).background(box), contentAlignment = Alignment.Center) {
                         if (sel && item.multiple) Ico(Ic.Check, tint = c.bg, size = 18.dp) else Txt("${i + 1}", size = 17.sp, color = if (sel) c.bg else c.textDim, raw = true)
                     }
                     Spacer(Modifier.width(16.dp))
@@ -709,12 +709,12 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
         // the answer line lights up while you write in it, the way Claude's does
         val lineBg by androidx.compose.animation.animateColorAsState(if (writing || dict.active) c.surfaceHigh else c.surface, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qLine")
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 10.dp, top = 4.dp).clip(Oc.round(24.dp)).background(lineBg)
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 10.dp, top = 4.dp).clip(Oc.round(20.dp)).background(lineBg)
                 .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (item.custom) {
-                Box(Modifier.size(40.dp).clip(Oc.round(10.dp)).background(if (writing) c.surface else c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.textDim, size = 18.dp) }
+                Box(Modifier.size(40.dp).clip(Oc.round(8.dp)).background(if (writing) c.surface else c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.textDim, size = 18.dp) }
                 Spacer(Modifier.width(16.dp))
                 val live = dict.active
                 androidx.compose.foundation.text.BasicTextField(
@@ -750,7 +750,7 @@ fun PermissionPanel(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         Graph.scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(22.dp)).background(c.surface).border(1.dp, c.border, Oc.round(22.dp)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 20.dp); Spacer(Modifier.width(10.dp))
             Txt(app.ocmobile.data.I18n.t("Allow") + " " + app.ocmobile.data.I18n.t(r.permission) + "?", size = 16.sp, weight = FontWeight.Medium, raw = true)
@@ -773,7 +773,7 @@ private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
     val answers = state?.obj("metadata")?.arr("answers")?.map { a ->
         ((a as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: listOfNotNull((a as? JsonPrimitive)?.contentOrNull)).joinToString(", ")
     }.orEmpty()
-    Column(Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).border(1.dp, c.border, Oc.round(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Txt("Question", size = 14.sp, color = c.textDim)
         qs.forEachIndexed { i, q ->
             Txt(q, size = 16.sp, color = c.textDim, lineHeight = 22.sp)
@@ -909,7 +909,7 @@ private fun RememberCard(p: Part) {
     val c = Oc.c
     val answer = Graph.prefs.memoryAnswer(call)
     Column(
-        Modifier.fillMaxWidth().clip(Oc.round(18.dp)).background(c.surface).animateContentSize().padding(16.dp),
+        Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).animateContentSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

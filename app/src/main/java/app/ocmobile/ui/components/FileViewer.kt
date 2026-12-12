@@ -482,7 +482,7 @@ private fun Other(f: File) {
     val c = Oc.c
     val ctx = LocalContext.current
     Column(Modifier.fillMaxSize().padding(28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(84.dp).clip(Oc.round(22.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.File, tint = c.textDim, size = 38.dp) }
+        Box(Modifier.size(84.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(Ic.File, tint = c.textDim, size = 38.dp) }
         Spacer(Modifier.height(16.dp))
         Txt(f.name, size = 18.sp, weight = FontWeight.Medium, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(4.dp))

@@ -92,7 +92,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
     Column {
         // the main way to open the steps: a full 48 dp row, brighter than a caption
         Row(
-            Modifier.heightIn(min = 48.dp).clip(Oc.round(10.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = app.ocmobile.data.I18n.t(if (open) "Hide steps" else "Show steps")) { open = !open }.padding(vertical = 4.dp),
+            Modifier.heightIn(min = 48.dp).clip(Oc.round(8.dp)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = app.ocmobile.data.I18n.t(if (open) "Hide steps" else "Show steps")) { open = !open }.padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             AnimatedContent(richSummary(parts), label = "sum", modifier = Modifier.weight(1f, fill = false), transitionSpec = {
@@ -113,7 +113,7 @@ internal fun StepsTimeline(parts: List<Part>, running: Boolean, onImage: (String
             enter = fadeIn(tween(Mo.TAP, easing = Mo.Out)) + expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
             exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
         ) {
-            Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(Oc.round(14.dp)).border(1.dp, c.border, Oc.round(14.dp))) {
+            Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp))) {
                 parts.forEachIndexed { i, p ->
                     key(p.id.ifEmpty { "i$i" }) {
                         if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.border))
@@ -259,7 +259,7 @@ private fun CommandView(p: Part) {
     val out = (st?.obj("metadata")?.str("output") ?: st?.str("output")).orEmpty().trimEnd().takeUnless { it == "(no output)" }.orEmpty()
     val exit = st?.obj("metadata")?.str("exit")?.toIntOrNull()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.fillMaxWidth().clip(Oc.round(10.dp)).background(c.codeBg).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Row(Modifier.fillMaxWidth().clip(Oc.round(8.dp)).background(c.codeBg).padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text("$", color = c.textDim, fontFamily = Oc.mono, fontSize = 13.sp, lineHeight = 19.sp)
             Spacer(Modifier.width(10.dp))
             Text(command.take(2000), color = c.link, fontFamily = Oc.mono, fontSize = 13.sp, lineHeight = 19.sp)
@@ -288,7 +288,7 @@ private fun OutputBox(text: String, live: Boolean = false, bad: Boolean = false)
     val shown = remember(text) { text.take(20_000).let { if (text.length > 20_000) "$it\n… (${text.length - 20_000} more chars)" else it } } // i18n-ignore
     LaunchedEffect(shown, live) { if (live) v.animateScrollTo(v.maxValue) }
     Box(
-        Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(10.dp)).border(1.dp, c.border, Oc.round(10.dp)).background(c.bg)
+        Modifier.fillMaxWidth().heightIn(max = 260.dp).clip(Oc.round(8.dp)).border(1.dp, c.border, Oc.round(8.dp)).background(c.bg)
             .verticalScroll(v).horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Column {

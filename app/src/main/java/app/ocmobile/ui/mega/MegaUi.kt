@@ -251,7 +251,7 @@ private fun SiteCard(id: String, s: MegaSearch.Site, run: MegaSearch.Run, compac
             .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)).padding(horizontal = 14.dp, vertical = if (compact) 9.dp else 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).background(CARD_TEXT), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(20.dp).clip(RoundedCornerShape(4.dp)).background(CARD_TEXT), contentAlignment = Alignment.Center) {
                 if (s.search != null) Ico(Ic.Search, tint = Color(0xFFF3F4F6), size = 13.dp)
                 else Txt(s.host.first().uppercase(), size = 11.sp, color = Color(0xFFF3F4F6), family = Oc.mono, raw = true)
             }
@@ -332,7 +332,7 @@ fun MegaConsentHost(nav: Nav) {
                     "A long search uses a lot of tokens. Your limits now: ${app.ocmobile.data.I18n.t(time)}, ${prefs.megaSites} sites, ${app.ocmobile.data.I18n.t(tokens)}.",
                     "You can pause or stop at any moment and keep what it found.",
                 ).forEach { Row { Txt("•", size = 15.sp, color = c.textDim); Spacer(Modifier.width(8.dp)); Txt(it, size = 15.sp, color = c.text, lineHeight = 21.sp) } }
-                Row(Modifier.padding(top = 6.dp).clip(Oc.round(10.dp)).tap(scale = 1f) { ok = !ok }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 6.dp).clip(Oc.round(8.dp)).tap(scale = 1f) { ok = !ok }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.material3.Checkbox(ok, { ok = it })
                     Txt("I understand", size = 16.sp)
                 }
@@ -426,7 +426,7 @@ private fun Choice(title: String, options: List<Pair<String, String>>, value: St
                 options.forEach { (k, label) ->
                     val sel = k == value
                     Box(
-                        Modifier.clip(Oc.round(10.dp)).then(if (sel) Modifier.background(c.text) else Modifier.border(1.dp, c.border, Oc.round(10.dp)))
+                        Modifier.clip(Oc.round(8.dp)).then(if (sel) Modifier.background(c.text) else Modifier.border(1.dp, c.border, Oc.round(8.dp)))
                             .tap { onPick(k); open = false }.padding(horizontal = 14.dp, vertical = 8.dp),
                     ) { Txt(label, size = 15.sp, color = if (sel) c.bg else c.text) }
                 }

@@ -237,7 +237,7 @@ private fun MdText(
     val draw = if (codes.isEmpty()) modifier else modifier.drawBehind {
         val l = layout ?: return@drawBehind
         val h = fontSize.toPx() * 0.9f * 1.45f
-        val r = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())
+        val r = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx())
         val stroke = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx())
         codes.forEach { a ->
             if (a.end <= a.start || a.end > l.layoutInput.text.length) return@forEach
@@ -305,7 +305,7 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
             sections.forEachIndexed { i, sec ->
                 val boxed = sec.first() is Block.Head
                 Column(
-                    (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, c.border, RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
+                    (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).border(1.dp, c.border, RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
                         .then(if (i == sections.lastIndex) Modifier.animateContentSize(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) else Modifier),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) { sec.forEachIndexed { j, b -> MdBlock(b, chat, family, mono, headTop = !(boxed && j == 0)) } }
@@ -365,7 +365,7 @@ private fun MdBlock(b: Block, chat: Boolean, family: androidx.compose.ui.text.fo
 @Composable
 private fun TableBlock(rows: List<List<String>>) {
     val c = Oc.c
-    Box(Modifier.fillMaxWidth().clip(Oc.round(14.dp)).background(c.surface).horizontalScroll(rememberScrollState())) {
+    Box(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).background(c.surface).horizontalScroll(rememberScrollState())) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             rows.forEachIndexed { r, cells ->
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {

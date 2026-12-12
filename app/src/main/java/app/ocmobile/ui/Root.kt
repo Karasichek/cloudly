@@ -538,7 +538,7 @@ private fun UndoHost() {
             ) {
                 Txt(last?.text.orEmpty(), size = 15.sp, color = c.text)
                 Spacer(Modifier.width(14.dp))
-                Box(Modifier.clip(Oc.round(14.dp)).clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                Box(Modifier.clip(Oc.round(12.dp)).clickable { last?.undo?.invoke(); Graph.chats.undo.value = null }.padding(horizontal = 12.dp, vertical = 10.dp)) {
                     Txt("Undo", size = 15.sp, color = c.link, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
             }

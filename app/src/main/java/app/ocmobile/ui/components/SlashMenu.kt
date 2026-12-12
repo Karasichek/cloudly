@@ -54,7 +54,7 @@ fun SlashMenu(state: ComposerState, nav: Nav?) {
         .sortedWith(compareBy({ !it.name.lowercase().startsWith(q) }, { it.source != "skill" }, { it.name })) else emptyList()
     val look = Oc.look.id
     val lined = look == "hairline" || look == "terminal"
-    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> Oc.round(22.dp) }
+    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(4.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> Oc.round(20.dp) }
     val mono = if (lined) Oc.mono else null
     AnimatedVisibility(open, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         Column(
@@ -68,7 +68,7 @@ fun SlashMenu(state: ComposerState, nav: Nav?) {
                     Modifier.fillMaxWidth().tap { state.pickSlash(it.name) }.padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(30.dp).clip(if (lined) shape else RoundedCornerShape(10.dp)).background(c.accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(30.dp).clip(if (lined) shape else RoundedCornerShape(12.dp)).background(c.accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
                         Ico(if (it.source == "skill") Ic.Scroll else if (it.source == "mcp") Ic.Puzzle else Ic.Terminal, tint = c.accent, size = 16.dp)
                     }
                     Spacer(Modifier.width(12.dp))

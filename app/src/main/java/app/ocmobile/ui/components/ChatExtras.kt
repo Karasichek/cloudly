@@ -47,7 +47,7 @@ fun InterruptedCard(id: String) {
     val set by Graph.chats.interrupted.collectAsState()
     if (id !in set) return
     val look = Oc.look.id
-    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(2.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> RoundedCornerShape(16.dp) }
+    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(4.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> RoundedCornerShape(16.dp) }
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(shape).background(if (look == "hairline" || look == "terminal") c.bg else c.surface)
             .border(1.dp, c.warn.copy(alpha = 0.5f), shape).padding(16.dp),
