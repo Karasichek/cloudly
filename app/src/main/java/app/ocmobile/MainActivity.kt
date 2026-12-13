@@ -1,5 +1,6 @@
 package app.ocmobile
 
+import kotlinx.coroutines.launch
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -48,5 +49,7 @@ class MainActivity : ComponentActivity() {
         val s = Graph.runtime.state.value
         if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped && (s is app.ocmobile.runtime.RuntimeState.Crashed || s is app.ocmobile.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
         else if (!Graph.devices.isRemote) Graph.runtime.checkNow()
+        // back from the background: the model list is asked again, so a server that restarted meanwhile shows its models
+        if (s is app.ocmobile.runtime.RuntimeState.Running || Graph.devices.isRemote) Graph.scope.launch { runCatching { Graph.catalog.refresh() } }
     }
 }

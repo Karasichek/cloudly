@@ -25,13 +25,34 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
     suspend fun refresh() {
         runCatching {
             val r = api.connectedProviders()
-            providers.value = r.providers.sortedWith(compareBy({ rank(it.id) }, { it.name }))
-            defaults = r.default
-            loaded.value = true
-        }
+            val list = r.providers.sortedWith(compareBy({ rank(it.id) }, { it.name }))
+            // a server that has just started (or came back after Android killed it) can answer before its models
+            // are loaded: an empty answer doesn't wipe the list, it is asked again a little later
+            if (list.none { it.models.isNotEmpty() } && (providers.value.any { it.models.isNotEmpty() } || Graph.prefs.hasModel)) retryEmpty() else {
+                providers.value = list
+                defaults = r.default
+                loaded.value = true
+            }
+        }.onFailure { retryEmpty() } // the server not answering yet: same, try again shortly
         runCatching { agents.value = api.agents().filter { !it.hidden && it.mode != "subagent" } }
         runCatching { commands.value = api.commands().sortedWith(compareBy({ if (it.source == "skill") 0 else 1 }, { it.name })) }
         ensureSelection()
+    }
+
+    private var retrying: kotlinx.coroutines.Job? = null
+
+    /** Asks again after 3, 6, 12, 24 and 48 seconds; when it is still empty after that, the list really is empty. */
+    private fun retryEmpty() {
+        if (retrying?.isActive == true) return
+        retrying = Graph.scope.launch {
+            for (wait in listOf(3_000L, 6_000L, 12_000L, 24_000L, 48_000L)) {
+                kotlinx.coroutines.delay(wait)
+                val r = runCatching { api.connectedProviders() }.getOrNull() ?: continue
+                val list = r.providers.sortedWith(compareBy({ rank(it.id) }, { it.name }))
+                if (list.any { it.models.isNotEmpty() }) { providers.value = list; defaults = r.default; loaded.value = true; ensureSelection(); return@launch }
+            }
+            runCatching { api.connectedProviders() }.getOrNull()?.let { providers.value = it.providers; defaults = it.default }; loaded.value = true
+        }
     }
 
     private fun rank(id: String) = when (id) { "opencode-go" -> 0; "opencode" -> 1; "anthropic" -> 2; "openai" -> 3; else -> 5 }
