@@ -126,6 +126,15 @@ class OpenCodeApi(private val prefs: Prefs) {
         "Not reachable — is it on, on the same network, and is `opencode serve` running?"
     }
 
+    /** The version a running server reports, or null when it stays silent (drops a stream from a silent server). */
+    suspend fun healthVersion(): String? = try {
+        (call("GET", "/global/health") as? JsonObject)?.takeIf { it.bool("healthy") == true }?.str("version")
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
     /** Checks a remote server's address and password before saving; returns the OpenCode version or throws with the reason. */
     suspend fun probe(url: String, password: String): String {
         val req = Request.Builder().url(url.trimEnd('/') + "/global/health").header("Authorization", Credentials.basic("opencode", password)).build()
