@@ -440,7 +440,13 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             val memory = if (prefs.memoryOn(sessionId) && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.systemBlock() } else null
             api.promptAsync(
                 sessionId, dir, parts, mega?.provider ?: prefs.providerId, mega?.model ?: prefs.modelId, prefs.agent, if (mega?.model != null) "" else prefs.variant,
-                listOfNotNull(Persona.instruction().takeUnless { Instructions.replacesPersona() }, Instructions.block(), io.github.karasichek.cl0udly.runtime.Toolbox.instruction(), team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION, io.github.karasichek.cl0udly.ui.components.Charts.INSTRUCTION).joinToString("\n\n").ifBlank { null },
+                listOfNotNull(
+                    Persona.instruction().takeUnless { Instructions.replacesPersona() },
+                    Instructions.block(),
+                    io.github.karasichek.cl0udly.runtime.Toolbox.instruction(),
+                    team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION,
+                    io.github.karasichek.cl0udly.ui.components.Charts.INSTRUCTION,
+                ).joinToString("\n\n").ifBlank { null },
             )
             // a new message makes an undo final (OpenCode drops the reverted messages then)
             Rewind.undone.remove(sessionId)

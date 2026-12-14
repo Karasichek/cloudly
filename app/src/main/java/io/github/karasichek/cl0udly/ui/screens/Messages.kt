@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,9 +63,7 @@ import io.github.karasichek.cl0udly.ui.components.Ico
 import io.github.karasichek.cl0udly.ui.components.IconBtn
 import io.github.karasichek.cl0udly.ui.components.ImageThumb
 import io.github.karasichek.cl0udly.ui.components.Markdown
-import io.github.karasichek.cl0udly.ui.components.OcTextField
 import io.github.karasichek.cl0udly.ui.components.SmallButton
-import io.github.karasichek.cl0udly.ui.components.longPress
 import io.github.karasichek.cl0udly.ui.components.tap
 import io.github.karasichek.cl0udly.ui.components.longPressAnchored
 import io.github.karasichek.cl0udly.ui.components.anchorTo
@@ -430,7 +426,13 @@ private fun ReasoningBlock(p: Part) {
             Spacer(Modifier.width(4.dp))
             Ico(if (open) Ic.ChevronDown else Ic.ChevronRight, tint = c.textDim, size = 16.dp)
         }
-        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))) {
+        AnimatedVisibility(
+            open,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) +
+                androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) +
+                androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
+        ) {
             Row(Modifier.padding(top = 6.dp)) {
                 Box(Modifier.width(2.dp).heightIn(min = 20.dp).background(c.border)); Spacer(Modifier.width(12.dp))
                 Txt(p.text.trim(), size = 15.sp, color = c.textDim, lineHeight = 22.sp)
@@ -582,7 +584,13 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
         AnimatedVisibility(live, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SCREEN, easing = Mo.Out))) {
             LiveTerminal(input?.firstStr("command").orEmpty(), state?.obj("metadata")?.str("output").orEmpty())
         }
-        AnimatedVisibility(open, enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out))) {
+        AnimatedVisibility(
+            open,
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) +
+                androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) +
+                androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
+        ) {
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (name == "todowrite") {
                     input?.arr("todos")?.forEach { t ->

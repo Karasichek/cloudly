@@ -40,7 +40,8 @@ object I18n {
     private val ruPatterns = listOf(
         "Edited (.+) · \\+(\\d+) −(\\d+)" to "Изменено $1 · +$2 −$3",
         "Read (.+)" to "Прочитал $1", "Edited (.+)" to "Изменил $1", "Wrote (.+)" to "Записал $1",
-        "Searched for (.+)" to "Искал $1", "Opened (.+)" to "Открыл $1", "Frees up in (.+)" to "Освободится через $1", "(\\d+) chats deleted" to "Удалено чатов: $1", "Plan (\\d+)/(\\d+)" to "План $1/$2", "Show hidden providers \\((\\d+)\\)" to "Показать скрытых провайдеров ($1)", "Next attempt in (\\d+) h (\\d+) min" to "Следующая попытка через $1 ч $2 мин", "Next attempt in (\\d+) min" to "Следующая попытка через $1 мин", "Next attempt in (\\d+) s" to "Следующая попытка через $1 с",
+        "Searched for (.+)" to "Искал $1", "Opened (.+)" to "Открыл $1", "Frees up in (.+)" to "Освободится через $1", "(\\d+) chats deleted" to "Удалено чатов: $1", "Plan (\\d+)/(\\d+)" to "План $1/$2", "Show hidden providers \\((\\d+)\\)" to "Показать скрытых провайдеров ($1)",
+        "Next attempt in (\\d+) h (\\d+) min" to "Следующая попытка через $1 ч $2 мин", "Next attempt in (\\d+) min" to "Следующая попытка через $1 мин", "Next attempt in (\\d+) s" to "Следующая попытка через $1 с",
         "You have v(\\S+)\\. GitHub didn't answer, so it's not known yet if there is a newer one\\." to "У тебя v$1. GitHub не ответил, так что пока неизвестно, есть ли версия новее.",
         "(\\d+(?:[.,]\\d)?) (MB|GB), (\\d+(?:[.,]\\d)?) (MB|GB) can be freed" to "$1 $2, можно освободить $3 $4", "Free (\\d+(?:[.,]\\d)?) (MB|GB)" to "Освободить $1 $2",
         "Today ≈ (.+)" to "Сегодня ≈ $1", "14 days ≈ (.+)" to "14 дней ≈ $1", "≈ (\\S+) of (\\S+)" to "≈ $1 из $2",

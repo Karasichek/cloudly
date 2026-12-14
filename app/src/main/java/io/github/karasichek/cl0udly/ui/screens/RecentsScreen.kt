@@ -3,12 +3,10 @@ package io.github.karasichek.cl0udly.ui.screens
 import androidx.compose.animation.core.tween
 import io.github.karasichek.cl0udly.ui.theme.Mo
 
-import androidx.compose.ui.text.withStyle
 import io.github.karasichek.cl0udly.ui.theme.kimiLike
 import io.github.karasichek.cl0udly.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,10 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,13 +46,11 @@ import io.github.karasichek.cl0udly.ui.Route
 import io.github.karasichek.cl0udly.ui.components.EmptyState
 import io.github.karasichek.cl0udly.ui.components.Ico
 import io.github.karasichek.cl0udly.ui.components.IconBtn
-import io.github.karasichek.cl0udly.ui.components.OcDialog
 import io.github.karasichek.cl0udly.ui.components.Pill
 import io.github.karasichek.cl0udly.ui.components.Txt
 import io.github.karasichek.cl0udly.ui.components.TopBar
 import io.github.karasichek.cl0udly.ui.theme.Ic
 import io.github.karasichek.cl0udly.ui.theme.Oc
-import kotlinx.coroutines.launch
 
 fun ago(ms: Long): String {
     val d = (System.currentTimeMillis() - ms) / 1000
@@ -161,7 +154,15 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 18.sp), cursorBrush = SolidColor(c.text), modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 }
             }
-            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) EmptyState(Ic.Code, if (query.isNotBlank()) "Nothing found" else "Nothing here", if (query.isNotBlank()) "No chat, project or memory has these words." else if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.", Modifier.padding(top = 60.dp), mood = if (query.isNotBlank()) io.github.karasichek.cl0udly.ui.components.MiniMood.Search else io.github.karasichek.cl0udly.ui.components.MiniMood.Idle)
+            if (list.isEmpty() && hits.isEmpty() && memHits.isEmpty() && projects.isEmpty()) {
+                EmptyState(
+                    Ic.Code,
+                    if (query.isNotBlank()) "Nothing found" else "Nothing here",
+                    if (query.isNotBlank()) "No chat, project or memory has these words." else if (sessions.isEmpty()) "Start a session and it will show up here." else "No sessions match this filter.",
+                    Modifier.padding(top = 60.dp),
+                    mood = if (query.isNotBlank()) io.github.karasichek.cl0udly.ui.components.MiniMood.Search else io.github.karasichek.cl0udly.ui.components.MiniMood.Idle,
+                )
+            }
             LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 8.dp, bottom = 120.dp)) {
                 items(list, key = { it.id }) { s -> Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {
                     var actions by remember { mutableStateOf(false) }
