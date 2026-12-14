@@ -15,7 +15,7 @@ This document covers the code layout, the build and release flow, the runtime, t
 | ABIs | `arm64-v8a` by default; `armeabi-v7a` is remote-only |
 | Local runtime | Ubuntu Base 24.04.5 arm64 + OpenCode 1.19.4 under proot |
 | API | OpenCode 1.x REST + SSE |
-| Tests | JVM unit tests, no instrumentation tests |
+| Tests | JVM unit tests (incl. two Robolectric screenshot tests that only write PNGs, no assertions); no instrumentation tests |
 | Release | GitHub Actions on `v*` tags; arm64 APK + zipped armv7 APK |
 
 ## Build and test
@@ -33,7 +33,7 @@ Common commands:
 ./gradlew :app:assembleDebug
 ```
 
-The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The debug build uses `applicationIdSuffix = ".debug"`, a separate port for the phone bridge, and can be installed next to a release build.
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The debug build uses `applicationIdSuffix = ".debug"`, separate ports for the phone bridge and the local OpenCode server (`Prefs.serverPort`: 4196 in debug, 4096 in release), and can be installed next to a release build.
 
 Release build:
 
@@ -61,6 +61,8 @@ proot executes binaries from the app's data directory. Android 10 (API 29) and l
 app/src/main/java/io/github/karasichek/cl0udly/
 ├── OcApp.kt                 Application + Graph dependency root
 ├── MainActivity.kt          edge-to-edge Compose host, deep links, share intent
+├── AssistActivity.kt        full-screen composer host (assistant entry point)
+├── BootReceiver.kt          loads Scheduler after BOOT_COMPLETED
 ├── runtime/                 proot, rootfs, OpenCode server lifecycle, updater
 ├── api/                     OpenCode HTTP client, SSE hub, JSON models
 ├── data/                    chat state, catalog, usage, memory, sync, backup,
@@ -68,18 +70,19 @@ app/src/main/java/io/github/karasichek/cl0udly/
 └── ui/
     ├── Nav.kt               route stack and restored navigation memory
     ├── Root.kt              app shell, drawer, tabs, banners, toasts
-    ├── screens/             one file per screen
+    ├── screens/             screen files (several screens per file in some cases)
     ├── components/          shared Compose components
-    └── theme/               OcTheme, palettes, looks, dimensions
+    ├── mega/                long-press mega-cloud game (MegaUi, Planet)
+    └── theme/               OcTheme, palettes, looks, dimensions, motion
 
-app/src/main/assets/i18n/ru.tsv   Russian translations
+app/src/main/assets/i18n/         ru.tsv + ru.patterns.tsv (Russian translations and patterns)
 app/src/main/res/                 icons, fonts, launcher aliases, backup rules
 app/src/test/                     JVM unit tests and fixtures
-tools/                            QR pairing, bootstrap, promo tooling
+tools/                            QR pairing, bootstrap, promo tooling, i18n/ktlint checks, badges, lite-build
 docs/releases/                    release notes, one file per tag
 ```
 
-There are about 46 screen files. Screens are mostly stateless and read state from `Graph` directly; there is no ViewModel layer.
+There are 51 files in `ui/screens/`; several screens share a file (`SettingsScreen`, `MoreScreens`) and some files are sheets/helpers (`Messages`, `WorkSteps`). Screens are mostly stateless and read state from `Graph` directly; there is no ViewModel layer.
 
 ## Startup and dependency graph
 
@@ -207,22 +210,22 @@ The MCP config is written into the guest's `opencode.jsonc` when the server star
 ## UI layer (`ui/`)
 
 - `Root.kt` owns the drawer, bottom tabs, server banner, undo bar, toast host and screen transition. Screen transitions are hand-built; swiping back has a separate no-animation path.
-- `Nav.kt` is the route stack. `openChat`, `root`, `push`, `pop`, and `popAfterSwipe` are the only navigation primitives.
+- `Nav.kt` is the route stack. `openChat`, `openChatInstant` (no animation), `root`, `push`, `pop`, and `popAfterSwipe` are the navigation primitives.
 - `theme/Theme.kt` provides `OcColors`, typography, shapes and the UI scale. `Prefs.uiScale` defaults to `90` (Compact) and can be `90 | 100 | 110 | 120`.
-- `theme/Looks.kt` defines the visual editions. `cloud` (cl0udly) is the product default; other looks are retained for now but are not the target of new work. A `Look` controls palette, frame, message style, corner radius, pill shape and send-button color.
-- `components/AppWindows.kt` wraps `Dialog` and `Popup` with the current `LocalDensity`. Dialog and popup windows do not inherit the activity's density, so **all new dialogs and popups must use these wrappers** or they will ignore Display size.
+- `theme/Looks.kt` defines the visual editions. `cloud` (cl0udly) is the product default and the only active look today (`Looks.all = listOf(cloud)`, `Looks.of(...)` falls back to cloud); other looks survive only as legacy palette/frame branches. A `Look` controls palette, frame, message style, corner radius, pill shape and send-button color.
+- `components/AppWindows.kt` defines top-level `Dialog`/`Popup` functions in the `ui.components` package (import them as `components.Dialog`/`components.Popup` outside the package; there is no `AppWindows` object) that carry the current `LocalDensity`. Dialog and popup windows do not inherit the activity's density, so **all new dialogs and popups must use these** or they will ignore Display size.
 - `screens/` contains the screens. New UI should use existing components (`Txt`, `Ico`, `Spinner`, pill/button helpers) rather than raw Material widgets.
 - `PreviewScreen` is a full-screen rounded `Dialog` hosting a `WebView` with the Chrome engine, a two-line title, back/reload/open-external actions, and live reload.
 
 ### Localization
 
-The app is written in English and translated at render time. User-visible literals should go through `Txt(...)`; `I18n.t()` looks up `app/src/main/assets/i18n/ru.tsv` and then applies regex patterns for dynamic strings in `I18n.kt`.
+The app is written in English and translated at render time. User-visible literals should go through `Txt(...)`; `I18n.t()` looks up `app/src/main/assets/i18n/ru.tsv` and then applies regex patterns for dynamic strings from `ru.patterns.tsv` plus the built-in `ruPatterns` list in `I18n.kt` (the built-in list is checked first).
 
 When adding a string:
 
 1. Add the English literal in code.
 2. Add an exact `en<TAB>ru` row to `ru.tsv` if it is static.
-3. Add a regex pattern in `I18n.kt` if it contains counts, names, paths or model ids.
+3. Add a regex pattern to `app/src/main/assets/i18n/ru.patterns.tsv` if it contains counts, names, paths or model ids (the built-in `ruPatterns` in `I18n.kt` is checked first, so prefer the TSV for new strings).
 4. Check the Russian locale on a narrow screen; long translations must wrap, not clip.
 
 `I18n` falls back to English when a key is missing. Missing translations are a bug, not a crash.
@@ -242,18 +245,20 @@ When adding a string:
 Tests live in `app/src/test/java/io/github/karasichek/cl0udly/` and run on the JVM:
 
 - `ApiLayerTest` — HTTP/JSON contract, error parsing, URL handling
-- `ApiModelsTest` — serialization of API models
-- `DataLayerTest` — chat merge, limits, memory, sync helpers
-- `RuntimeLayerTest` — guest path resolver, tar/proot helpers
+- `ApiModelsTest` — serialization of API models; tar extraction fixture (`fx/`)
+- `DataLayerTest` — pure data helpers (chat kind, limits, devices, attachments, skills, review diff, memory import, timeline; no `Chat`/`Sync` tests — they need the API/Android)
+- `RuntimeLayerTest` — guest path resolver, storage use, download digest, log redaction
 - `ToolCallFixTest` — provider tool-call repair
 - `CsvTest` — CSV parsing
+- `ChessTest`, `I18nTest` — chess move generation (perft/SAN/engine); built-in `ruPatterns` (the TSV dictionaries need Android assets and are not loaded on the JVM)
 - `ContrastTest`, `UiThemeTest`, `UiComponentsTest`, `UiScreensTest` — design tokens, formatting and pure UI helpers
+- `ui/ComposerShotsTest`, `ui/TopBarShotsTest` — Robolectric renders that only write PNGs to `build/shots/`; they assert nothing, so visual regressions still pass
 
 Fixtures are in `app/src/test/resources/fx/`. `unitTests.isReturnDefaultValues = true`, so Android framework stubs return defaults; keep pure logic testable without a device.
 
 CI:
 
-- `.github/workflows/tests.yml` runs `./gradlew --no-daemon :app:testDebugUnitTest` on pushes and pull requests to `main`.
+- `.github/workflows/tests.yml` runs `./gradlew --no-daemon :app:testDebugUnitTest` on pushes and pull requests to `main`, plus `node --check` on the brain plugin and ktlint on changed files (`tools/ktlint-changed.sh`).
 - `.github/workflows/release.yml` runs the same tests, then builds arm64 and armv7 APKs on a `v*` tag.
 - `versionName` is the tag without `v`; `versionCode` is the GitHub run number.
 - `*-rc-*` tags are published as prereleases. Betas are normal releases.
@@ -270,7 +275,7 @@ Always run the unit tests and `git diff --check` before proposing a release. A r
 - Do not replace event-driven chat state with a full reload that drops optimistic messages.
 - Do not raise `targetSdk` without revalidating proot execution.
 - Do not change the pinned OpenCode version without exercising session, message, provider, MCP and SSE endpoints.
-- Use `AppWindows.Dialog` / `AppWindows.Popup` for any new overlay.
+- Use `Dialog` / `Popup` from `ui.components` (`AppWindows.kt`) for any new overlay.
 - Add Russian translations and patterns with every new visible string.
 - Preserve the hero moments: pixel clouds, the mascot, message-send animation, slow random cloud drift.
 - Keep provider names out of the model pill; the pill shows only the selected model.
@@ -281,5 +286,5 @@ Always run the unit tests and `git diff --check` before proposing a release. A r
 - `targetSdk = 28` is required for proot but is not Play-compatible.
 - The preview server and the MCP server share a port and origin; token separation is not origin isolation.
 - The client is pinned to OpenCode 1.19.4. Newer OpenCode releases may change endpoints or SSE payloads.
-- There is no instrumentation test suite and no emulator workflow. The UI tests cover pure helpers and design tokens; rendering and interaction are verified manually on a device.
-- Looks other than `cloud` still exist in code; the product direction is a single cl0udly design.
+- There is no instrumentation test suite and no emulator workflow. The UI tests cover pure helpers and design tokens; the two Robolectric screenshot tests render PNGs without assertions, and rendering/interaction are otherwise verified manually on a device.
+- Only the `cloud` look is active (`Looks.all = listOf(cloud)`); legacy branches for other looks remain in code. The product direction is a single cl0udly design.
