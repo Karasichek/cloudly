@@ -5,7 +5,7 @@
 
 > Это инструкции для работы **над репозиторием**. Не путайте их с `AGENTS.md`,
 > который само приложение генерирует внутри Ubuntu-окружения на телефоне
-> (`app/src/main/java/app/ocmobile/data/Memory.kt`) — это разные вещи.
+> (`app/src/main/java/io/github/karasichek/cl0udly/data/Memory.kt`) — это разные вещи.
 
 ## Быстрый старт
 
@@ -39,7 +39,7 @@
 
 ## Тесты
 
-`app/src/test/java/app/ocmobile/` — чистые JVM-тесты, фикстуры в `app/src/test/resources/fx/`.
+`app/src/test/java/io/github/karasichek/cl0udly/` — чистые JVM-тесты, фикстуры в `app/src/test/resources/fx/`.
 Инструментальных тестов и эмулятора нет: UI проверяется вручную на устройстве.
 
 ## Релизы

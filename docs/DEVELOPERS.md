@@ -10,7 +10,7 @@ This document covers the code layout, the build and release flow, the runtime, t
 |---|---|
 | Language / UI | Kotlin 2.4.20, Jetpack Compose, Material 3 Expressive |
 | Build | Gradle 9.8.0, AGP 9.4.1, JDK 21 |
-| Package | `app.ocmobile` (`app.ocmobile.debug` for debug builds) |
+| Package | `io.github.karasichek.cl0udly` (`io.github.karasichek.cl0udly.debug` for debug builds) |
 | Android | `minSdk = 26`, `targetSdk = 28` on purpose |
 | ABIs | `arm64-v8a` by default; `armeabi-v7a` is remote-only |
 | Local runtime | Ubuntu Base 24.04.5 arm64 + OpenCode 1.19.4 under proot |
@@ -58,7 +58,7 @@ proot executes binaries from the app's data directory. Android 10 (API 29) and l
 ## Source map
 
 ```
-app/src/main/java/app/ocmobile/
+app/src/main/java/io/github/karasichek/cl0udly/
 ├── OcApp.kt                 Application + Graph dependency root
 ├── MainActivity.kt          edge-to-edge Compose host, deep links, share intent
 ├── runtime/                 proot, rootfs, OpenCode server lifecycle, updater
@@ -239,7 +239,7 @@ When adding a string:
 
 ## Tests and CI
 
-Tests live in `app/src/test/java/app/ocmobile/` and run on the JVM:
+Tests live in `app/src/test/java/io/github/karasichek/cl0udly/` and run on the JVM:
 
 - `ApiLayerTest` — HTTP/JSON contract, error parsing, URL handling
 - `ApiModelsTest` — serialization of API models

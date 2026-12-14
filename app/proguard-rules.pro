@@ -1,4 +1,4 @@
--keepclassmembers class app.ocmobile.** { *; }
+-keepclassmembers class io.github.karasichek.cl0udly.** { *; }
 -dontwarn okhttp3.internal.platform.**
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**

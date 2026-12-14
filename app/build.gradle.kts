@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "app.ocmobile"
+    namespace = "io.github.karasichek.cl0udly"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "app.ocmobile"
+        applicationId = "io.github.karasichek.cl0udly"
         minSdk = 26
         // 28 on purpose: proot runs binaries from the app data directory,
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).
