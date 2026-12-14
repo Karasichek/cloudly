@@ -269,7 +269,7 @@ fun ServerScreen(nav: Nav) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     "OpenCode" to u.opencode, "Previous OpenCode" to u.previous, "Package cache" to u.aptCache,
-                    "Your chats and projects" to u.home, "Undo history (snapshots)" to u.snapshots, "Ubuntu and installed tools" to u.system,
+                    "Your chats and projects" to u.home, "Undo history (snapshots)" to u.snapshots, "Download caches" to u.caches, "Ubuntu and installed tools" to u.system,
                 ).filter { it.second > 0 }.forEach { (name, n) ->
                     Row(Modifier.fillMaxWidth()) {
                         Txt(name, size = 15.sp, modifier = Modifier.weight(1f))
@@ -284,7 +284,7 @@ fun ServerScreen(nav: Nav) {
                     size = 15.sp, color = Oc.c.danger,
                 )
                 Txt(
-                    "Freeing deletes the previous OpenCode (it also goes by itself three days after an update) and downloaded packages. Chats, projects and settings stay.",
+                    "Freeing deletes the previous OpenCode (it also goes by itself three days after an update), downloaded packages and download caches. Chats, projects and settings stay.",
                     size = 14.sp, color = Oc.c.textDim, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp),
                 )
             }

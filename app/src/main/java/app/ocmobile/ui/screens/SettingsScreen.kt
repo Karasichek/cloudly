@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -415,8 +416,29 @@ fun InstructionsScreen(nav: Nav) {
     var on by remember { mutableStateOf(prefs.instructionsOn) }
     var instead by remember { mutableStateOf(prefs.instructionsReplacePersona) }
     var deleting by remember { mutableStateOf<String?>(null) }
+    // the open set's text lives here so a file or the clipboard can be added to what is on screen
+    var editText by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val clip = androidx.compose.ui.platform.LocalClipboardManager.current
     fun reload() { sets = I.sets(); active = prefs.activeInstructions }
-    fun pick(id: String) { prefs.activeInstructions = id; active = id }
+    fun pick(id: String) { prefs.activeInstructions = id; active = id; editText = null }
+    fun setText(id: String, t: String) { I.upsert((I.sets().firstOrNull { it.id == id } ?: return).copy(text = t)); editText = id to t; sets = I.sets() }
+    // .md, .txt or any text file: a new set named after the file, or (adding) the file's text under the open set's
+    var adding by remember { mutableStateOf(false) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        uris.forEach { uri ->
+            val text = runCatching { ctx.contentResolver.openInputStream(uri)?.use { String(it.readBytes().take(400_000).toByteArray(), Charsets.UTF_8) } }.getOrNull() ?: return@forEach
+            val name = app.ocmobile.data.Attachments.describe(ctx, uri).name.substringBeforeLast('.').ifBlank { app.ocmobile.data.I18n.t("Set") }
+            if (adding && active.isNotEmpty()) {
+                val cur = I.sets().firstOrNull { it.id == active }?.text.orEmpty()
+                setText(active, if (cur.isBlank()) text.trim() else cur.trimEnd() + "\n\n" + text.trim())
+            } else {
+                val n = app.ocmobile.data.Instructions.Set(I.newId(), name, text.trim())
+                I.upsert(n); pick(n.id)
+            }
+        }
+        reload()
+    }
     Column(Modifier.fillMaxSize().screenBackdrop("InstructionsScreen").imePadding()) {
         TopBar("Custom instructions", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
         Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
@@ -456,21 +478,51 @@ fun InstructionsScreen(nav: Nav) {
                         }
                         if (sel) {
                             Spacer(Modifier.height(12.dp))
-                            var text by remember(s.id) { mutableStateOf(s.text) }
+                            val text = editText?.takeIf { it.first == s.id }?.second ?: s.text
                             app.ocmobile.ui.components.OcTextField(
-                                text, { text = it; I.upsert((I.sets().firstOrNull { x -> x.id == s.id } ?: s).copy(text = it)) },
-                                placeholder = "For example: answer briefly, in Russian, explain code step by step", singleLine = false, minLines = 6,
+                                text, { setText(s.id, it) },
+                                placeholder = "Paste a prompt or write your own. For example: answer briefly, in Russian, explain code step by step", singleLine = false, minLines = 8,
                             )
+                            // how big it is: every message carries it, so a long set costs tokens each time
+                            Txt(
+                                "${text.length} " + app.ocmobile.data.I18n.t("characters") + ", ~${(text.length + 3) / 4} " + app.ocmobile.data.I18n.t("tokens with every message"),
+                                Modifier.padding(top = 6.dp, start = 4.dp), size = 12.sp, color = c.textDim, raw = true,
+                            )
+                            Row(Modifier.padding(top = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                app.ocmobile.ui.components.SmallButton("Paste", {
+                                    val t = clip.getText()?.text.orEmpty()
+                                    if (t.isNotBlank()) setText(s.id, if (text.isBlank()) t.trim() else text.trimEnd() + "\n\n" + t.trim())
+                                })
+                                app.ocmobile.ui.components.SmallButton("Add from file", { adding = true; picker.launch(arrayOf("text/*", "application/octet-stream")) })
+                                app.ocmobile.ui.components.SmallButton("Copy set", {
+                                    val n = s.copy(id = I.newId(), name = s.name + " 2", text = text)
+                                    I.upsert(n); pick(n.id); reload()
+                                })
+                                app.ocmobile.ui.components.SmallButton("Share as .md", {
+                                    runCatching {
+                                        val f = java.io.File(ctx.cacheDir, "view/instructions").apply { mkdirs() }.let { java.io.File(it, s.name.replace(Regex("[/\\\\:*?\"<>|]"), "_").ifBlank { "instructions" } + ".md") }
+                                        f.writeText(text)
+                                        app.ocmobile.ui.components.OutFiles.share(ctx, f)
+                                    }
+                                })
+                            }
                         }
                     }
                 }
-                Txt(
-                    "+ New set", Modifier.clip(Oc.pill).tap {
-                        val n = app.ocmobile.data.Instructions.Set(I.newId(), app.ocmobile.data.I18n.t("Set") + " ${sets.size + 1}", "")
-                        I.upsert(n); pick(n.id); reload()
-                    }.padding(vertical = 8.dp, horizontal = 4.dp),
-                    size = 15.sp, color = c.link, weight = FontWeight.Medium,
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Txt(
+                        "+ New set", Modifier.clip(Oc.pill).tap {
+                            val n = app.ocmobile.data.Instructions.Set(I.newId(), app.ocmobile.data.I18n.t("Set") + " ${sets.size + 1}", "")
+                            I.upsert(n); pick(n.id); reload()
+                        }.padding(vertical = 8.dp, horizontal = 4.dp),
+                        size = 15.sp, color = c.link, weight = FontWeight.Medium,
+                    )
+                    // a prompt saved as a file (.md, .txt): each file becomes a set named after it
+                    Txt(
+                        "Import .md or .txt", Modifier.clip(Oc.pill).tap { adding = false; picker.launch(arrayOf("text/*", "application/octet-stream")) }.padding(vertical = 8.dp, horizontal = 4.dp),
+                        size = 15.sp, color = c.link, weight = FontWeight.Medium,
+                    )
+                }
                 if (sets.isNotEmpty() && active.isNotEmpty()) Txt(
                     "Use no set", Modifier.clip(Oc.pill).tap { pick("") }.padding(vertical = 4.dp, horizontal = 4.dp), size = 14.sp, color = c.textDim,
                 )

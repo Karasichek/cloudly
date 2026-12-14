@@ -141,6 +141,46 @@ fun OcRoot() {
         ToastHost()
         UndoHost()
         ReplyBanner()
+        if (Graph.prefs.onboarded && rt is RuntimeState.Running) StorageOffer()
+    }
+}
+
+/** After an update: "cl0udly takes 11.8 GB, 9 GB can go" with what exactly, once (StorageCheck). */
+@Composable
+private fun StorageOffer() {
+    val c = Oc.c
+    LaunchedEffect(Unit) { runCatching { app.ocmobile.runtime.StorageCheck.maybe() } }
+    val u by app.ocmobile.runtime.StorageCheck.offer.collectAsState()
+    val use = u ?: return
+    val scope = rememberCoroutineScope()
+    var freeing by remember { mutableStateOf(false) }
+    var undo by remember { mutableStateOf(use.snapshots > 200_000_000) }
+    fun gb(b: Long) = app.ocmobile.data.Attachments.human(b)
+    val gain = use.freeable + if (undo) use.snapshots else 0
+    app.ocmobile.ui.components.OcDialog(
+        app.ocmobile.data.I18n.t("cl0udly takes") + " " + gb(use.total),
+        { app.ocmobile.runtime.StorageCheck.offer.value = null },
+        if (freeing) "Freeing…" else app.ocmobile.data.I18n.t("Free") + " " + gb(gain),
+        if (freeing || gain <= 0) null else ({
+            freeing = true
+            scope.launch { runCatching { app.ocmobile.runtime.StorageCheck.free(undo) }; freeing = false; Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Freed") + " " + gb(gain)) }
+        }),
+        dismissText = "Not now",
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Txt("Most of it can go without touching your chats, projects or settings:", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+            listOf("Download caches" to use.caches, "Previous OpenCode" to use.previous, "Package cache" to use.aptCache).filter { it.second > 10_000_000 }.forEach { (n, b) ->
+                Row(Modifier.fillMaxWidth()) { Txt(n, size = 15.sp, modifier = Modifier.weight(1f)); Txt(gb(b), size = 15.sp, color = c.textDim) }
+            }
+            if (use.snapshots > 10_000_000) Row(Modifier.fillMaxWidth().clip(Oc.round(10.dp)).clickable { undo = !undo }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Txt("Undo history (snapshots)", size = 15.sp)
+                    Txt(gb(use.snapshots) + ", " + app.ocmobile.data.I18n.t("past edits can't be undone after"), size = 13.sp, color = c.textDim)
+                }
+                app.ocmobile.ui.components.OcSwitch(undo) { undo = it }
+            }
+            Txt("Settings, OpenCode, Local server, Space used shows it any time.", size = 13.sp, color = c.textDim, lineHeight = 19.sp)
+        }
     }
 }
 

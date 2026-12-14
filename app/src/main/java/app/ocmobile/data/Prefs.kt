@@ -254,6 +254,9 @@ class Prefs(ctx: Context) {
     /** When dev tools and compilers were last installed or updated: "Update" runs at most once a day. */
     var devToolsUpdated by lng("dev_tools_updated", 0L)
     var compilersUpdated by lng("compilers_updated", 0L)
+    /** The app version and time the space was last counted (StorageCheck). */
+    var storageCheckedVersion by lng("storage_checked_version", 0L)
+    var storageCheckedAt by lng("storage_checked_at", 0L)
     var autoStartServer by bool("auto_start", true)
     /** The user pressed Stop: don't start it again on the next launch. */
     var serverStoppedByUser by bool("server_stopped_by_user", false)

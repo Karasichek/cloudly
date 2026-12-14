@@ -9,10 +9,10 @@ import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 
 /** What the local Ubuntu takes on the phone, in bytes, split the way a person thinks about it. */
-data class StorageUse(val opencode: Long, val previous: Long, val aptCache: Long, val home: Long, val system: Long, val snapshots: Long = 0) {
-    val total get() = opencode + previous + aptCache + home + system + snapshots
+data class StorageUse(val opencode: Long, val previous: Long, val aptCache: Long, val home: Long, val system: Long, val snapshots: Long = 0, val caches: Long = 0) {
+    val total get() = opencode + previous + aptCache + home + system + snapshots + caches
     /** What [Storage.clean] can give back without touching chats or files. */
-    val freeable get() = previous + aptCache
+    val freeable get() = previous + aptCache + caches
 }
 
 /**
@@ -26,6 +26,9 @@ object Storage {
         "Acquire::GzipIndexes \"true\";\n" +
         "Acquire::CompressionTypes::Order:: \"gz\";\n" +
         "DPkg::Post-Invoke { \"rm -f /var/cache/apt/archives/*.deb /var/cache/apt/archives/partial/*.deb /var/cache/apt/*.bin || true\"; };\n"
+
+    /** Download caches inside Ubuntu that tools fill again by themselves (not OpenCode's own, its providers live there). */
+    val CACHES = listOf("/root/.cache/pip", "/root/.npm/_cacache", "/root/.bun/install/cache", "/root/.cache/node-gyp", "/root/.cache/go-build")
 
     /** Where OpenCode keeps its per-project snapshots (git copies of the files, for undo). */
     const val SNAPSHOTS = "/root/.local/share/opencode/snapshot"
@@ -46,9 +49,12 @@ object Storage {
         val apt = size(paths.host("/var/cache/apt")) + size(paths.host("/var/lib/apt/lists"))
         // OpenCode's copies of the projects for undoing its edits: they grow with every task and can take gigabytes
         val snaps = size(paths.host(SNAPSHOTS))
-        val home = size(paths.host("/root")) - snaps
+        // download caches of pip, npm, bun and the app's own (opened files, shared pictures): all come back when needed
+        val guestCaches = CACHES.sumOf { size(paths.host(it)) }
+        val caches = guestCaches + size(app.ocmobile.Graph.app.cacheDir)
+        val home = size(paths.host("/root")) - snaps - guestCaches
         val all = size(root) + size(paths.downloads)
-        return StorageUse(oc, prev, apt, home, (all - oc - prev - apt - home - snaps).coerceAtLeast(0), snaps)
+        return StorageUse(oc, prev, apt, home, (all - oc - prev - apt - home - snaps - guestCaches).coerceAtLeast(0), snaps, caches)
     }
 
     /** Deletes OpenCode's undo history (its project snapshots). The server must be stopped: it writes there. */
@@ -68,6 +74,8 @@ object Storage {
         paths.host("/var/lib/apt/lists/partial").listFiles()?.forEach { it.delete() }
         paths.host("/root/.oc-smoke").deleteRecursively()
         paths.downloads.listFiles()?.forEach { it.deleteRecursively() }
+        CACHES.forEach { paths.host(it).deleteRecursively() }
+        app.ocmobile.Graph.app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
     }
 
     /** Bytes under [f] without following links: the rootfs is full of them, and proot's hard links are links too. */
