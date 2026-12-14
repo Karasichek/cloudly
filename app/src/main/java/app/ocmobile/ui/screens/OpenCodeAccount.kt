@@ -88,7 +88,10 @@ import kotlinx.coroutines.launch
 
 private const val CONSOLE_LOGIN = "https://opencode.ai/console/login"
 private const val CONSOLE = "https://opencode.ai/console"
-private val KEY_RE = Regex("sk-[A-Za-z0-9_-]{20,}")
+// new keys are oc_sk_…, old ones sk-…; picked out of the clipboard and the console page
+private val KEY_RE = Regex("(?:oc_)?sk[-_][A-Za-z0-9_-]{24,}")
+// typed by hand: any long token, the server says whether it works
+private val TYPED_KEY_RE = Regex("[A-Za-z0-9_-]{20,}")
 
 /*
  * Connecting an OpenCode account: one API key works for both Zen (pay as you go) and Go (subscription).
@@ -104,7 +107,7 @@ private const val INJECT = """
   function say(s){ try { Android.onStage(s); } catch(e){} }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     var o = navigator.clipboard.writeText.bind(navigator.clipboard);
-    navigator.clipboard.writeText = function(t){ try { if (/^sk-[A-Za-z0-9_-]{20,}/.test(t)) found(t.trim()); } catch(e){} return o(t); };
+    navigator.clipboard.writeText = function(t){ try { if (/^(oc_)?sk[-_][A-Za-z0-9_-]{24,}/.test(t.trim())) found(t.trim()); } catch(e){} return o(t); };
   }
   function els(){ return Array.prototype.slice.call(document.querySelectorAll('button,a,[role=button],[role=menuitem]')); }
   function byText(re){ return els().filter(function(e){ var t=(e.textContent||'').trim(); return re.test(t) && e.offsetParent !== null; })[0]; }
@@ -123,7 +126,7 @@ private const val INJECT = """
     if (p.indexOf('/console') !== 0) return;
     // the key is already on the page: take it
     var t = (document.body ? document.body.innerText : '') + ' ' + Array.prototype.map.call(document.querySelectorAll('input,textarea,code'), function(e){ return (e.value||'') + ' ' + (e.textContent||''); }).join(' ');
-    var m = t.match(/sk-[A-Za-z0-9_-]{20,}/);
+    var m = t.match(/(oc_)?sk[-_][A-Za-z0-9_-]{24,}/);
     if (m) { found(m[0]); return; }
     var onKeys = /key/i.test(p) || !!byText(/^create (an? )?(api )?key/i);
     if (!onKeys) {
@@ -374,23 +377,23 @@ private fun PasteKey(onKey: (String) -> Unit) {
     val c = Oc.c
     val ctx = LocalContext.current
     var key by remember { mutableStateOf("") }
-    val valid = KEY_RE.matches(key.trim())
+    val valid = TYPED_KEY_RE.matches(key.trim())
     Column(Modifier.fillMaxSize().navigationBarsPadding().padding(horizontal = 22.dp)) {
         Heading("Paste your key", size = 28.sp)
         Spacer(Modifier.height(8.dp))
-        Txt("Find it in the OpenCode console under API Keys. It starts with “sk-”.", size = 16.sp, color = c.textDim, lineHeight = 23.sp)
+        Txt("Find it in the OpenCode console under API Keys. It starts with “oc_sk_”.", size = 16.sp, color = c.textDim, lineHeight = 23.sp)
         Spacer(Modifier.height(22.dp))
         Row(
             Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, if (key.isNotBlank() && !valid) c.danger else c.border, Oc.round(16.dp)).padding(start = 16.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f).padding(vertical = 16.dp)) {
-                if (key.isEmpty()) Txt("sk-…", size = 16.sp, color = c.textDim, family = Oc.mono)
+                if (key.isEmpty()) Txt("oc_sk_…", size = 16.sp, color = c.textDim, family = Oc.mono) // i18n-ignore
                 BasicTextField(key, { key = it.trim() }, Modifier.fillMaxWidth(), singleLine = true, textStyle = TextStyle(color = c.text, fontSize = 15.sp, fontFamily = Oc.mono), cursorBrush = SolidColor(c.text))
             }
             Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).tap {
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                KEY_RE.find(cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty())?.let { key = it.value }
+                KEY_RE.find(cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty().trim())?.let { key = it.value } ?: cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.takeIf { TYPED_KEY_RE.matches(it) }?.let { key = it }
             }.padding(horizontal = 14.dp, vertical = 9.dp)) { Txt("Paste", size = 14.sp) }
         }
         if (key.isNotBlank() && !valid) Txt("That doesn't look like an OpenCode key.", Modifier.padding(top = 8.dp), size = 13.sp, color = c.danger)
