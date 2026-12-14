@@ -139,7 +139,10 @@ def pill_svg(value, ic, dark):
 
 def version():
     gradle = open(os.path.join(ROOT, "app", "build.gradle.kts"), encoding="utf-8").read()
-    return "v" + re.search(r'versionName\s*=\s*"([^"]+)"', gradle).group(1)
+    # build.gradle.kts: versionName = findProperty("versionName") as String? ?: "x.y.z"
+    # (or a plain versionName = "x.y.z" when the fallback was inlined).
+    m = re.search(r'versionName\s*=\s*"([^"]+)"', gradle) or re.search(r'versionName\s*=.*?:\s*"([^"]+)"', gradle)
+    return "v" + m.group(1)
 
 
 def downloads():
