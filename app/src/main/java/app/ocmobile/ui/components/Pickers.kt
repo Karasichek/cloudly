@@ -112,8 +112,11 @@ fun PickRow(
     trailing: String? = null,
     badge: String? = null,
     chevron: Boolean = false,
+    /** A long press: in the model menu it hides that model. */
+    onLongClick: (() -> Unit)? = null,
 ) {
     val c = Oc.c
+    Box(Modifier.longPressOver(onLongClick)) {
     when {
         Oc.terminal -> Row(
             Modifier.fillMaxWidth().then(if (selected) Modifier.background(c.accent) else Modifier).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
@@ -154,6 +157,7 @@ fun PickRow(
             } else ChoiceRow(label, selected, onClick, icon = icon, subtitle = subtitle, badge = badge)
         }
     }
+    }
 }
 
 @Composable
@@ -179,11 +183,18 @@ fun ProviderHeader(id: String, name: String, modifier: Modifier = Modifier) {
 @Composable
 fun HiddenProvidersRow() {
     val c = Oc.c
-    val n = app.ocmobile.Graph.prefs.hiddenProviders.split(',').count { it.isNotBlank() }
-    if (n == 0) return
-    Txt(
+    val prefs = app.ocmobile.Graph.prefs
+    val n = prefs.hiddenProviders.split(',').count { it.isNotBlank() }
+    val models = prefs.hiddenModels.split(',').count { it.isNotBlank() }
+    if (n > 0) Txt(
         "Show hidden providers ($n)",
-        Modifier.padding(horizontal = 16.dp, vertical = 10.dp).clip(Oc.pill).tap(scale = 1f) { app.ocmobile.Graph.prefs.hiddenProviders = "" }.padding(horizontal = 8.dp, vertical = 8.dp),
+        Modifier.padding(horizontal = 16.dp, vertical = 10.dp).clip(Oc.pill).tap(scale = 1f) { prefs.hiddenProviders = "" }.padding(horizontal = 8.dp, vertical = 8.dp),
+        size = 14.sp, color = c.link,
+    )
+    // a long press on a model hides it; this brings them all back
+    if (models > 0) Txt(
+        "Show hidden models ($models)",
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).clip(Oc.pill).tap(scale = 1f) { prefs.hiddenModels = "" }.padding(horizontal = 8.dp, vertical = 8.dp),
         size = 14.sp, color = c.link,
     )
 }

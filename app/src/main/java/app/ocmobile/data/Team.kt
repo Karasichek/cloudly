@@ -72,6 +72,14 @@ object Team {
         else -> members.firstOrNull { slug(it.name) == agent }?.name ?: refOf(agent)?.let(::label) ?: agent.removePrefix("team-")
     }
 
+    /** Who a helper is, in one line: people saw "Explorer" over a cloud and asked who that was. */
+    fun role(agent: String?): String = when {
+        agent == "explore" -> "OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back"
+        agent == "general" -> "OpenCode's own helper: the main agent hands it a part of the task"
+        members.any { slug(it.name) == agent } -> "A helper from your team"
+        else -> "A helper the main agent started for part of the task"
+    }
+
     /** What a model costs: free, part of a subscription, or the price per million tokens. */
     fun cost(ref: String?): String {
         if (ref == null) return "chat model"

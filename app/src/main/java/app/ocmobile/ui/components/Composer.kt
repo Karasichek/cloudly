@@ -731,6 +731,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
             }
             providers.filter { !prefs.providerHidden(it.id) || it.id == prefs.providerId }.forEach { p ->
                 val ms = p.models.values.filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }
+                    .filter { !prefs.modelHidden(p.id, it.id) || (prefs.providerId == p.id && prefs.modelId == it.id) }
                     .sortedWith(compareByDescending<app.ocmobile.api.ModelInfo> { it.release_date ?: "" }.thenBy { it.name })
                 if (ms.isNotEmpty()) {
                     item(key = "h-${p.id}") { ProviderHeader(p.id, p.name.ifBlank { p.id }) }
@@ -744,7 +745,10 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
                         PickRow(m.name.ifBlank { m.id }, {
                             pickModel(p.id, m)
                             if (m.variantNames.isEmpty()) onDismiss()
-                        }, selected = sel, subtitle = meta.ifBlank { null })
+                        }, selected = sel, subtitle = meta.ifBlank { null }, onLongClick = {
+                            prefs.setModelHidden(p.id, m.id, true)
+                            app.ocmobile.Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Hidden. Show hidden models at the bottom of the menu brings it back"))
+                        })
                     }
                 }
             }

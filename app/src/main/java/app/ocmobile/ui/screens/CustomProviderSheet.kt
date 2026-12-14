@@ -56,6 +56,7 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
     var url by remember { mutableStateOf("") }
     var key by remember { mutableStateOf("") }
     var manual by remember { mutableStateOf("") }
+    var filter by remember { mutableStateOf("") }
     val found = remember { mutableStateListOf<CustomProviders.Model>() }
     val picked = remember { mutableStateListOf<String>() }
     var busy by remember { mutableStateOf(false) }
@@ -81,7 +82,9 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
                     runCatching { CustomProviders.fetchModels(kind, base, key.trim()) }
                         .onSuccess { list ->
                             found.clear(); found.addAll(list); picked.clear()
-                            val wanted = if (pollinations) list.filter { it.id in POLLINATIONS_PICKS }.ifEmpty { list.take(4) } else list
+                            // nothing ticked by itself: a server lists every model it has, also ones the key can't use,
+                            // and hundreds of them at once made the provider fail to save. A short list is ticked whole.
+                            val wanted = if (pollinations) list.filter { it.id in POLLINATIONS_PICKS }.ifEmpty { list.take(4) } else if (list.size <= 8) list else emptyList()
                             picked.addAll(wanted.map { it.id })
                             if (list.isEmpty()) error = "The server didn't list its models. Type a model name below."
                         }
@@ -90,8 +93,9 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
                 }
             }, enabled = !busy && (pollinations && key.isNotBlank() || !pollinations && url.isNotBlank()), modifier = Modifier.fillMaxWidth(), filled = false)
             if (found.isNotEmpty()) {
-                Txt("Show in the model menu", size = 15.sp, color = c.textDim)
-                found.forEach { m ->
+                Txt("Show in the model menu: tick the ones your key can use (${picked.size} of ${found.size})", size = 15.sp, color = c.textDim)
+                if (found.size > 8) OcTextField(filter, { filter = it }, placeholder = "Search models", mono = true)
+                found.filter { filter.isBlank() || it.id.contains(filter.trim(), true) || it.name.contains(filter.trim(), true) }.forEach { m ->
                     val on = m.id in picked
                     Row(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).clickable { if (on) picked.remove(m.id) else picked.add(m.id) }.padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Ico(if (on) Ic.Check else Ic.Plus, size = 18.dp, tint = if (on) c.accent else c.textDim)
@@ -100,16 +104,21 @@ fun CustomProviderSheet(pollinations: Boolean, onDone: () -> Unit) {
                     }
                 }
             }
-            if (looked && found.isEmpty()) OcTextField(manual, { manual = it }, placeholder = "Model name, e.g. llama3.1:8b", mono = true)
+            // your own model ids, always: the server's list may lack the one you need (or not list any)
+            if (looked || pollinations) {
+                Txt("Your own model IDs, separated by commas", size = 14.sp, color = c.textDim)
+                OcTextField(manual, { manual = it }, placeholder = "e.g. llama3.1:8b, gpt-4.1-mini", mono = true, singleLine = false)
+            }
             error?.let { Txt(it, size = 14.sp, color = c.danger) }
-            val models = found.filter { it.id in picked } + manual.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() }.map { CustomProviders.Model(it, it) }
+            val typed = manual.split(',', '\n').map { it.trim() }.filter { it.isNotEmpty() && found.none { f -> f.id == it } }
+            val models = found.filter { it.id in picked } + typed.distinct().map { CustomProviders.Model(it, it) }
             Pill("Save", {
                 busy = true
                 scope.launch {
                     val id = if (pollinations) CustomProviders.POLLINATIONS_KEY_ID else CustomProviders.slug(name.ifBlank { base.substringAfter("://").substringBefore('/') })
                     runCatching { CustomProviders.save(id, name.ifBlank { id }, kind, base, key.trim(), models, priced = pollinations) }
                         .onSuccess { Graph.chats.toasts.tryEmit("${name.ifBlank { id }} added: ${models.size} models in the model menu"); onDone() }
-                        .onFailure { error = it.message }
+                        .onFailure { error = app.ocmobile.data.I18n.t("Couldn't save the provider") + ": " + (it.message ?: it.javaClass.simpleName) }
                     busy = false
                 }
             }, enabled = !busy && models.isNotEmpty(), modifier = Modifier.fillMaxWidth())

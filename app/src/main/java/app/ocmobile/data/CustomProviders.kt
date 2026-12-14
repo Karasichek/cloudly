@@ -124,6 +124,32 @@ object CustomProviders {
     }
 
     /**
+     * Model ids typed by hand for any connected provider, also a built-in one (OpenAI, OpenRouter…): a model the
+     * catalogue doesn't list yet, or one your plan has under another name. Added to that provider in the config.
+     */
+    suspend fun addModels(providerId: String, ids: List<String>) {
+        if (ids.isEmpty()) return
+        Graph.api.patchGlobalConfig(buildJsonObject {
+            putJsonObject("provider") {
+                putJsonObject(providerId) {
+                    putJsonObject("models") {
+                        ids.forEach { mid ->
+                            putJsonObject(mid) {
+                                put("name", mid); put("tool_call", true)
+                                if (thinks(mid)) put("reasoning", true)
+                                if (sees(mid)) seeing()
+                                limit()
+                            }
+                        }
+                    }
+                }
+            }
+        })
+        runCatching { Graph.api.disposeAll() }
+        runCatching { Graph.catalog.refresh() }
+    }
+
+    /**
      * Models that think before answering, by their id: GPT-5 and later, o-series, DeepSeek, Qwen, Kimi, GLM,
      * Grok, Claude, Gemini 2.5+. A server is only asked for a level when the model is marked, so a wrong
      * guess for an unknown id costs nothing.

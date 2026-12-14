@@ -298,7 +298,7 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
             if (info.time.completed == null) emptyList() else app.ocmobile.ui.components.OutFiles.findRemote(parts.filter { it.type == "text" }.joinToString("\n") { it.text } + "\n" + app.ocmobile.ui.components.OutFiles.written(parts.map { it.raw }))
         }
         if (remoteFiles.isNotEmpty()) app.ocmobile.ui.components.RemoteFileCards(remoteFiles, Graph.chats.session(info.sessionID)?.directory)
-        info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID, parts) }
+        info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID, info.providerID ?: info.model?.providerID, info.modelID ?: info.model?.model) }
         if (boxed) {
             if (look.reply == "bubble" && info.time.completed != null)
                 Txt(hhmm(info.time.created), Modifier.align(Alignment.End).offset(y = (-4).dp), size = 12.sp, color = c.textDim)
@@ -345,7 +345,7 @@ private fun InfoLine(icon: ImageVector, text: String) {
 }
 
 /** What went wrong in plain words, and what to do about it. */
-internal class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false)
+internal class Trouble(val title: String, val hint: String, val retry: Boolean = true, val model: Boolean = true, val signIn: Boolean = false, val compact: Boolean = false, val quiet: Boolean = false, val hide: Boolean = false)
 
 internal fun troubleOf(name: String?, message: String): Trouble {
     val m = message.lowercase()
@@ -354,6 +354,10 @@ internal fun troubleOf(name: String?, message: String): Trouble {
             Trouble("You stopped this reply", "Send it again whenever you like.", model = false, quiet = true)
         m.contains("all fibers interrupted") || m.contains("fibers interrupted") ->
             Trouble("The reply was interrupted", "Continue the work, or send it again.", quiet = true)
+        // the key works, only not for this model: the provider lists models a plan doesn't include ("API key is not
+        // allowed to use model …"); before "api key" below, which would ask to sign in again for nothing
+        m.contains("not allowed to use model") || m.contains("does not have access to model") || m.contains("no access to model") || m.contains("model_not_found") || m.contains("not available for your") -> // i18n-ignore
+            Trouble("Your key can't use this model", "The provider lists it, but your plan or key doesn't include it. Hide it from the menu and pick another.", retry = false, hide = true)
         name == "ProviderAuthError" || m.contains("unauthorized") || m.contains("api key") || m.contains("didn't accept the sign-in") || m.contains("401") ->
             Trouble("The model's service didn't accept the sign-in", "Sign in again, or pick a model that needs no account.", retry = false, signIn = true)
         m.contains("context") && (m.contains("length") || m.contains("too long") || m.contains("maximum") || m.contains("window")) ->
@@ -375,7 +379,7 @@ internal fun troubleOf(name: String?, message: String): Trouble {
 }
 
 @Composable
-private fun ErrorCard(name: String?, message: String, sessionId: String, parts: List<Part>) {
+private fun ErrorCard(name: String?, message: String, sessionId: String, provider: String? = null, model: String? = null) {
     val c = Oc.c
     if (app.ocmobile.data.Limits.isLimit(name, message)) { LimitCard(message, sessionId); return }
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -405,6 +409,10 @@ private fun ErrorCard(name: String?, message: String, sessionId: String, parts: 
                 Graph.scope.launch { runCatching { Graph.api.summarize(sessionId, Graph.chats.session(sessionId)?.directory, Graph.prefs.providerId, Graph.prefs.modelId) } }
             }, primary = true)
             if (t.signIn) app.ocmobile.ui.components.NoticeButton("Sign in", { Graph.chats.openRequest.value = "route:connect:" + Graph.prefs.providerId.removeSuffix("-chat").let { if (it == "copilot") "github-copilot" else it } }, primary = true)
+            if (t.hide && provider != null && model != null) app.ocmobile.ui.components.NoticeButton("Hide this model", {
+                Graph.prefs.setModelHidden(provider, model, true)
+                app.ocmobile.ui.components.UiRequests.pickModel++
+            }, primary = true)
             if (t.model || t.signIn || t.compact) app.ocmobile.ui.components.NoticeButton("Change model", { app.ocmobile.ui.components.UiRequests.pickModel++ })
         },
     )

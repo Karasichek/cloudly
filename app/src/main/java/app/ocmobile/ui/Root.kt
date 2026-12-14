@@ -201,6 +201,7 @@ private fun Shell(rt: RuntimeState) {
                 "route:home" -> { drawer.close(); nav.root(Route.Home) }
                 "route:code" -> { drawer.close(); nav.root(Route.Code) }
                 "route:about" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.About) }
+                "route:server" -> { drawer.close(); nav.root(Route.Settings); nav.push(Route.Server) }
                 "route:memory" -> { drawer.close(); nav.root(Route.Memory) }
                 "route:drawer" -> drawer.open()
                 "route:onboarding" -> Graph.prefs.onboarded = false
@@ -491,6 +492,15 @@ private fun ServerBanner(rt: RuntimeState) {
     // the event stream dropped while the server runs: say so only if it doesn't come back at once
     var lost by remember { mutableStateOf(false) }
     LaunchedEffect(connected, rt) { lost = false; if (!connected && rt is RuntimeState.Running) { delay(2500); lost = true } }
+    // while it's lost, which side is it (issue #26): the server answers and only the stream of updates dropped,
+    // or the server itself is silent (often Android pausing it with the screen off)
+    val serverSilent by androidx.compose.runtime.produceState(false, lost) {
+        value = false
+        while (lost && remoteId.isEmpty()) {
+            value = runCatching { kotlinx.coroutines.withTimeout(4000) { Graph.api.healthVersion() } }.getOrNull() == null
+            delay(4000)
+        }
+    }
     // For a remote device the local server's state doesn't matter; what matters is whether we can reach it.
     val show = !online || (if (remoteId.isNotEmpty()) !connected else rt is RuntimeState.Starting || rt is RuntimeState.Crashed || rt is RuntimeState.Stopped || lost)
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = 60.dp), contentAlignment = Alignment.TopCenter) {
@@ -504,13 +514,19 @@ private fun ServerBanner(rt: RuntimeState) {
             Row(
                 Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
                     .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
-                        if (Graph.paths.localSupported) Graph.runtime.startServer() else Graph.chats.openRequest.value = "route:code"
+                        when {
+                            !Graph.paths.localSupported -> Graph.chats.openRequest.value = "route:code"
+                            // a silent server: its log and the background settings are on the Server screen
+                            lost && serverSilent -> Graph.chats.openRequest.value = "route:server"
+                            else -> Graph.runtime.startServer()
+                        }
                     }.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (!online) { if (cloud) app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain) else Ico(app.ocmobile.ui.theme.Ic.Globe, tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
                 else if (remoteId.isNotEmpty()) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting to ${Graph.devices.active()?.name ?: "the computer"}…", size = 14.sp, color = c.textDim) }
-                else if (lost && rt is RuntimeState.Running) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting…", size = 14.sp, color = c.textDim) }
+                else if (lost && rt is RuntimeState.Running && serverSilent) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("The local server isn't answering. Tap for its log", size = 14.sp, color = c.textDim) }
+                else if (lost && rt is RuntimeState.Running) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Server works, updates reconnecting…", size = 14.sp, color = c.textDim) }
                 else when (rt) {
                     is RuntimeState.Starting -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Starting local server…", size = 14.sp) }
                     is RuntimeState.Crashed -> { if (cloud) { app.ocmobile.ui.components.MiniCloudIcon(22.dp, app.ocmobile.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }

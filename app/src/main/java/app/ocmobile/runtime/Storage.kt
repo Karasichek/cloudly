@@ -51,6 +51,9 @@ object Storage {
         return StorageUse(oc, prev, apt, home, (all - oc - prev - apt - home - snaps).coerceAtLeast(0), snaps)
     }
 
+    /** Deletes OpenCode's undo history (its project snapshots). The server must be stopped: it writes there. */
+    fun clearSnapshots(paths: RuntimePaths) { paths.host(SNAPSHOTS).deleteRecursively() }
+
     /**
      * Deletes the previous OpenCode, apt's downloaded packages and lists (the next install fetches them
      * again), and what an interrupted update left behind. Chats, projects and settings stay.

@@ -13,6 +13,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -57,4 +61,28 @@ fun Modifier.longPress(onLong: () -> Unit): Modifier = composed {
         onLongClick = { if (Graph.prefs.haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress); onLong() },
         onClick = {},
     )
+}
+
+/**
+ * A long press over a row that already has its own click (a picker row, a settings row): it watches before the
+ * row does, and once the press is long it takes the rest of the gesture so the row's click doesn't fire too.
+ */
+fun Modifier.longPressOver(onLong: (() -> Unit)?): Modifier = if (onLong == null) this else composed {
+    val haptic = LocalHapticFeedback.current
+    pointerInput(onLong) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            }
+            if (up == null) {
+                if (Graph.prefs.haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                onLong()
+                do {
+                    val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    e.changes.forEach { it.consume() }
+                } while (e.changes.any { it.pressed })
+            }
+        }
+    }
 }

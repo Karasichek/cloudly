@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -382,7 +383,7 @@ fun CapabilitiesScreen(nav: Nav) {
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${app.ocmobile.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
-                SettingsRow("Custom instructions", subtitle = if (prefs.customInstructions.isBlank()) "Off" else "On", icon = Ic.Edit, onClick = { nav.push(Route.Instructions) })
+                SettingsRow("Custom instructions", subtitle = app.ocmobile.data.Instructions.active()?.name ?: app.ocmobile.data.I18n.t("Off"), icon = Ic.Edit, onClick = { nav.push(Route.Instructions) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
                 SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${app.ocmobile.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${app.ocmobile.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
                 SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
@@ -400,28 +401,95 @@ fun CapabilitiesScreen(nav: Nav) {
 }
 
 /**
- * Custom instructions, like "personal preferences" in Claude: the user's own words that go to the model with
- * every message (how to answer, what to keep in mind). Saved as they type; empty means off.
+ * Custom instructions, like "personal preferences" in Claude, in named sets: the user's own words that go to the
+ * model with every message. One set is active; a switch turns them all off. What a set says is the user's choice
+ * and responsibility, and the screen says so; the model and its provider still decide what they answer.
  */
 @Composable
 fun InstructionsScreen(nav: Nav) {
     val c = Oc.c
     val prefs = Graph.prefs
-    var text by remember { mutableStateOf(prefs.customInstructions) }
+    val I = app.ocmobile.data.Instructions
+    var sets by remember { mutableStateOf(I.sets()) }
+    var active by remember { mutableStateOf(prefs.activeInstructions) }
+    var on by remember { mutableStateOf(prefs.instructionsOn) }
+    var instead by remember { mutableStateOf(prefs.instructionsReplacePersona) }
+    var deleting by remember { mutableStateOf<String?>(null) }
+    fun reload() { sets = I.sets(); active = prefs.activeInstructions }
+    fun pick(id: String) { prefs.activeInstructions = id; active = id }
     Column(Modifier.fillMaxSize().screenBackdrop("InstructionsScreen").imePadding()) {
         TopBar("Custom instructions", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
-        Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
-            Txt("Sent to the model with every message, in every chat. Say how to answer and what to keep in mind.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
-            Spacer(Modifier.height(16.dp))
-            app.ocmobile.ui.components.OcTextField(
-                text, { text = it; prefs.customInstructions = it },
-                placeholder = "For example: answer briefly, in Russian, explain code step by step", singleLine = false, minLines = 8,
+        Column(Modifier.weight(1f).verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+            SettingsGroup {
+                SettingsRow("Use custom instructions", subtitle = "Sent to the model with every message, in every chat", icon = Ic.Edit, trailing = { OcSwitch(on) { on = it; prefs.instructionsOn = it } })
+                SettingsRow("Instead of cl0udly's character", subtitle = "Only your set goes to the model, without the cloud's own personality", icon = Ic.Cloud, trailing = { OcSwitch(instead) { instead = it; prefs.instructionsReplacePersona = it } })
+            }
+            Txt(
+                "You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.",
+                Modifier.padding(horizontal = 20.dp, vertical = 12.dp), size = 13.sp, color = c.textDim, lineHeight = 19.sp,
             )
-            if (text.isNotBlank()) {
-                Spacer(Modifier.height(12.dp))
-                Txt("Clear", Modifier.clip(Oc.pill).tap { text = ""; prefs.customInstructions = "" }.padding(vertical = 6.dp), size = 14.sp, color = c.textDim)
+            SectionLabel("Sets")
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                sets.forEach { s ->
+                    val sel = s.id == active
+                    val shape = Oc.round(18.dp)
+                    Column(
+                        Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, if (sel) c.text.copy(alpha = 0.5f) else c.border, shape)
+                            .then(if (sel) Modifier else Modifier.tap(scale = 0.99f) { pick(s.id) }).padding(14.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioDot(sel)
+                            Spacer(Modifier.width(12.dp))
+                            if (sel) {
+                                var name by remember(s.id) { mutableStateOf(s.name) }
+                                androidx.compose.foundation.text.BasicTextField(
+                                    name, { name = it; I.upsert(s.copy(name = it, text = I.sets().firstOrNull { x -> x.id == s.id }?.text ?: s.text)) },
+                                    Modifier.weight(1f), singleLine = true,
+                                    textStyle = androidx.compose.ui.text.TextStyle(color = c.text, fontSize = 16.sp, fontWeight = FontWeight.Medium, fontFamily = Oc.body),
+                                    cursorBrush = androidx.compose.ui.graphics.SolidColor(c.text),
+                                )
+                                Txt("Delete", Modifier.clip(Oc.pill).tap { deleting = s.id }.padding(horizontal = 8.dp, vertical = 4.dp), size = 14.sp, color = c.textDim)
+                            } else Column(Modifier.weight(1f)) {
+                                Txt(s.name, size = 16.sp, weight = FontWeight.Medium, maxLines = 1, raw = true)
+                                Txt(s.text.ifBlank { "Empty" }, size = 13.sp, color = c.textDim, maxLines = 2, raw = s.text.isNotBlank())
+                            }
+                        }
+                        if (sel) {
+                            Spacer(Modifier.height(12.dp))
+                            var text by remember(s.id) { mutableStateOf(s.text) }
+                            app.ocmobile.ui.components.OcTextField(
+                                text, { text = it; I.upsert((I.sets().firstOrNull { x -> x.id == s.id } ?: s).copy(text = it)) },
+                                placeholder = "For example: answer briefly, in Russian, explain code step by step", singleLine = false, minLines = 6,
+                            )
+                        }
+                    }
+                }
+                Txt(
+                    "+ New set", Modifier.clip(Oc.pill).tap {
+                        val n = app.ocmobile.data.Instructions.Set(I.newId(), app.ocmobile.data.I18n.t("Set") + " ${sets.size + 1}", "")
+                        I.upsert(n); pick(n.id); reload()
+                    }.padding(vertical = 8.dp, horizontal = 4.dp),
+                    size = 15.sp, color = c.link, weight = FontWeight.Medium,
+                )
+                if (sets.isNotEmpty() && active.isNotEmpty()) Txt(
+                    "Use no set", Modifier.clip(Oc.pill).tap { pick("") }.padding(vertical = 4.dp, horizontal = 4.dp), size = 14.sp, color = c.textDim,
+                )
             }
         }
+    }
+    deleting?.let { id ->
+        OcDialog("Delete this set?", { deleting = null }, "Delete", { I.remove(id); deleting = null; reload() }, danger = true) {
+            Txt("Its text is gone for good.", size = 16.sp, color = c.textDim)
+        }
+    }
+}
+
+/** A round choice mark: a ring, filled in the middle when chosen. */
+@Composable
+private fun RadioDot(on: Boolean) {
+    val c = Oc.c
+    Box(Modifier.size(20.dp).clip(androidx.compose.foundation.shape.CircleShape).border(1.5.dp, if (on) c.text else c.textDim.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+        if (on) Box(Modifier.size(10.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.text))
     }
 }
 

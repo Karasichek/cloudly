@@ -69,6 +69,7 @@ fun ProvidersScreen(nav: Nav) {
     var disconnect by remember { mutableStateOf<String?>(null) }
     // "custom" for your own server, "pollinations" for its key
     var custom by remember { mutableStateOf<String?>(null) }
+    var addTo by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     suspend fun load() { all = runCatching { Graph.api.allProviders().all }.getOrDefault(emptyList()); loading = false }
     LaunchedEffect(Unit) { load() }
@@ -94,7 +95,7 @@ fun ProvidersScreen(nav: Nav) {
                 if (connected.isEmpty()) Txt("Nothing connected yet", Modifier.padding(horizontal = 20.dp), size = 16.sp, color = c.textDim)
                 else SettingsGroup {
                     connected.forEach { p ->
-                        SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, trailing = {
+                        SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { app.ocmobile.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, onClick = { addTo = p.id to p.name.ifBlank { p.id } }, trailing = {
                             if (p.id == "opencode-go") Chip("Go", color = c.bg, bg = c.text)
                             // a quiet text button: the red is saved for the confirmation
                             Txt("Disconnect", Modifier.clip(Oc.pill).clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
@@ -119,6 +120,26 @@ fun ProvidersScreen(nav: Nav) {
     }
 
     custom?.let { k -> CustomProviderSheet(k == "pollinations") { custom = null; scope.launch { load() } } }
+    // a tap on a connected provider: add models to it by their id
+    addTo?.let { (id, name) ->
+        var ids by remember { mutableStateOf("") }
+        var saving by remember { mutableStateOf(false) }
+        OcDialog(name, { addTo = null }, if (saving) "Adding…" else "Add", if (ids.isBlank() || saving) null else ({
+            saving = true
+            scope.launch {
+                val list = ids.split(',', '\n', ' ').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+                runCatching { app.ocmobile.data.CustomProviders.addModels(id, list) }
+                    .onSuccess { Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Added to the model menu") + ": " + list.joinToString(", ")); addTo = null; load() }
+                    .onFailure { Graph.chats.toasts.tryEmit(it.message ?: "Couldn't add") }
+                saving = false
+            }
+        }), dismissText = "Cancel") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Txt("Add models by their ID, as the provider names them. Separate several with commas.", size = 15.sp, color = c.textDim, lineHeight = 21.sp)
+                OcTextField(ids, { ids = it }, placeholder = "e.g. gpt-4.1-mini", mono = true)
+            }
+        }
+    }
     connect?.let { p ->
         ConnectSheet(p, onDone = { connect = null; scope.launch { load() } })
     }

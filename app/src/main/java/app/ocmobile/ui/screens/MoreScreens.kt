@@ -45,6 +45,7 @@ import app.ocmobile.api.OcJson
 import app.ocmobile.api.str
 import app.ocmobile.runtime.RuntimeState
 import app.ocmobile.ui.Nav
+import app.ocmobile.ui.components.tap
 import app.ocmobile.ui.components.Chip
 import app.ocmobile.ui.components.IconBtn
 import app.ocmobile.ui.components.OcDialog
@@ -154,6 +155,7 @@ fun ServerScreen(nav: Nav) {
     var tools by remember { mutableStateOf<List<String>?>(null) }
     var reset by remember { mutableStateOf(false) }
     var reinstall by remember { mutableStateOf(false) }
+    var clearingUndo by remember { mutableStateOf(false) }
     var space by remember { mutableStateOf<app.ocmobile.runtime.StorageUse?>(null) }
     var cleaning by remember { mutableStateOf(false) }
     var spaceInfo by remember { mutableStateOf(false) }
@@ -183,7 +185,23 @@ fun ServerScreen(nav: Nav) {
             SettingsGroup {
                 SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
                 SettingsRow(".env", subtitle = "Keys and variables for OpenCode and commands", icon = Ic.Key, onClick = { nav.push(app.ocmobile.ui.Route.EnvEditor) })
-                SettingsRow("Keep CPU awake while running", icon = Ic.Server, trailing = { OcSwitch(prefs.keepAwake) { prefs.keepAwake = it } })
+                // applies at once while the server runs; under it, what actually holds now (issue #25)
+                val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+                val exempt = remember(rt) { pm.isIgnoringBatteryOptimizations(ctx.packageName) }
+                SettingsRow(
+                    "Keep CPU awake while running",
+                    subtitle = listOf(
+                        if (app.ocmobile.runtime.ServerService.wakeHeld) "Holding now" else "Not holding now",
+                        if (exempt) "battery optimization off" else "battery optimization on",
+                    ).joinToString(", ") { app.ocmobile.data.I18n.t(it) },
+                    icon = Ic.Server,
+                    trailing = {
+                        OcSwitch(prefs.keepAwake) {
+                            prefs.keepAwake = it
+                            if (Graph.runtime.serverAlive) runCatching { ctx.startService(Intent(ctx, app.ocmobile.runtime.ServerService::class.java).setAction(app.ocmobile.runtime.ServerService.ACTION_WAKE)) }
+                        }
+                    },
+                )
                 SettingsRow("Continue cut-off tasks", subtitle = "When the server comes back, a task it stopped in the middle goes on by itself", icon = Ic.Refresh, trailing = { OcSwitch(prefs.autoResume) { prefs.autoResume = it } })
                 SettingsRow("Compatibility mode", subtitle = "PROOT_NO_SECCOMP: try it if crashes happen on your phone", icon = Ic.Shield, trailing = { OcSwitch(prefs.noSeccomp) { prefs.noSeccomp = it } })
                 // Android 12+ kills "extra" child processes of apps (phantom process killer), and proot has many
@@ -201,6 +219,13 @@ fun ServerScreen(nav: Nav) {
                 up.previous?.let { v ->
                     SettingsRow("Go back to the previous version", subtitle = "OpenCode $v is kept", icon = Ic.Undo, onClick = { scope.launch { up.rollback() } })
                 }
+                SettingsRow("Keep undo history", subtitle = "OpenCode saves a copy of the project before each edit, so changes can be undone. Off saves a lot of space", icon = Ic.Undo, trailing = {
+                    var on by remember { mutableStateOf(prefs.undoHistory) }
+                    OcSwitch(on) { v ->
+                        on = v; prefs.undoHistory = v
+                        scope.launch { runCatching { Graph.api.patchGlobalConfig(kotlinx.serialization.json.buildJsonObject { put("snapshot", kotlinx.serialization.json.JsonPrimitive(v)) }) } }
+                    }
+                })
                 SettingsRow("Reinstall OpenCode", subtitle = "Downloads the program again. Chats, projects and sign-ins stay", icon = Ic.Refresh, onClick = { reinstall = true })
                 SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
                 fun install(compilers: Boolean) {
@@ -211,8 +236,17 @@ fun ServerScreen(nav: Nav) {
                         measure()
                     }
                 }
-                SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, python3, about 120 MB", icon = Ic.Terminal, onClick = { install(false) })
-                SettingsRow("Install compilers", subtitle = "gcc, g++, make for building code, about 250 MB", icon = Ic.Terminal, onClick = { install(true) })
+                // installed once, the rows turn into "Update", run at most once a day (issue #30)
+                val haveDev = remember(tools) { app.ocmobile.runtime.Toolbox.devTools() }
+                val haveCc = remember(tools) { app.ocmobile.runtime.Toolbox.compilers() }
+                fun fresh(t: Long) = System.currentTimeMillis() - t < 24 * 3600_000L
+                fun updateOr(compilers: Boolean, last: Long) {
+                    if (fresh(last)) Graph.chats.toasts.tryEmit(app.ocmobile.data.I18n.t("Already updated today")) else install(compilers)
+                }
+                if (haveDev) SettingsRow("Update dev tools", subtitle = "Installed: git, ripgrep, curl, python3. Updates once a day at most", icon = Ic.Refresh, onClick = { updateOr(false, prefs.devToolsUpdated) })
+                else SettingsRow("Install dev tools", subtitle = "git, ripgrep, curl, python3, about 120 MB", icon = Ic.Terminal, onClick = { install(false) })
+                if (haveCc) SettingsRow("Update compilers", subtitle = "Installed: gcc, g++, make. Updates once a day at most", icon = Ic.Refresh, onClick = { updateOr(true, prefs.compilersUpdated) })
+                else SettingsRow("Install compilers", subtitle = "gcc, g++, make for building code, about 250 MB", icon = Ic.Terminal, onClick = { install(true) })
                 SettingsRow("Don't kill the server in background", subtitle = "Exempt the app from battery optimization", icon = Ic.Zap, onClick = {
                     ctx.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 })
@@ -242,6 +276,13 @@ fun ServerScreen(nav: Nav) {
                         Txt(mbs(n), size = 15.sp, color = Oc.c.textDim)
                     }
                 }
+                if (u.snapshots > 20_000_000) Txt(
+                    if (clearingUndo) "Clearing…" else "Clear undo history (${mbs(u.snapshots)})",
+                    Modifier.padding(top = 4.dp).clip(Oc.pill).tap(scale = 1f) {
+                        if (!clearingUndo) { clearingUndo = true; scope.launch { Graph.runtime.clearUndoHistory(); measure().join(); clearingUndo = false } }
+                    }.padding(vertical = 6.dp),
+                    size = 15.sp, color = Oc.c.danger,
+                )
                 Txt(
                     "Freeing deletes the previous OpenCode (it also goes by itself three days after an update) and downloaded packages. Chats, projects and settings stay.",
                     size = 14.sp, color = Oc.c.textDim, lineHeight = 20.sp, modifier = Modifier.padding(top = 6.dp),

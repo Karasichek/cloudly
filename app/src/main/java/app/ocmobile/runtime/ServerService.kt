@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.os.PowerManager
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import app.ocmobile.Graph
 import app.ocmobile.MainActivity
 import app.ocmobile.R
@@ -25,6 +27,11 @@ class ServerService : Service() {
     companion object {
         const val ACTION_START = "app.ocmobile.START"
         const val ACTION_STOP = "app.ocmobile.STOP"
+        /** "Keep CPU awake" changed while the server runs: take or let go of the wakelock now (issue #25). */
+        const val ACTION_WAKE = "app.ocmobile.WAKE"
+        /** Whether the CPU wakelock is held right now, for the Server screen. */
+        var wakeHeld by androidx.compose.runtime.mutableStateOf(false)
+            private set
         private const val CHANNEL = "server"
         private const val ID = 1
     }
@@ -43,10 +50,8 @@ class ServerService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (Graph.prefs.keepAwake && wake == null) {
-            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ocmobile:server").apply { setReferenceCounted(false); acquire() }
-        }
+        applyWake()
+        if (intent?.action == ACTION_WAKE && job != null) return START_STICKY
         if (job == null) {
             job = scope.launch {
                 launch {
@@ -70,7 +75,20 @@ class ServerService : Service() {
         Graph.runtime.requestStop()
         scope.cancel()
         wake?.let { if (it.isHeld) it.release() }
+        wake = null; wakeHeld = false
         super.onDestroy()
+    }
+
+    /** Holds the CPU wakelock exactly when "Keep CPU awake" is on; called on start and whenever the switch moves. */
+    private fun applyWake() {
+        if (Graph.prefs.keepAwake && wake == null) {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ocmobile:server").apply { setReferenceCounted(false); acquire() }
+        } else if (!Graph.prefs.keepAwake) {
+            wake?.let { if (it.isHeld) it.release() }
+            wake = null
+        }
+        wakeHeld = wake?.isHeld == true
     }
 
     private fun createChannel() {
