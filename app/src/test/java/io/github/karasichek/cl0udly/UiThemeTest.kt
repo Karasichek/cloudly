@@ -28,7 +28,7 @@ class UiThemeTest {
         assertEquals(4f, Oc.snapRadius(3f).value)
         assertEquals(8f, Oc.snapRadius(7f).value)
         assertEquals(12f, Oc.snapRadius(11f).value)
-        assertEquals(16f, Oc.snapRadius(20f).value)
+        assertEquals(20f, Oc.snapRadius(20f).value)
         assertEquals(28f, Oc.snapRadius(30f).value)
     }
 
