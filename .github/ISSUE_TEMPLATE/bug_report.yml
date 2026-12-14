@@ -44,6 +44,8 @@ body:
     attributes:
       label: Версия Android и модель телефона
       placeholder: "Android 13, Pixel 7"
+    validations:
+      required: true
 
   - type: textarea
     id: steps

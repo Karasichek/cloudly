@@ -24,12 +24,23 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Tag format
+        # docs/VERSIONING.md: vMAJOR.MINOR.PATCH[-alpha.N|-beta.N|-rc.N]. Fail fast on a bad tag
+        # instead of publishing it with a garbage versionName.
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)-[0-9]+)?$ ]]; then
+            echo "::error::Tag '$TAG' does not match vMAJOR.MINOR.PATCH[-alpha.N|-beta.N|-rc.N] (docs/VERSIONING.md)."
+            exit 1
+          fi
 
       - name: Release notes present
         # Every tag needs a notes file: docs/VERSIONING.md. A silent stub is how rc-5 lost its notes.
@@ -38,6 +49,17 @@ jobs:
             echo "::error::Missing docs/releases/$TAG.md — add release notes as described in docs/VERSIONING.md before publishing."
             exit 1
           }
+
+      - name: Release not published yet
+        # Same immutability check as in Publish, but here it fails the run in a minute
+        # instead of after both APK builds.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG is already published. Tags and assets are immutable (docs/VERSIONING.md): publish the next number instead of overwriting."
+            exit 1
+          fi
 
       - uses: actions/setup-java@v4
         with:
@@ -96,6 +118,7 @@ jobs:
           # zipped: beta-4 and older take the first *.apk of a release as the update
           V7="cl0udly-mobile-$TAG-armv7.apk"
           cp armv7.apk "$V7" && zip -q "$V7.zip" "$V7"
+          sha256sum "$APK" "$V7.zip" > SHA256SUMS
           NOTES="docs/releases/$TAG.md"
           # betas go out as full releases, visible as the latest one (not marked pre-release);
           # release candidates (v*-rc-*) are pre-releases and never become "latest"
@@ -108,4 +131,4 @@ jobs:
             echo "::error::Release $TAG is already published. Tags and assets are immutable (docs/VERSIONING.md): publish the next number instead of overwriting."
             exit 1
           fi
-          gh release create "$TAG" "$APK" "$V7.zip" $PRE --title "$NAME" --notes-file "$NOTES"
+          gh release create "$TAG" "$APK" "$V7.zip" SHA256SUMS $PRE --title "$NAME" --notes-file "$NOTES"
