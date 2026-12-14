@@ -1,7 +1,5 @@
 package io.github.karasichek.cl0udly
 
-import io.github.karasichek.cl0udly.api.MessageInfo
-import io.github.karasichek.cl0udly.api.Part
 import io.github.karasichek.cl0udly.api.Session
 import io.github.karasichek.cl0udly.data.Attachments
 import io.github.karasichek.cl0udly.data.ChatKind
@@ -20,13 +18,11 @@ import io.github.karasichek.cl0udly.data.Sounds
 import io.github.karasichek.cl0udly.data.Timeline
 import io.github.karasichek.cl0udly.data.Updater
 import io.github.karasichek.cl0udly.data.UsageWindow
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

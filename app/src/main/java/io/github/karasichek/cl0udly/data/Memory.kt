@@ -89,7 +89,9 @@ The user talks to you from a phone app. It cannot see your terminal or your disk
         val extra = buildList {
             when (p.memoryMode) {
                 "off" -> add("- Save to memory ONLY when the user explicitly asks you to remember something. Otherwise only read it.") // i18n-ignore
-                "ask" -> add("- When the user asks you to remember something, save it yourself. When they mention something lasting about themselves without asking (preferences, people, projects, goals, routines, decisions), do not save it yourself: call the remember tool with the fact (one short line in the user's language) and a shelf (a shelf file name without .md). The user sees a \"Remember this?\" card and decides. At most two per reply, never something already remembered, never one-off details or sensitive things.") // i18n-ignore
+                "ask" -> add("- When the user asks you to remember something, save it yourself. When they mention something lasting about themselves without asking (preferences, people, projects, goals, routines, decisions), do not save it yourself: " +
+                    "call the remember tool with the fact (one short line in the user's language) and a shelf (a shelf file name without .md). The user sees a \"Remember this?\" card and decides. " +
+                    "At most two per reply, never something already remembered, never one-off details or sensitive things.") // i18n-ignore
             }
             val t = p.memoryTopics.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             if (t.isNotEmpty()) add("- Keep only these shelves: " + t.joinToString(", ") { "$it.md" } + ". Do not create other shelves; put anything else in the closest one or skip it.") // i18n-ignore

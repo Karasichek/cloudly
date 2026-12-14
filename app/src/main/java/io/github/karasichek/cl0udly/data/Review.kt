@@ -12,8 +12,11 @@ import java.io.File
  */
 object Review {
     /** A file in Ubuntu by its path from the diff: absolute or relative to the session folder. */
-    private fun target(directory: String?, file: String): File =
-        Graph.paths.host(if (file.startsWith("/")) file else (directory ?: "/root").trimEnd('/') + "/" + file)
+    private fun target(directory: String?, file: String): File {
+        val guest = if (file.startsWith("/")) file else (directory ?: "/root").trimEnd('/') + "/" + file
+        // The path comes from the server diff: it must not point outside the guest rootfs.
+        return Graph.paths.safeHost(guest) ?: error("Path is outside the guest: $file")
+    }
 
     suspend fun undo(directory: String?, file: String, before: String?, patch: String?): Result<Unit> = withContext(Dispatchers.IO) {
         runCatching {
