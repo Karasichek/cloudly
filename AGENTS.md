@@ -1,11 +1,11 @@
 # AGENTS.md
 
-Привет! Это шпаргалка для людей и AI-агентов, которые работают с кодом cl0udly.
+Привет! Это шпаргалка для людей и AI-агентов, которые работают с кодом cloudly.
 Подробности — в [`docs/DEVELOPERS.md`](docs/DEVELOPERS.md) и [`docs/VERSIONING.md`](docs/VERSIONING.md).
 
 > Это инструкции для работы **над репозиторием**. Не путайте их с `AGENTS.md`,
 > который само приложение генерирует внутри Ubuntu-окружения на телефоне
-> (`app/src/main/java/io/github/karasichek/cl0udly/data/Memory.kt`) — это разные вещи.
+> (`app/src/main/java/io/github/karasichek/cloudly/data/Memory.kt`) — это разные вещи.
 
 ## Быстрый старт
 
@@ -40,7 +40,7 @@
 
 ## Тесты
 
-`app/src/test/java/io/github/karasichek/cl0udly/` — чистые JVM-тесты, фикстуры в `app/src/test/resources/fx/`.
+`app/src/test/java/io/github/karasichek/cloudly/` — чистые JVM-тесты, фикстуры в `app/src/test/resources/fx/`.
 Инструментальных тестов и эмулятора нет: UI проверяется вручную на устройстве.
 
 ## Релизы

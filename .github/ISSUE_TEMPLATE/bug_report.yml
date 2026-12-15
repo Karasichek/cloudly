@@ -12,7 +12,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Версия cl0udly
+      label: Версия cloudly
       description: Экран «О приложении» (например, 0.0.3 rc-7).
     validations:
       required: true

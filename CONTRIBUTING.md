@@ -1,7 +1,7 @@
-# Как помочь cl0udly
+# Как помочь cloudly
 
-Спасибо, что заглянули! cl0udly — неофициальный Android-клиент и хост для
-[OpenCode](https://opencode.ai/). Баги и идеи — в [Issues](https://github.com/Karasichek/cl0udly-mobile/issues).
+Спасибо, что заглянули! cloudly — неофициальный Android-клиент и хост для
+[OpenCode](https://opencode.ai/). Баги и идеи — в [Issues](https://github.com/Karasichek/cloudly/issues).
 
 ## Чем можно помочь
 

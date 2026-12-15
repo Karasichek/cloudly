@@ -1,6 +1,6 @@
 # Versioning and release names
 
-These rules are strict. A tag that breaks them is not a valid cl0udly release.
+These rules are strict. A tag that breaks them is not a valid cloudly release.
 
 ## Format
 
@@ -66,7 +66,7 @@ If two directions are ready, publish two prereleases in order. A release candida
 - The notes list only the changes in that one direction. If an unrelated change appears, it moves out.
 - Do not use `final`, `latest`, `stable`, `hotfix`, dates or build numbers in a tag. Stable is the tag without a stage suffix.
 - `versionName` is the tag without `v`. `versionCode` comes from the GitHub Actions run number.
-- APK names come from the release workflow: `cl0udly-mobile-<tag>.apk` and `cl0udly-mobile-<tag>-armv7.apk.zip`.
+- APK names come from the release workflow: `cloudly-<tag>.apk` and `cloudly-<tag>-armv7.apk.zip`.
 - Older notes (before rc-7) predate the heading rule and some tags predate the notes file itself; published notes are kept as they are — do not rewrite history to match this format.
 
 ## Release checklist

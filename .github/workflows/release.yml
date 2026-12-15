@@ -113,10 +113,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="cl0udly-mobile-$TAG.apk"
+          APK="cloudly-$TAG.apk"
           cp main.apk "$APK"
           # zipped: beta-4 and older take the first *.apk of a release as the update
-          V7="cl0udly-mobile-$TAG-armv7.apk"
+          V7="cloudly-$TAG-armv7.apk"
           cp armv7.apk "$V7" && zip -q "$V7.zip" "$V7"
           sha256sum "$APK" "$V7.zip" > SHA256SUMS
           NOTES="docs/releases/$TAG.md"

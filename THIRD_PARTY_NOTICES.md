@@ -1,6 +1,6 @@
 # Third-party notices
 
-cl0udly-mobile is licensed under the MIT License (see [LICENSE](LICENSE)). It also contains or uses the third-party components listed below. Full license texts are in [`docs/licenses/`](docs/licenses/).
+cloudly is licensed under the MIT License (see [LICENSE](LICENSE)). It also contains or uses the third-party components listed below. Full license texts are in [`docs/licenses/`](docs/licenses/).
 
 ## Bundled in the APK
 

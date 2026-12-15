@@ -5,12 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "io.github.karasichek.cl0udly"
+    namespace = "io.github.karasichek.cloudly"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "io.github.karasichek.cl0udly"
+        applicationId = "io.github.karasichek.cloudly"
         minSdk = 26
         // 28 on purpose: proot runs binaries from the app data directory,
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).

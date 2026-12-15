@@ -1,4 +1,4 @@
-cl0udly is an unofficial Android client and host for OpenCode (open-source AI coding agent). On 64-bit phones it runs Ubuntu 24.04 in proot and launches `opencode serve` locally — no root and no computer needed. You can also use it as a remote client for an OpenCode server on your own computer.
+cloudly is an unofficial Android client and host for OpenCode (open-source AI coding agent). On 64-bit phones it runs Ubuntu 24.04 in proot and launches `opencode serve` locally — no root and no computer needed. You can also use it as a remote client for an OpenCode server on your own computer.
 
 Features:
 - Chat with the agent: projects, sessions, live output, file work right from your phone.
@@ -8,6 +8,6 @@ Features:
 - Memory and usage: Markdown memory, provider token/cost limits where available.
 - Projects and preview: organize work and preview local project files.
 - Backup and transfer: export chats, logins, memory, skills and settings. Keep exported archives secret — they contain your logins.
-- Interface: themes/looks and the cl0udly mascot.
+- Interface: themes/looks and the cloudly mascot.
 
 First local run downloads Ubuntu and OpenCode to the phone — this needs internet and free space. In remote mode nothing is downloaded to the phone. The app may offer its own updates; installing an update is always up to you.

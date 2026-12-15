@@ -151,7 +151,7 @@ Petted (\d+) times? · best rally (\d+)	Погладили: $1 · лучший �
 Project notes · (\d+)	Заметки проекта · $1
 Add a fact to (.+)	Новый факт в «$1»
 YOU · (.+)	ТЫ · $1
-(cl0udly|OpenCode) can make mistakes\. Check important changes\.	$1 может ошибаться. Проверяй важные изменения.
+(cloudly|OpenCode) can make mistakes\. Check important changes\.	$1 может ошибаться. Проверяй важные изменения.
 Patch · (\d+) files	Патч · файлов: $1
 Profile (.+) is on	Профиль $1 включён
 Running · OpenCode (\S+)	Работает · OpenCode $1

@@ -1,18 +1,18 @@
 # Texts the check skips: never shown to people, or names that stay as they are in every language.
 # One per line: the exact text, re:<regex>, or file:<path under the sources>.
-file:io/github/karasichek/cl0udly/ui/components/ProviderIcons.kt
-file:io/github/karasichek/cl0udly/data/MegaGeo.kt
-file:io/github/karasichek/cl0udly/data/ToolCallFix.kt
-file:io/github/karasichek/cl0udly/runtime/ProotCommand.kt
-file:io/github/karasichek/cl0udly/runtime/TarExtractor.kt
-file:io/github/karasichek/cl0udly/runtime/Dns.kt
-file:io/github/karasichek/cl0udly/runtime/RuntimePaths.kt
-file:io/github/karasichek/cl0udly/data/Search.kt
-file:io/github/karasichek/cl0udly/data/BugReport.kt
-file:io/github/karasichek/cl0udly/ui/theme/Theme.kt
+file:io/github/karasichek/cloudly/ui/components/ProviderIcons.kt
+file:io/github/karasichek/cloudly/data/MegaGeo.kt
+file:io/github/karasichek/cloudly/data/ToolCallFix.kt
+file:io/github/karasichek/cloudly/runtime/ProotCommand.kt
+file:io/github/karasichek/cloudly/runtime/TarExtractor.kt
+file:io/github/karasichek/cloudly/runtime/Dns.kt
+file:io/github/karasichek/cloudly/runtime/RuntimePaths.kt
+file:io/github/karasichek/cloudly/data/Search.kt
+file:io/github/karasichek/cloudly/data/BugReport.kt
+file:io/github/karasichek/cloudly/ui/theme/Theme.kt
 # tool descriptions and results go to the agent; the titles and first sentences shown in Phone tools are in the
 # dictionaries by hand, so check them there when a tool is added
-file:io/github/karasichek/cl0udly/data/PhoneBridge.kt
+file:io/github/karasichek/cloudly/data/PhoneBridge.kt
 # names: brands, products, languages in their own language, files
 Ollama
 Copilot
