@@ -29,8 +29,13 @@ import kotlinx.coroutines.withContext
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,6 +93,14 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     var cacheDialog by remember { mutableStateOf(false) }
     var traffic by remember { mutableStateOf<io.github.karasichek.cloudly.data.Traffic.Report?>(null) }
     var trafficDialog by remember { mutableStateOf(false) }
+    // back from Android's assistant picker: the subtitle below must re-read who is the default now
+    var assistantRev by remember { mutableIntStateOf(0) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) assistantRev++ }
+        lifecycleOwner.lifecycle.addObserver(o); onDispose { lifecycleOwner.lifecycle.removeObserver(o) }
+    }
+    @Suppress("UNUSED_EXPRESSION") assistantRev
     val hasGo = providers.any { it.id == "opencode-go" }
     val modelLabel = Graph.catalog.selectedLabel()
     val serverText = when (rt) {
@@ -205,6 +218,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             }
             SectionLabel("Assistant")
             SettingsGroup {
+                SettingsRow("Default digital assistant", subtitle = if (io.github.karasichek.cloudly.data.DefaultAssistant.isDefault(ctx)) "cloudly" else "Tap to pick cloudly in Android settings", icon = Ic.Mic, onClick = { io.github.karasichek.cloudly.data.DefaultAssistant.openSettings(ctx) })
                 SettingsRow("Memory", subtitle = if (prefs.memoryEnabled) "${io.github.karasichek.cloudly.data.Memory.shelves().size} shelves" else "Off", icon = Ic.Scroll, onClick = { nav.push(Route.Memory) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
                 SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${io.github.karasichek.cloudly.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${io.github.karasichek.cloudly.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })

@@ -62,6 +62,7 @@ app/src/main/java/io/github/karasichek/cloudly/
 ├── OcApp.kt                 Application + Graph dependency root
 ├── MainActivity.kt          edge-to-edge Compose host, deep links, share intent
 ├── AssistActivity.kt        full-screen composer host (assistant entry point)
+├── AssistService.kt         VoiceInteractionService/session: default-assistant registration
 ├── BootReceiver.kt          loads Scheduler after BOOT_COMPLETED
 ├── runtime/                 proot, rootfs, OpenCode server lifecycle, updater
 ├── api/                     OpenCode HTTP client, SSE hub, JSON models

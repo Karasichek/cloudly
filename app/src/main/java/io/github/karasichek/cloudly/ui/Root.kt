@@ -142,6 +142,38 @@ fun OcRoot() {
         UndoHost()
         ReplyBanner()
         if (Graph.prefs.onboarded && rt is RuntimeState.Running) StorageOffer()
+        if (Graph.prefs.onboarded) AssistantOffer()
+    }
+}
+
+/**
+ * Once, after onboarding: offer to become the phone's default digital assistant.
+ * Confirming opens Android's own picker; declining (or opening it) marks the offer
+ * shown, so it never nags again — the Settings row stays for later.
+ */
+@Composable
+private fun AssistantOffer() {
+    val c = Oc.c
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    if (Graph.prefs.assistantOffered || io.github.karasichek.cloudly.data.DefaultAssistant.isDefault(ctx)) return
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(800); shown = true }
+    if (!shown) return
+    io.github.karasichek.cloudly.ui.components.OcDialog(
+        "Make cloudly your assistant?",
+        onDismiss = { Graph.prefs.assistantOffered = true; shown = false },
+        confirmText = "Open settings",
+        onConfirm = {
+            Graph.prefs.assistantOffered = true
+            shown = false
+            io.github.karasichek.cloudly.data.DefaultAssistant.openSettings(ctx)
+        },
+        dismissText = "Not now",
+    ) {
+        Txt(
+            "cloudly can answer the Assist gesture instead of the system assistant. Android opens its own screen where you pick cloudly — nothing changes until you tap it there.",
+            size = 15.sp, color = c.textDim, lineHeight = 21.sp,
+        )
     }
 }
 

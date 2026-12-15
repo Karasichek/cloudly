@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.github.karasichek.cloudly.data.Attachment
 import io.github.karasichek.cloudly.data.CHAT_DIR
 import io.github.karasichek.cloudly.ui.components.ComposerHost
 import io.github.karasichek.cloudly.ui.components.rememberComposerState
@@ -42,6 +43,15 @@ class AssistActivity : ComponentActivity() {
                 val scope = rememberCoroutineScope()
                 val ctx = androidx.compose.ui.platform.LocalContext.current
                 LaunchedEffect(Unit) { io.github.karasichek.cloudly.data.Memory.sync() }
+                // the screen the assistant was invoked from (VoiceInteractionSession screenshot):
+                // it lands in the usual attachment strip above the input — tap to view it,
+                // the cross removes it, and on send it goes with the message like any picture
+                val shotUri = intent?.getStringExtra("screenshot_uri")
+                LaunchedEffect(shotUri) {
+                    if (!shotUri.isNullOrBlank()) {
+                        state.attachments.add(0, Attachment(android.net.Uri.parse(shotUri), "image/png", "screen.png"))
+                    }
+                }
                 Box(Modifier.fillMaxSize().background(Color.Transparent)) {
                     Box(
                         Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { finish() }

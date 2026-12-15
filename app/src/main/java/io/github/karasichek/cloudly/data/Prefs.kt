@@ -164,6 +164,7 @@ class Prefs(ctx: Context) {
     var limitWarned by str("limit_warned", "")       // the window already warned about, "5-hour@<reset>"
     var language by str("language", "system")         // system | en | ru: the app's own words
     var accessBannerHidden by bool("access_banner_hidden", false)  // dismissed the hint about background work and notifications
+    var assistantOffered by bool("assistant_offered", false)        // the one-time offer to become the default assistant was shown
     // the cloudly mascot: the "cloudly" tab in settings
     var mascotOn by bool("mascot_on", true)
     /** The mascot follows the app's own vibration switch. */
