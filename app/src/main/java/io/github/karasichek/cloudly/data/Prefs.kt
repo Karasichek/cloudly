@@ -119,8 +119,8 @@ class Prefs(ctx: Context) {
         get() = editionStored.takeIf { it == "cloud" } ?: "cloud"
         set(v) { editionStored = v }
     private var editionStored by str("edition", "cloud")
-    /** cloudly's design: "new" (paper and ink, flat) or "classic" (night sky and pixel clouds). */
-    var cloudStyle by str("cloud_style", "new")
+    /** cloudly's design: "classic" (night sky and pixel clouds, the default) or "new" (paper and ink, flat). */
+    var cloudStyle by str("cloud_style", "classic")
     var colorMode by str("color_mode", "system")      // system | light | dark
     /** Dark theme on pure black, for OLED screens. */
     var amoled by bool("amoled", false)
