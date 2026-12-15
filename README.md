@@ -37,15 +37,11 @@
 
 | 🏠 Главный экран | 🕶️ Анонимный чат | 📊 Графики и картинки |
 |---|---|---|
-| <img src="docs/screenshots/2.jpg" width="240" alt="Главный экран с облачком и подсказками"> | <img src="docs/screenshots/1.jpg" width="240" alt="Анонимный чат без сохранения истории"> | <img src="docs/screenshots/4.jpg" width="240" alt="Ответ с графиком-картинкой"> |
-
+| <img src="docs/screenshots/2.jpg" width="260" height="530" alt="Главный экран с облачком и подсказками"> | <img src="docs/screenshots/1.jpg" width="260" height="530" alt="Анонимный чат без сохранения истории"> | <img src="docs/screenshots/4.jpg" width="260" height="530" alt="Ответ с графиком-картинкой"> |
 | 🔌 Провайдеры | 🧩 Навыки | 🔎 Глубокое исследование |
-|---|---|---|
-| <img src="docs/screenshots/3.jpg" width="240" alt="Список провайдеров и моделей"> | <img src="docs/screenshots/7.jpg" width="240" alt="Навыки: создание, импорт и встроенные"> | <img src="docs/screenshots/6.jpg" width="240" alt="Настройки глубокого исследования"> |
-
+| <img src="docs/screenshots/3.jpg" width="260" height="530" alt="Список провайдеров и моделей"> | <img src="docs/screenshots/7.jpg" width="260" height="530" alt="Навыки: создание, импорт и встроенные"> | <img src="docs/screenshots/6.jpg" width="260" height="530" alt="Настройки глубокого исследования"> |
 | 🖥️ Локальный сервер | 🌐 Удалённые устройства | 📈 Итоги |
-|---|---|---|
-| <img src="docs/screenshots/8.jpg" width="240" alt="Локальный сервер OpenCode"> | <img src="docs/screenshots/9.jpg" width="240" alt="Удалённые устройства и сессии"> | <img src="docs/screenshots/5.jpg" width="240" alt="Итоги использования за месяц"> |
+| <img src="docs/screenshots/8.jpg" width="260" height="530" alt="Локальный сервер OpenCode"> | <img src="docs/screenshots/9.jpg" width="260" height="530" alt="Удалённые устройства и сессии"> | <img src="docs/screenshots/5.jpg" width="260" height="530" alt="Итоги использования за месяц"> |
 
 ## 📦 Установка
 
