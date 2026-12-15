@@ -10,9 +10,9 @@ class AppIcon(val id: String, val label: String, val component: String, val bg: 
 
 /** The app's icon set: each one is a separate activity-alias in the manifest. */
 object AppIcons {
-    // only cloudly's own: plain on black and on white, and the winter pair, which is picked by hand and never switched to by itself
+    // only cloudly's own: plain on black and on white, and the winter pair. The default (no explicit pick yet) is the
+    // winter cloud while it is winter; "cloud_dark" is the winter one (the ids stay, the pictures swapped)
     val all = listOf(
-        // the alias everyone starts with shows the plain cloud; "cloud_dark" is the winter one (the ids stay, the pictures swapped)
         AppIcon("look_cloud", "cloudly", "io.github.karasichek.cloudly.IconLookCloud", Color(0xFF000000), R.drawable.ic_fg_look_cloud),
         AppIcon("cloud_light", "cloudly · light", "io.github.karasichek.cloudly.IconCloudLight", Color(0xFFF4F5F7), R.drawable.ic_fg_cloud_light),
         AppIcon("cloud_dark", "cloudly · winter", "io.github.karasichek.cloudly.IconCloudDark", Color(0xFF000000), R.drawable.ic_fg_look_cloud_winter),
@@ -23,9 +23,9 @@ object AppIcons {
      * An icon that was taken out reads as plain cloudly. Its alias stays in the manifest showing the cloudly
      * icon, so the launcher entry keeps working and nothing is switched (switching drops shortcuts on some launchers).
      */
-    fun current(id: String): String = if (all.any { it.id == id }) id else "look_cloud"
+    fun current(id: String): String = if (all.any { it.id == id }) id else DEFAULT
 
-    const val DEFAULT = "look_cloud"
+    const val DEFAULT = "cloud_dark"
 
     /** Aliases of the icons that were taken out: still in the manifest, switched off whenever an icon is picked. */
     private val gone = listOf(
