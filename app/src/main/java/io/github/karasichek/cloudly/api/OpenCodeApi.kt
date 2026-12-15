@@ -104,7 +104,10 @@ class OpenCodeApi(private val prefs: Prefs) {
     /** For readiness polling: a short timeout so a stuck request doesn't delay the next try. */
     private val healthHttp by lazy { http.newBuilder().callTimeout(2, TimeUnit.SECONDS).build() }
 
-    suspend fun healthVersionOrThrow(): String? = healthHttp.newCall(request("/global/health").build()).await().use { r ->
+    /** A server that is busy (or a slow phone) answers in seconds, not in two: the watchdogs wait that long before calling it hung. */
+    private val patientHealthHttp by lazy { http.newBuilder().callTimeout(10, TimeUnit.SECONDS).build() }
+
+    suspend fun healthVersionOrThrow(patient: Boolean = false): String? = (if (patient) patientHealthHttp else healthHttp).newCall(request("/global/health").build()).await().use { r ->
         val text = withContext(Dispatchers.IO) { r.body.string() }
         if (!r.isSuccessful) throw ApiException(r.code, "health ${r.code}")
         (runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull())?.takeIf { it.bool("healthy") == true }?.str("version")

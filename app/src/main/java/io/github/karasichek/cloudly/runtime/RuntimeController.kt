@@ -233,13 +233,18 @@ class RuntimeController(
         OkHttpClient.Builder().connectTimeout(2, TimeUnit.SECONDS).callTimeout(5, TimeUnit.SECONDS).build()
     }
 
+    /** A busy or slow phone answers in seconds, not in five: watchdogs give it this long before calling it hung. */
+    private val patientHealthHttp by lazy {
+        OkHttpClient.Builder().connectTimeout(2, TimeUnit.SECONDS).callTimeout(10, TimeUnit.SECONDS).build()
+    }
+
     /** null when the local server is not healthy yet or reports healthy:false. */
-    private suspend fun localHealthVersion(): String? = withContext(Dispatchers.IO) {
+    private suspend fun localHealthVersion(patient: Boolean = false): String? = withContext(Dispatchers.IO) {
         val req = Request.Builder()
             .url("http://127.0.0.1:${prefs.serverPort}/global/health")
             .header("Authorization", Credentials.basic("opencode", prefs.serverPassword))
             .build()
-        healthHttp.newCall(req).execute().use { r ->
+        (if (patient) patientHealthHttp else healthHttp).newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IOException("health ${r.code}")
             val text = r.body?.string().orEmpty()
             val o = if (text.isBlank()) null else runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
@@ -314,7 +319,7 @@ class RuntimeController(
                     var bad = 0
                     while (isActive && p.isAlive) {
                         delay(15_000)
-                        val ok = runCatching { kotlinx.coroutines.withTimeout(10_000) { localHealthVersion() != null } }.getOrDefault(false)
+                        val ok = runCatching { kotlinx.coroutines.withTimeout(12_000) { localHealthVersion(patient = true) != null } }.getOrDefault(false)
                         bad = if (ok) 0 else bad + 1
                         if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
@@ -387,7 +392,7 @@ class RuntimeController(
             // a server deep in a reply can be slow to answer: give it time, and never cut a reply that is
             // still running (that ended it with "All fibers interrupted"); the minute watchdog still catches a real hang
             repeat(3) { i ->
-                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow() } }.isSuccess) return@launch
+                if (runCatching { kotlinx.coroutines.withTimeout(12_000) { api.healthVersionOrThrow(patient = true) } }.isSuccess) return@launch
                 if (Graph.chats.statuses.value.isNotEmpty()) return@launch
                 if (i < 2) delay(2_000)
             }
