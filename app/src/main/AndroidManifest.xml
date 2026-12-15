@@ -296,8 +296,8 @@
             android:name=".IconLookDesktop"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_look_desktop"
-            android:roundIcon="@mipmap/ic_look_desktop"
+            android:icon="@mipmap/ic_look_cloud"
+            android:roundIcon="@mipmap/ic_look_cloud"
             android:label="@string/app_name"
             android:targetActivity=".MainActivity">
             <intent-filter>
