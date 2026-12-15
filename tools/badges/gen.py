@@ -148,7 +148,7 @@ def version():
 def downloads():
     try:
         out = subprocess.run(
-            ["gh", "api", "repos/Karasichek/cl0udly-mobile/releases", "--paginate",
+            ["gh", "api", "repos/Karasichek/cloudly/releases", "--paginate",
              "-q", "[.[].assets[].download_count] | add"],
             capture_output=True, text=True, timeout=30,
         )

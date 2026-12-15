@@ -1,0 +1,1 @@
+OpenCode coding agent on your phone — local server or remote connection.

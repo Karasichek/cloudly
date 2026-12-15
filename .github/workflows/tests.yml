@@ -30,12 +30,16 @@ jobs:
           distribution: temurin
           java-version: "21"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "21"
+
       # Cheap syntax check for the bundled OpenCode plugin, so a broken JS edit fails here
-      # instead of silently disabling cl0udly's working rules on the phone.
+      # instead of silently disabling cloudly's working rules on the phone.
       - name: Check the brain plugin parses
         run: |
-          cp app/src/main/assets/brain/cl0udly-brain.js /tmp/cl0udly-brain.mjs
-          node --check /tmp/cl0udly-brain.mjs
+          cp app/src/main/assets/brain/cloudly-brain.js /tmp/cloudly-brain.mjs
+          node --check /tmp/cloudly-brain.mjs
 
       - name: Lint changed Kotlin files
         if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
@@ -45,6 +49,7 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
         run: |
           curl -fsSL -o /tmp/ktlint.zip https://github.com/pinterest/ktlint/releases/download/1.7.1/ktlint-1.7.1.zip
+          echo "d453b8347587241559d583102c18993a6efc7d7d1064d1a380f8a58eb53a0675  /tmp/ktlint.zip" | sha256sum -c -
           unzip -q /tmp/ktlint.zip -d /tmp
           if [ "$EVENT_NAME" = "pull_request" ]; then FROM="origin/$BASE_REF"; else FROM="$BEFORE_SHA"; fi
           KTLINT=/tmp/ktlint-1.7.1/bin/ktlint tools/ktlint-changed.sh "$FROM"

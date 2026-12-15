@@ -2,7 +2,7 @@
 5 hours	5 часов
 7 days	7 дней
 About	О приложении
-About cl0udly	О cl0udly
+About cloudly	О cloudly
 Access	Доступ
 Account	Аккаунт
 Achievement unlocked:	Достижение получено:
@@ -207,7 +207,7 @@ Interface language	Язык интерфейса
 Interrupted	Прервано
 I promise I'm not a ghost.	Честно, я не привидение.
 I see dead code.	Я вижу мёртвый код.
-It's a-me, cl0udly.	Это я, cl0udly.
+It's a-me, cloudly.	Это я, cloudly.
 It's dangerous to code alone.	Кодить в одиночку опасно.
 It's just a refactor.	Это всего лишь рефакторинг.
 It's not a bug, it's a weather event.	Это не баг, это погодное явление.
@@ -280,7 +280,7 @@ Narrow	Узко
 Neutral grey, like the desktop app on this PC	Нейтральный серый, как приложение на этом ПК
 New	Новый
 New chat	Новый чат
-New games with the cloud in Settings → cl0udly	Новые игры с облачком в Настройки → cl0udly
+New games with the cloud in Settings → cloudly	Новые игры с облачком в Настройки → cloudly
 New line	Новая строка
 New task	Новая задача
 Next	Далее
@@ -329,7 +329,7 @@ Open in default browser	Открыть в браузере по умолчани
 Open links in built-in browser	Открывать ссылки во встроенном браузере
 Open links in the built-in browser	Открывать ссылки во встроенном браузере
 Opens Changes when a session edits files.	Открывает «Изменения», когда сессия правит файлы.
-Opens cl0udly when you log in.	Открывает cl0udly при входе в систему.
+Opens cloudly when you log in.	Открывает cloudly при входе в систему.
 Open the folder	Открыть папку
 Outfit	Наряд
 Outfits	Наряды
@@ -474,7 +474,7 @@ Tests: let's find out.	Тесты: сейчас узнаем.
 Text size	Размер текста
 That's nice.	Приятно.
 That tickles!	Щекотно!
-The assistant is cl0udly	Ассистент — cl0udly
+The assistant is cloudly	Ассистент — cloudly
 The cloud is fine.	С облачком всё в порядке.
 The cloud is just someone else's phone.	Облако это просто чужой телефон.
 The floor is lava.	Пол это лава.
@@ -535,8 +535,8 @@ What are we building today?	Что строим сегодня?
 What are we making?	Что делаем?
 What it remembers	Что помнит
 What shall we write today?	Что напишем сегодня?
-What should cl0udly call you?	Как cl0udly к вам обращаться?
-What should cl0udly know about you?	Что cl0udly стоит знать о вас?
+What should cloudly call you?	Как cloudly к вам обращаться?
+What should cloudly know about you?	Что cloudly стоит знать о вас?
 What's new	Что нового
 What's the case?	Что случилось?
 What's the plan?	Какой план?
@@ -561,7 +561,7 @@ Writing	Пишет
 Yes, delete all notes	Да, удалить все заметки
 You	Вы
 You came to visit!	Ты пришёл в гости!
-Your cl0udly	Ваш cl0udly
+Your cloudly	Ваш cloudly
 your computer	ваш компьютер
 You're up to date	У вас последняя версия
 Your name	Ваше имя
@@ -594,7 +594,7 @@ Go back to the previous version	Вернуть прошлую версию
 Go back	Вернуть
 No previous version yet	Прошлой версии пока нет
 the models did not load	модели не загрузились
-the cl0udly plugin did not load	плагин cl0udly не загрузился
+the cloudly plugin did not load	плагин cloudly не загрузился
 no opencode binary in the archive	в архиве нет opencode
 it did not start	она не запустилась
 Remember this?	Запомнить это?
@@ -743,15 +743,15 @@ Theme copied	Тема скопирована
 Paste	Вставить
 Reflect	Итоги
 No chats in this time yet. Come back after a few.	За это время чатов ещё нет. Загляните, когда наберётся несколько.
-Your time with cl0udly	Ваше время с cl0udly
+Your time with cloudly	Ваше время с cloudly
 Most active day	Самый активный день
 Peak hour	Пиковый час
-Days with cl0udly	Дней с cl0udly
+Days with cloudly	Дней с cloudly
 Longest streak	Самая длинная серия
 Chats per day	Чатов в день
 What about	О чём
 Folders	Папки
-cl0udly can put this into words: it starts a chat with these numbers and your chat names.	cl0udly может описать это словами: откроется чат с этими цифрами и названиями ваших чатов.
+cloudly can put this into words: it starts a chat with these numbers and your chat names.	cloudly может описать это словами: откроется чат с этими цифрами и названиями ваших чатов.
 Write my summary	Подвести итоги
 Starting…	Запускаю…
 Couldn't start the chat	Не удалось начать чат
@@ -943,7 +943,7 @@ Global rules (opencode.json)	Общие правила (opencode.json)
 Google doesn't allow signing in inside apps, so this one takes a short detour.	Google не разрешает вход внутри приложений, поэтому здесь небольшой обход.
 Got a computer?	Есть компьютер?
 Haptic feedback	Тактильный отклик
-Hi! I'm cl0udly.	Привет! Я cl0udly.
+Hi! I'm cloudly.	Привет! Я cloudly.
 Higher effort means more thorough responses, but takes longer and uses your limits faster.	Больше усилий: ответы подробнее, но дольше и быстрее тратятся лимиты.
 I already have an API key	У меня уже есть API-ключ
 I don't work alone.	Я не работаю в одиночку.
@@ -1086,7 +1086,7 @@ beta	бета
 or paste the key here	или вставь ключ сюда
 A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.	Долгий веб-поиск: модель открывает сайт за сайтом, пока не найдёт ответ или не достигнет твоих лимитов. В чате видно планету и карточка для каждой страницы, и ты можешь управлять процессом. Бета.
 Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:\n	Android 12+ может убивать фоновые дочерние процессы. Если сервер умирает при выключенном экране, запустите один раз с компьютера:\n
-Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to "make a Telegram bot integration" and it appears here.	Боты и мосты: бот в Telegram или Discord, который отвечает твоим агентом, вебхук, что угодно. Их чаты видны в списке чатов с историей. Попроси cl0udly «сделай интеграцию с ботом Telegram», и она появится здесь.
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cloudly to "make a Telegram bot integration" and it appears here.	Боты и мосты: бот в Telegram или Discord, который отвечает твоим агентом, вебхук, что угодно. Их чаты видны в списке чатов с историей. Попроси cloudly «сделай интеграцию с ботом Telegram», и она появится здесь.
 Chats, memory, skills and settings from the file replace the ones here. The app restarts when it is done.	Чаты, память, навыки и настройки из файла заменяют текущие. После завершения приложение перезапустится.
 Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Всё, что OpenCode понимает в opencode.json: модели, агенты, MCP, разрешения, форматтеры, инструкции, горячие клавиши. Изменения сливаются с текущими и применяются сразу.
 Finish in your browser	Заверши в браузере
@@ -1275,7 +1275,7 @@ we have no problems. Yet.	у нас нет проблем. Пока.
 Talk is cheap.	Слова дешевы.
 Floating around, {name}.	Парю вокруг, {name}.
 You?	А ты?
-cl0udly.	cl0udly.
+cloudly.	cloudly.
 of features.	возможностей.
 Hello, {name}.	Привет, {name}.
 the rubber duck would be proud of.	резиновая уточка гордилась бы этим.
@@ -1309,7 +1309,7 @@ fully ready.	полностью готов.
 Unless you want a waterfall chart.	Разве что тебе нужен каскадный график.
 Somewhere over the rainbow,	Где-то над радугой,
 a build turned green.	сборка стала зелёной.
-First rule of cl0udly:	Первое правило cl0udly:
+First rule of cloudly:	Первое правило cloudly:
 you always talk about your task.	ты всегда говоришь о своей задаче.
 Is this the real life?	Это реальная жизнь?
 Is this just a prompt?	Это просто промпт?
@@ -1358,14 +1358,14 @@ Brainstorm a few ideas	Придумать несколько идей
 Code a small script	Написать небольшой скрипт
   •  Remote control	  •  Удалённое управление
 Almost there — it opens as soon as setup finishes.	Почти готово: приложение откроется, как только завершится настройка.
-Android counts each app's data under Usage access. Allow it for cl0udly, then come back here.	Android считает трафик каждого приложения через доступ к использованию. Разреши его для cl0udly и вернись сюда.
+Android counts each app's data under Usage access. Allow it for cloudly, then come back here.	Android считает трафик каждого приложения через доступ к использованию. Разреши его для cloudly и вернись сюда.
 ChatGPT: open your GPT → Edit → Configure and copy Instructions. Claude: copy a project's instructions. They become a skill you can call with /name.	ChatGPT: открой свой GPT → Изменить → Настроить и скопируй инструкции. Claude: скопируй инструкции проекта. Они становятся навыком, который можно вызвать через /name.
 Come on in —\nwelcome to my dev environment!	Заходи —\nдобро пожаловать в мою среду разработки!
 Connecting…	Подключаюсь…
 Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:	Управляй OpenCode, который работает на твоём компьютере. На нём выполни это: запустится OpenCode и покажет QR-код:
 Editing message — session rewinds to it	Редактирование сообщения: сессия отматывается к нему
 Free models share one daily limit per network. Connect more providers in Settings → Providers.	Бесплатные модели делят один дневной лимит на сеть. Подключи больше провайдеров в Настройки → Провайдеры.
-From Android's own per-app counters. The local OpenCode server runs as cl0udly, so its traffic is included.	Из счётчиков Android по приложениям. Локальный сервер OpenCode работает как cl0udly, поэтому его трафик тоже учтён.
+From Android's own per-app counters. The local OpenCode server runs as cloudly, so its traffic is included.	Из счётчиков Android по приложениям. Локальный сервер OpenCode работает как cloudly, поэтому его трафик тоже учтён.
 Looking for the first pages…	Ищем первые страницы…
 No connected providers yet. Connect one in Settings → Providers.	Пока нет подключённых провайдеров. Подключи в Настройках → Провайдеры.
 No messages here yet…	Здесь пока нет сообщений…
@@ -1375,7 +1375,7 @@ Open GitHub	Открыть GitHub
 OpenCode on this phone	OpenCode на этом телефоне
 Opening the installer…	Открываем установщик…
 Opening…	Открываю…
-Play with cl0udly while you wait ›	Поиграй с cl0udly, пока ждёшь ›
+Play with cloudly while you wait ›	Поиграй с cloudly, пока ждёшь ›
 Remote devices → Add device\n→ Scan QR code	Удалённые устройства → Добавить устройство\n→ Сканировать QR-код
 Restored. Restarting…	Восстановлено. Перезапуск…
 Saved as global AGENTS.md — applies to every project.	Сохранено как общий AGENTS.md, действует во всех проектах.
@@ -1565,8 +1565,8 @@ Replies without sections	Ответы без разделов
 Split replies into sections	Делить ответы на разделы
 Drawing a chart…	Рисую график…
 Drawing a picture…	Рисую картинку…
-cl0udly has a new look	У cl0udly новый вид
-cl0udly is updated	cl0udly обновился
+cloudly has a new look	У cloudly новый вид
+cloudly is updated	cloudly обновился
 Calm paper colors, bigger menus, smoother chat. Made in the almost style.	Спокойные бумажные цвета, крупнее меню, плавнее чат. В стиле almost.
 Here is what changed in this version.	Вот что изменилось в этой версии.
 Got it	Понятно
@@ -1600,7 +1600,7 @@ Attach image	Прикрепить изображение
 Attach photo	Прикрепить фото
 Attach screenshots and photos — OpenCode can read them.	Прикрепляй скриншоты и фото: OpenCode может их читать.
 Before the first Mega search	Перед первым Mega-поиском
-Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cl0udly to \"make a Telegram bot integration\" and it appears here.	Боты и мосты: бот Telegram или Discord, который отвечает с помощью твоего агента, вебхук, что угодно. Их чаты отображаются в списке чатов с историей. Попроси cl0udly "сделай интеграцию с Telegram-ботом", и она появится здесь.
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cloudly to \"make a Telegram bot integration\" and it appears here.	Боты и мосты: бот Telegram или Discord, который отвечает с помощью твоего агента, вебхук, что угодно. Их чаты отображаются в списке чатов с историей. Попроси cloudly "сделай интеграцию с Telegram-ботом", и она появится здесь.
 Build · pickle	Сборка · pickle
 By date	По дате
 Can't reach the computer	Не удаётся связаться с компьютером
@@ -1757,7 +1757,7 @@ Switch permission	Переключить разрешение
 Tap me, hold me, pet me. Waiting for a task? Visit my room — I'm undefeated at ping-pong. Mostly.	Нажми на меня, удерживай, погладь. Ждёшь задачу? Загляни в мою комнату: я непобедим в пинг-понге. В основном.
 Team · 2 working	Команда · 2 в работе
 That didn't work	Не сработало
-That's not a cl0udly connection code	Это не код подключения cl0udly
+That's not a cloudly connection code	Это не код подключения cloudly
 The app speaks Russian and English: pick it in Settings → Language	Приложение говорит по-русски и по-английски: выбери язык в Настройки → Язык
 The archive is too big	Архив слишком большой
 The cloud that greets you	Облако, которое тебя встречает
@@ -1804,7 +1804,7 @@ api key	ключ API
 browsing the web	просмотр сайтов
 by almost	почти на
 can make mistakes. Check important changes.	может ошибаться. Проверяй важные изменения.
-cl0udly classic	cl0udly classic
+cloudly classic	cloudly classic
 code omitted.	код опущен.
 d MMM	d MMM
 didn't accept the sign-in	не принял вход
@@ -1903,16 +1903,14 @@ OpenCode keeps trying by itself. Stop it to send your next message with another 
 GitHub limits how often a network can check. Try again in an hour.	GitHub ограничивает, как часто одна сеть может проверять. Попробуй через час.
 GitHub is having trouble right now. Try again later.	У GitHub сейчас проблемы. Попробуй позже.
 No connection to GitHub. Check the internet and try again.	Нет связи с GitHub. Проверь интернет и попробуй снова.
-cl0udly on the web	cl0udly в интернете
-Made by almost	Сделано almost
+cloudly on the web	cloudly в интернете
+Made by Karasichek	Сделано Karasichek
 Other apps from the same hands	Другие приложения тех же рук
 Telegram channel	Telegram-канал
 News, test builds and the chat	Новости, тестовые сборки и чат
 Support the project	Поддержать проект
-Help keep cl0udly going	Помоги cl0udly развиваться
-Sponsor	Спонсор
-AIWorldXD on Telegram	AIWorldXD в Telegram
-almost_offi: news and test builds	almost_offi: новости и тестовые сборки
+Help keep cloudly going	Помоги cloudly развиваться
+BredniTM: news and test builds	BredniTM: новости и тестовые сборки
 Hide	Скрыть
 Send again	Отправить ещё раз
 The reply didn't start	Ответ не начался
@@ -1963,7 +1961,7 @@ Model per chat	Своя модель в каждом чате
 Each chat keeps the model you picked in it	Чат помнит модель, выбранную в нём
 The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment.	Телефон не смог узнать адрес провайдера. Проверь интернет или ненадолго выключи VPN или частный DNS.
 No connection to the provider	Нет связи с провайдером
-OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cloudly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь cloudly в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
 VPN settings	Настройки VPN
 The provider cut the reply off midway	Провайдер оборвал ответ на середине
 This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.	Это на стороне провайдера. Он мог списать деньги за уже отправленную часть, так что перед повтором проверь баланс у него или выбери другую модель.
@@ -2038,9 +2036,9 @@ Read:	Прочитал:
 1 hour	1 час
 2 hours	2 часа
 "Mode" follows the chat's permission mode.	«Режим» следует режиму разрешений чата.
-Reply to cl0udly…	Ответить cl0udly…
+Reply to cloudly…	Ответить cloudly…
 Reply to OpenCode…	Ответить OpenCode…
-A VPN shares its address with other people, and the cap counts all of them. Add cl0udly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь cl0udly в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+A VPN shares its address with other people, and the cap counts all of them. Add cloudly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь cloudly в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
 Remote control	Удалённое управление
 Address, e.g. 192.168.0.5:4096	Адрес, например 192.168.0.5:4096
 Runs:	Запускает:
@@ -2061,9 +2059,9 @@ Read	Прочитал
 Searched	Искал
 Opened	Открыл
 Helper:	Помощник:
-cl0udly · winter	cl0udly · зима
-cl0udly · winter light	cl0udly · зима, светлая
-cl0udly · light	cl0udly · светлая
+cloudly · winter	cloudly · зима
+cloudly · winter light	cloudly · зима, светлая
+cloudly · light	cloudly · светлая
 Reminder	Напоминание
 Notification	Уведомление
 Show a notification on the phone right now	Показать уведомление на телефоне прямо сейчас
@@ -2086,7 +2084,7 @@ Battery, charging, network, local time and free storage of the phone	Батар�
 404:	404:
 Houston,	Хьюстон,
 You?	А ты?
-cl0udly.	cl0udly.
+cloudly.	cloudly.
 like 127.0.0.1.	как 127.0.0.1.
 {name}. Where to?	{name}. Куда летим?
 The agent runs in a Linux container (Ubuntu via proot) right on your device, no computer needed. Setup downloads about 110 MB once.	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве, компьютер не нужен. Настройка один раз скачивает около 110 МБ.
@@ -2164,8 +2162,8 @@ AI model	Модель ИИ
 Thinks longer, talks better	Думает дольше, болтает лучше
 Difficulty	Сложность
 Your color	Ваш цвет
-cl0udly comments on your moves. You can turn it off during the game too.	cl0udly комментирует ваши ходы. Выключить можно и во время партии.
-Play against cl0udly or an AI model	Против cl0udly или модели ИИ
+cloudly comments on your moves. You can turn it off during the game too.	cloudly комментирует ваши ходы. Выключить можно и во время партии.
+Play against cloudly or an AI model	Против cloudly или модели ИИ
 Rally the ball against the cloud	Отбивай мяч против облачка
 times petted	раз погладили
 best ping-pong rally	рекорд в пинг-понге
@@ -2189,8 +2187,8 @@ Dictation needs the internet right now	Диктовке сейчас нужен 
 Dictation in this language isn't available on this phone	Диктовка на этом языке недоступна на этом телефоне
 Dictation stopped. Try again	Диктовка остановилась. Попробуй ещё раз
 No integrations yet	Интеграций пока нет
-Ask cl0udly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси cl0udly в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
-Ask cl0udly in a chat to make one.	Попроси cl0udly в чате сделать её.
+Ask cloudly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси cloudly в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
+Ask cloudly in a chat to make one.	Попроси cloudly в чате сделать её.
 Where they live	Где они лежат
 Connectors give the agent extra tools: databases, browsers, docs.	Коннекторы дают агенту дополнительные инструменты: базы данных, браузеры, документацию.
 No chat, project or memory has these words.	Ни в чатах, ни в проектах, ни в памяти нет этих слов.
@@ -2211,7 +2209,7 @@ Side menu and layout	Боковое меню и раскладка
 Sections, tabs, chat groups, the + menu	Разделы, вкладки, группы чатов, меню +
 Snow, frost and the New Year, 1 December to 15 January	Снег, иней и Новый год, с 1 декабря по 15 января
 How the cloud reacts, outfits	Как реагирует облачко, наряды
-Your year with cl0udly	Ваш год с cl0udly
+Your year with cloudly	Ваш год с cloudly
 Days, hours and what you talked about	Дни, часы и о чём вы говорили
 Winter icons in the app	Зимние значки в приложении
 Snowflakes, fir trees and a jingle bell in place of the usual icons inside the app	Снежинки, ёлки и колокольчик вместо обычных значков внутри приложения
@@ -2222,7 +2220,7 @@ How the cloud reacts, outfits, the mini game	Как реагирует обла�
 Bots in messengers	Боты в мессенджерах
 Hard	Сложно
 Get started	Начать
-Hi, I'm cl0udly	Привет, я cl0udly
+Hi, I'm cloudly	Привет, я cloudly
 An agent that writes and runs code, right on this phone.	Агент, который пишет и запускает код прямо на этом телефоне.
 An agent that writes and runs code, right on this computer.	Агент, который пишет и запускает код прямо на этом компьютере.
 Code, files and a terminal	Код, файлы и терминал

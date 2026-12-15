@@ -1,6 +1,6 @@
 # Third-party notices
 
-cl0udly-mobile is licensed under the MIT License (see [LICENSE](LICENSE)). It also contains or uses the third-party components listed below. Full license texts are in [`docs/licenses/`](docs/licenses/).
+cloudly is licensed under the MIT License (see [LICENSE](LICENSE)). It also contains or uses the third-party components listed below. Full license texts are in [`docs/licenses/`](docs/licenses/).
 
 ## Bundled in the APK
 
@@ -12,8 +12,9 @@ cl0udly-mobile is licensed under the MIT License (see [LICENSE](LICENSE)). It al
 | Google Sans Flex | 5.000 | OFL-1.1 | `google_sans_flex.ttf` | © 2015 Google LLC |
 | Onest | 2.001 | OFL-1.1 | `onest.ttf` | © 2021 The Onest Project Authors |
 | Source Serif 4 | 4.005 | OFL-1.1 | `source_serif_display.ttf`, `source_serif_regular.ttf`, `source_serif_semibold.ttf` | © 2014–2023 Adobe; Reserved Font Name "Source" |
-| Unbounded | 1.701 | OFL-1.1 | `unbounded.ttf` | © 2022 The Unbounded Project Authors |
+| Red Hat Display Bold | 1.30 | OFL-1.1 | `red_hat_display_bold.otf` | © 2024 The Red Hat Project Authors |
 | JetBrains Mono | 2.211 | OFL-1.1 | `jetbrains_mono.ttf` | © 2020 The JetBrains Mono Project Authors |
+| Chess pieces (celtic set) | — | MIT | `assets/chess/*.png` | © Maurizio Monge; <https://github.com/maurimo/chess-art> (via lichess-org/lila); license text in the APK at `assets/chess/LICENSE.txt` |
 | CA root certificates | 2026-10-20 | MPL-2.0 | `assets/cacert.pem` | Mozilla `certdata.txt`, extracted with `mk-ca-bundle.pl` |
 | AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines, OkHttp, Coil | see `gradle/libs.versions.toml` | Apache-2.0 | compiled into the APK | respective project authors |
 | ZXing Android Embedded + ZXing Core | 4.3.0 / 3.4.1 | Apache-2.0 | compiled into the APK | © 2012–2022 ZXing authors, Journey Mobile; <https://github.com/journeyapps/zxing-android-embedded> |
@@ -52,4 +53,5 @@ talloc is LGPL-3.0-or-later. The exact source is `talloc-2.5.0.tar.gz` from <htt
 - SIL OFL 1.1 (JetBrains Mono) — [`docs/licenses/JetBrainsMono-OFL.txt`](docs/licenses/JetBrainsMono-OFL.txt)
 - SIL OFL 1.1 (Onest) — [`docs/licenses/Onest-OFL.txt`](docs/licenses/Onest-OFL.txt)
 - SIL OFL 1.1 (Source Serif 4) — [`docs/licenses/SourceSerif4-OFL.txt`](docs/licenses/SourceSerif4-OFL.txt)
-- SIL OFL 1.1 (Unbounded) — [`docs/licenses/Unbounded-OFL.txt`](docs/licenses/Unbounded-OFL.txt)
+- SIL OFL 1.1 (Red Hat Display) — [`docs/licenses/RedHatDisplay-OFL.txt`](docs/licenses/RedHatDisplay-OFL.txt)
+- MIT (chess pieces) — [`app/src/main/assets/chess/LICENSE.txt`](app/src/main/assets/chess/LICENSE.txt) (bundled in the APK)

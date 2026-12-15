@@ -1,6 +1,6 @@
-# cl0udly mobile — developer guide
+# cloudly mobile — developer guide
 
-cl0udly is an unofficial Android client and host for OpenCode. It can either run OpenCode inside an Ubuntu rootfs on the phone (proot, no root) or connect to an `opencode serve` running on a paired computer.
+cloudly is an unofficial Android client and host for OpenCode. It can either run OpenCode inside an Ubuntu rootfs on the phone (proot, no root) or connect to an `opencode serve` running on a paired computer.
 
 This document covers the code layout, the build and release flow, the runtime, the API contract, the data and UI layers, and the constraints that must not be broken accidentally.
 
@@ -10,7 +10,7 @@ This document covers the code layout, the build and release flow, the runtime, t
 |---|---|
 | Language / UI | Kotlin 2.4.20, Jetpack Compose, Material 3 Expressive |
 | Build | Gradle 9.8.0, AGP 9.4.1, JDK 21 |
-| Package | `io.github.karasichek.cl0udly` (`io.github.karasichek.cl0udly.debug` for debug builds) |
+| Package | `io.github.karasichek.cloudly` (`io.github.karasichek.cloudly.debug` for debug builds) |
 | Android | `minSdk = 26`, `targetSdk = 28` on purpose |
 | ABIs | `arm64-v8a` by default; `armeabi-v7a` is remote-only |
 | Local runtime | Ubuntu Base 24.04.5 arm64 + OpenCode 1.19.4 under proot |
@@ -58,7 +58,7 @@ proot executes binaries from the app's data directory. Android 10 (API 29) and l
 ## Source map
 
 ```
-app/src/main/java/io/github/karasichek/cl0udly/
+app/src/main/java/io/github/karasichek/cloudly/
 ├── OcApp.kt                 Application + Graph dependency root
 ├── MainActivity.kt          edge-to-edge Compose host, deep links, share intent
 ├── AssistActivity.kt        full-screen composer host (assistant entry point)
@@ -201,7 +201,7 @@ Main endpoint groups in `OpenCodeApi.kt`:
 
 `PhoneBridge` listens on `127.0.0.1:4097` (release) or `:4197` (debug):
 
-- `/mcp` — Streamable HTTP MCP server named `phone`: notifications, reminders, alarms, clipboard, location, camera, Downloads, links, previews, device status.
+- `/mcp` — Streamable HTTP MCP server named `phone`: notifications, clipboard read/write, camera, Downloads, links, previews, sharing.
 - `/preview/<token>/<path>` — project files for the built-in preview browser.
 - `/llm/<token>/...` — pass-through with `ToolCallFix` for providers with broken tool calls.
 
@@ -212,7 +212,7 @@ The MCP config is written into the guest's `opencode.jsonc` when the server star
 - `Root.kt` owns the drawer, bottom tabs, server banner, undo bar, toast host and screen transition. Screen transitions are hand-built; swiping back has a separate no-animation path.
 - `Nav.kt` is the route stack. `openChat`, `openChatInstant` (no animation), `root`, `push`, `pop`, and `popAfterSwipe` are the navigation primitives.
 - `theme/Theme.kt` provides `OcColors`, typography, shapes and the UI scale. `Prefs.uiScale` defaults to `90` (Compact) and can be `90 | 100 | 110 | 120`.
-- `theme/Looks.kt` defines the visual editions. `cloud` (cl0udly) is the product default and the only active look today (`Looks.all = listOf(cloud)`, `Looks.of(...)` falls back to cloud); other looks survive only as legacy palette/frame branches. A `Look` controls palette, frame, message style, corner radius, pill shape and send-button color.
+- `theme/Looks.kt` defines the visual editions. `cloud` (cloudly) is the product default and the only active look today (`Looks.all = listOf(cloud)`, `Looks.of(...)` falls back to cloud); other looks survive only as legacy palette/frame branches. A `Look` controls palette, frame, message style, corner radius, pill shape and send-button color.
 - `components/AppWindows.kt` defines top-level `Dialog`/`Popup` functions in the `ui.components` package (import them as `components.Dialog`/`components.Popup` outside the package; there is no `AppWindows` object) that carry the current `LocalDensity`. Dialog and popup windows do not inherit the activity's density, so **all new dialogs and popups must use these** or they will ignore Display size.
 - `screens/` contains the screens. New UI should use existing components (`Txt`, `Ico`, `Spinner`, pill/button helpers) rather than raw Material widgets.
 - `PreviewScreen` is a full-screen rounded `Dialog` hosting a `WebView` with the Chrome engine, a two-line title, back/reload/open-external actions, and live reload.
@@ -242,7 +242,7 @@ When adding a string:
 
 ## Tests and CI
 
-Tests live in `app/src/test/java/io/github/karasichek/cl0udly/` and run on the JVM:
+Tests live in `app/src/test/java/io/github/karasichek/cloudly/` and run on the JVM:
 
 - `ApiLayerTest` — HTTP/JSON contract, error parsing, URL handling
 - `ApiModelsTest` — serialization of API models; tar extraction fixture (`fx/`)
@@ -262,7 +262,7 @@ CI:
 - `.github/workflows/release.yml` runs the same tests, then builds arm64 and armv7 APKs on a `v*` tag.
 - `versionName` is the tag without `v`; `versionCode` is the GitHub run number.
 - `*-rc-*` tags are published as prereleases. Betas are normal releases.
-- Release assets: `cl0udly-mobile-<tag>.apk` and `cl0udly-mobile-<tag>-armv7.apk.zip`.
+- Release assets: `cloudly-<tag>.apk` and `cloudly-<tag>-armv7.apk.zip`.
 - Tags, stages and the one-direction rule are in [VERSIONING.md](VERSIONING.md).
 
 Always run the unit tests and `git diff --check` before proposing a release. A release can only be verified end-to-end in GitHub Actions if no Android SDK is available locally.
@@ -287,4 +287,4 @@ Always run the unit tests and `git diff --check` before proposing a release. A r
 - The preview server and the MCP server share a port and origin; token separation is not origin isolation.
 - The client is pinned to OpenCode 1.19.4. Newer OpenCode releases may change endpoints or SSE payloads.
 - There is no instrumentation test suite and no emulator workflow. The UI tests cover pure helpers and design tokens; the two Robolectric screenshot tests render PNGs without assertions, and rendering/interaction are otherwise verified manually on a device.
-- Only the `cloud` look is active (`Looks.all = listOf(cloud)`); legacy branches for other looks remain in code. The product direction is a single cl0udly design.
+- Only the `cloud` look is active (`Looks.all = listOf(cloud)`); legacy branches for other looks remain in code. The product direction is a single cloudly design.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Minimal bootstrap for cl0udly's Ubuntu (also works on any Ubuntu 22.04+ / 24.04).
+# Minimal bootstrap for cloudly's Ubuntu (also works on any Ubuntu 22.04+ / 24.04).
 # Installs: dash, git, curl, lua5.4, busybox (static), Node.js LTS and npm from the
 # distro repo, plus the archive tools (tar, zip, gzip) the agent reaches for first.
 #
@@ -15,7 +15,7 @@
 # Pass KEEP_APT_LISTS=1 to keep the indexes; `cleanup-env` does the same later.
 #
 #   sh tools/bootstrap.sh
-#   curl -fsSL https://raw.githubusercontent.com/Karasichek/cl0udly-mobile/main/tools/bootstrap.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Karasichek/cloudly/main/tools/bootstrap.sh | sh
 #   TZ=Asia/Yekaterinburg sh tools/bootstrap.sh
 #   PKGS="git lua5.4" sh tools/bootstrap.sh      # override the whole list
 set -eu
@@ -71,7 +71,7 @@ printf '%s\n' \
   'APT::Install-Recommends "false";' \
   'APT::Install-Suggests "false";' \
   'APT::Keep-Downloaded-Packages "false";' \
-  | $SUDO tee /etc/apt/apt.conf.d/99cl0udly-lean >/dev/null
+  | $SUDO tee /etc/apt/apt.conf.d/99cloudly-lean >/dev/null
 
 echo "==> apt-get update"
 $SUDO $APT update -qq

@@ -10,3 +10,12 @@ dist/
 
 # local ktlint binary for the pre-commit hook
 tools/ktlint/
+
+# signing / local secrets / python caches / fastlane reports
+key.properties
+google-services.json
+.env
+__pycache__/
+*.pyc
+fastlane/report.xml
+fastlane/.env

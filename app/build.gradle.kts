@@ -1,16 +1,24 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
 
+// Release signing key: cloudly-release.keystore + key.properties in the repo root (both gitignored).
+// CI writes the same files from the SIGNING_* secrets; without them a local release falls back to debug.
+val keyPropsFile = rootProject.file("key.properties")
+val keyProps = Properties().apply { if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) } }
+val hasReleaseKey = keyProps.getProperty("storeFile") != null
+
 android {
-    namespace = "io.github.karasichek.cl0udly"
+    namespace = "io.github.karasichek.cloudly"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "io.github.karasichek.cl0udly"
+        applicationId = "io.github.karasichek.cloudly"
         minSdk = 26
         // 28 on purpose: proot runs binaries from the app data directory,
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).
@@ -25,6 +33,15 @@ android {
     // targetSdk 28: see above; not an error for an APK outside Play
     lint { disable += "ExpiredTargetSdkVersion" }
 
+    signingConfigs {
+        if (hasReleaseKey) create("release") {
+            storeFile = rootProject.file(keyProps.getProperty("storeFile"))
+            storePassword = keyProps.getProperty("storePassword")
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -33,8 +50,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // No own key yet: sign with the debug key so the APK installs on the phone.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
     }
 
