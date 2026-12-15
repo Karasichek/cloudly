@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -7,7 +9,7 @@ plugins {
 // Release signing key: cloudly-release.keystore + key.properties in the repo root (both gitignored).
 // CI writes the same files from the SIGNING_* secrets; without them a local release falls back to debug.
 val keyPropsFile = rootProject.file("key.properties")
-val keyProps = java.util.Properties().apply { if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) } }
+val keyProps = Properties().apply { if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) } }
 val hasReleaseKey = keyProps.getProperty("storeFile") != null
 
 android {
