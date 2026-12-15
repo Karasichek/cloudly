@@ -820,7 +820,7 @@ object CloudBackdrop {
 private val GLYPHS = mapOf(
     'c' to listOf(".....", ".....", ".###.", "#...#", "#....", "#....", "#...#", ".###.", "....."),
     'l' to listOf("##...", ".#...", ".#...", ".#...", ".#...", ".#...", ".#...", "###..", "....."),
-    '0' to listOf(".###.", "#...#", "#..##", "#.#.#", "#.#.#", "##..#", "#...#", ".###.", "....."),
+    'o' to listOf(".....", ".....", ".###.", "#...#", "#...#", "#...#", "#...#", ".###.", "....."),
     'u' to listOf(".....", ".....", "#...#", "#...#", "#...#", "#...#", "#..##", ".##.#", "....."),
     'd' to listOf("....#", "....#", ".####", "#...#", "#...#", "#...#", "#...#", ".####", "....."),
     'y' to listOf(".....", ".....", "#...#", "#...#", "#...#", "#...#", ".####", "....#", ".###."),
@@ -837,7 +837,7 @@ private fun DrawScope.drawPixelWord(s: String, left: Float, top: Float, px: Floa
         if (k <= 0f) return
         val dy = if (k < 0.5f) 2 else if (k < 1f) 1 else 0
         val g = GLYPHS[ch] ?: return@forEachIndexed
-        val col = if (ch == '0') accent else ink
+        val col = if (ch == 'o') accent else ink
         for (y in g.indices) for (x in g[y].indices) if (g[y][x] == '#')
             drawRect(col, Offset(left + (gx + x) * px, top + (y + dy) * px), Size(px, px))
         gx += (GLYPH_W[ch] ?: 5) + 1
