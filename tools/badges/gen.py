@@ -39,9 +39,9 @@ SPLIT = [
 ]
 
 PILLS = [
-    ("kotlin", "Kotlin 2.4", "kotlin"),
-    ("compose", "Compose", "compose"),
-    ("opencode", "OpenCode 1.19.4", "terminal"),
+    ("kotlin", None, "kotlin"),      # from libs.versions.toml (kotlin)
+    ("compose", None, "compose"),    # from libs.versions.toml (composeBom)
+    ("opencode", "OpenCode 1.19.5", "terminal"),  # the version the in-app updater runs; OC_VERSION is only the first-install pin
 ]
 
 H = 32
@@ -145,6 +145,11 @@ def version():
     return "v" + m.group(1)
 
 
+def toml_version(key):
+    t = open(os.path.join(ROOT, "gradle", "libs.versions.toml"), encoding="utf-8").read()
+    return re.search(rf'^{key}\s*=\s*"([^"]+)"', t, re.M).group(1)
+
+
 def downloads():
     try:
         out = subprocess.run(
@@ -175,7 +180,12 @@ def main():
         for dark in (True, False):
             svg = split_svg(label, values[name], ic, dark)
             open(os.path.join(OUT, f"{name}-{'dark' if dark else 'light'}.svg"), "w", encoding="utf-8").write(svg)
-    for name, value, ic in PILLS:
+    pills = [
+        (name, ("Kotlin " + toml_version("kotlin") if name == "kotlin" else
+                "Compose " + toml_version("composeBom") if name == "compose" else value), ic)
+        for name, value, ic in PILLS
+    ]
+    for name, value, ic in pills:
         for dark in (True, False):
             svg = pill_svg(value, ic, dark)
             open(os.path.join(OUT, f"{name}-{'dark' if dark else 'light'}.svg"), "w", encoding="utf-8").write(svg)
