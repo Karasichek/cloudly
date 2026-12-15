@@ -9,6 +9,7 @@ import kotlin.math.atan
 import kotlin.math.cbrt
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.cosh
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.ln
@@ -16,10 +17,13 @@ import kotlin.math.log10
 import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.round
+import kotlin.math.roundToLong
 import kotlin.math.sign
 import kotlin.math.sin
+import kotlin.math.sinh
 import kotlin.math.sqrt
 import kotlin.math.tan
+import kotlin.math.tanh
 
 /**
  * Math graphs in the chat: a ```plot block in a reply is drawn as a graph instead of code. The format is
