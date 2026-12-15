@@ -5,7 +5,7 @@
       <circle cx="2" cy="2" r="2" fill="#7C8594"/>
     </pattern>
   </defs>
-  <rect width="1280" height="420" rx="28" fill="url(#dots)" opacity="0.7"/>
+  <rect width="1280" height="420" rx="28" fill="url(#dots)" opacity="0.525"/>
   <g shape-rendering="crispEdges">
     <rect x="162" y="150" width="18" height="18" fill="#ECEDEE"/>
     <rect x="180" y="150" width="18" height="18" fill="#ECEDEE"/>
