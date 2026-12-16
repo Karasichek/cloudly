@@ -62,8 +62,8 @@ import kotlin.coroutines.resume
 /**
  * Bridge between the agent and the phone. The OpenCode server lives in the environment on this same phone,
  * so the app runs a small HTTP server on 127.0.0.1:
- *  - /mcp: the "phone" MCP server (Streamable HTTP, JSON responses only): notifications, reminders, alarm,
- *    clipboard, location, camera, "Downloads", links, previews, phone status;
+ *  - /mcp: the "phone" MCP server (Streamable HTTP, JSON responses only): notifications, clipboard,
+ *    camera, "Downloads", links, apps (list/open), share, previews;
  *  - /preview/<token>/<path>: serves project files for the site preview in the built-in browser;
  *  - /llm/<token>/<provider>/…: pass-through to Pollinations/Copilot that repairs their tool calls (ToolCallFix).
  * Other apps can see localhost too, so everything is locked with a random token.

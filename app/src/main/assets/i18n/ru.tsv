@@ -992,7 +992,6 @@ OpenCode account	Аккаунт OpenCode
 OpenCode documentation	Документация OpenCode
 OpenCode mobile	OpenCode mobile
 OpenCode on it will work from this phone: chats, code and files.	OpenCode на нём будет работать с этого телефона: чаты, код и файлы.
-OpenCode runs on this phone, so it can also act on it: remind you, set an alarm, read or fill the clipboard, take a photo, find where you are, put files into Downloads and show the sites it builds.	OpenCode работает на этом телефоне, поэтому может и действовать на нём: напоминать тебе, ставить будильник, читать или заполнять буфер обмена, фотографировать, определять, где ты находишься, класть файлы в «Загрузки» и показывать сайты, которые он собирает.
 Other providers	Другие провайдеры
 Paste your key	Вставь свой ключ
 Paused	Пауза
@@ -1382,7 +1381,7 @@ Saved as global AGENTS.md — applies to every project.	Сохранено ка�
 Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.	Войди один раз. Потом OpenCode сможет клонировать твои репозитории, редактировать их, коммитить, пушить и открывать pull requests: как ты, без соавторов.
 Tap Open GitHub, paste or type the code there and approve. This screen continues by itself.	Нажми «Открыть GitHub», вставь или введи код там и подтверди. Этот экран продолжится сам.
 This phone doesn't report per-app data usage here.	Этот телефон не показывает здесь трафик по приложениям.
-Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”, “open Telegram”.\n\nCamera, alarm, clipboard, links and other apps work while the app is open: Android doesn't let apps do that from the background.	Попробуй: «напомни через 20 минут размяться», «сфотографируй доску и преврати в заметки», «сохрани отчёт в Загрузки», «открой Telegram».\n\nКамера, будильник, буфер обмена, ссылки и другие приложения работают, пока приложение открыто: Android не разрешает делать это из фона.
+Try: “show a notification that the build is done”, “open github.com in the browser”, “take a photo of the board and turn it into notes”, “save the report to Downloads”, “open Telegram”.\n\nCamera, clipboard, links and other apps work while the app is open: Android doesn't let apps do that from the background.	Попробуй: «покажи уведомление, что сборка готова», «открой github.com в браузере», «сфотографируй доску и преврати в заметки», «сохрани отчёт в Загрузки», «открой Telegram».\n\nКамера, буфер обмена, ссылки и другие приложения работают, пока приложение открыто: Android не разрешает делать это из фона.
 Undone — the file is back as it was	Отменено: файл снова как был
 Desktop	Компьютер
 Crashed	Упал
@@ -2047,7 +2046,6 @@ Android 12+ may kill background child processes. If the server dies when the scr
 Remote devices → Add device\n→ Scan QR code	Удалённые устройства → Добавить устройство\n→ Сканировать QR-код
 Come on in,\nwelcome to my dev environment!	Заходи,\nдобро пожаловать в мою среду разработки!
 $10 / month	$10 в месяц
-Try: “remind me in 20 minutes to stretch”, “take a photo of the board and turn it into notes”, “save the report to Downloads”, “open Telegram”.\n\nCamera, alarm, clipboard, links and other apps work while the app is open: Android doesn't let apps do that from the background.	Попробуй: «напомни через 20 минут размяться», «сфотографируй доску и преврати в заметки», «сохрани отчёт в Загрузки», «открой Telegram».\n\nКамера, будильник, буфер обмена, ссылки и другие приложения работают, пока приложение открыто: Android не разрешает делать это из фона.
 online	онлайн
 Claude or ChatGPT .zip, .skill, SKILL.md	.zip из Claude или ChatGPT, .skill, SKILL.md
 · helps without asking	· помогает без спроса
@@ -2197,7 +2195,6 @@ Compacted conversation	Разговор сжат
 Compacting the conversation…	Сжимаю разговор…
 What the model kept	Что модель сохранила
 OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links, open other apps and show the sites it builds.	OpenCode работает на этом телефоне, поэтому может действовать и на нём: читать и заполнять буфер обмена, делать фото для чата, класть файлы в Загрузки, открывать ссылки, запускать другие приложения и показывать сайты, которые собирает.
-Try: “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, clipboard and links work while the app is open: Android doesn't let apps do that from the background.	Попробуйте: «сфотографируй доску и сделай из неё заметки», «сохрани отчёт в Загрузки».\n\nКамера, буфер обмена и ссылки работают, пока приложение открыто: Android не даёт приложениям делать это в фоне.
 Your year	Ваш год
 Limits and billing	Лимиты и оплата
 App	Приложение

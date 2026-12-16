@@ -84,7 +84,7 @@ fun PhoneToolsScreen(nav: Nav) {
                     }
                 }
                 Txt(
-                    "Try: “remind me in 20 minutes to stretch”, “open github.com in the browser”, “take a photo of the board and turn it into notes”, “save the report to Downloads”, “open Telegram”.\n\nCamera, alarm, clipboard, links and other apps work while the app is open: Android doesn't let apps do that from the background.",
+                    "Try: “show a notification that the build is done”, “open github.com in the browser”, “take a photo of the board and turn it into notes”, “save the report to Downloads”, “open Telegram”.\n\nCamera, clipboard, links and other apps work while the app is open: Android doesn't let apps do that from the background.",
                     Modifier.padding(20.dp), size = 13.sp, color = c.textDim, lineHeight = 19.sp,
                 )
             }
