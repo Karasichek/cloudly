@@ -21,6 +21,9 @@ object Fmt {
         else -> n.toString()
     }
 
+    /** Storage sizes: "310 MB", "1.2 GB". Decimal units, so they match Android's own numbers. */
+    fun mbs(n: Long): String = if (n >= 1_000_000_000) String.format(loc, "%.1f GB", n / 1e9) else "${n / 1_000_000} MB"
+
     /** [p] in percent (0..100). */
     fun percent(p: Double, digits: Int = 0): String = String.format(loc, "%.${digits}f%%", p)
 

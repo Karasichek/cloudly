@@ -52,6 +52,7 @@ import io.github.karasichek.cloudly.ui.Nav
 import io.github.karasichek.cloudly.ui.Route
 import io.github.karasichek.cloudly.ui.components.ChoiceRow
 import io.github.karasichek.cloudly.ui.components.Chip
+import io.github.karasichek.cloudly.ui.components.Fmt
 import io.github.karasichek.cloudly.ui.components.Ico
 import io.github.karasichek.cloudly.ui.components.IconBtn
 import io.github.karasichek.cloudly.ui.components.ModelSheet
@@ -109,7 +110,6 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
         is RuntimeState.Crashed -> "Crashed"
         else -> "Stopped"
     }
-    fun mbs(n: Long) = if (n >= 1_000_000_000) String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9) else "${n / 1_000_000} MB"
     fun bytes(n: Long) = when {
         n >= 1_000_000_000 -> String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9)
         n >= 1_000_000 -> "${n / 1_000_000} MB"
@@ -225,7 +225,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
             }
             SectionLabel("Data")
             SettingsGroup {
-                SettingsRow("Clear cache", subtitle = space?.let { u -> if (u.freeable > 20_000_000) "Free ${mbs(u.freeable)}" else "Already clean" } ?: "Counting…", icon = Ic.Trash, onClick = { measure(); cacheDialog = true })
+                SettingsRow("Clear cache", subtitle = space?.let { u -> if (u.freeable > 20_000_000) "Free ${Fmt.mbs(u.freeable)}" else "Already clean" } ?: "Counting…", icon = Ic.Trash, onClick = { measure(); cacheDialog = true })
                 SettingsRow("Traffic", subtitle = trafficLabel(traffic), icon = Ic.Chart, onClick = { trafficDialog = true; loadTraffic() })
                 SettingsRow("Usage", subtitle = "Tokens and cost", icon = Ic.Dollar, onClick = { nav.push(Route.Usage) })
             }
@@ -265,7 +265,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     if (dialog == "bug") BugDialog { dialog = null }
     if (dialog == "scale") ChoiceDialog("Display size", listOf(Triple("90", "Compact", null), Triple("100", "Default", null), Triple("110", "Large", null), Triple("120", "Extra large", null)), prefs.uiScale, { prefs.uiScale = it }) { dialog = null }
     if (cacheDialog) space?.let { u ->
-        OcDialog("Clear cache", { cacheDialog = false }, if (cleaning) "Clearing…" else "Free ${mbs(u.freeable)}", if (u.freeable <= 0 || cleaning) null else ({
+        OcDialog("Clear cache", { cacheDialog = false }, if (cleaning) "Clearing…" else "Free ${Fmt.mbs(u.freeable)}", if (u.freeable <= 0 || cleaning) null else ({
             cleaning = true
             scope.launch {
                 kotlinx.coroutines.withContext(Dispatchers.IO) { io.github.karasichek.cloudly.runtime.Storage.clean(Graph.runtime.paths) }
@@ -280,7 +280,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 ).filter { it.second > 0 }.forEach { (name, n) ->
                     Row(Modifier.fillMaxWidth()) {
                         Txt(name, size = 15.sp, modifier = Modifier.weight(1f))
-                        Txt(mbs(n), size = 15.sp, color = c.textDim)
+                        Txt(Fmt.mbs(n), size = 15.sp, color = c.textDim)
                     }
                 }
                 Txt("Clearing removes downloaded packages and the previous OpenCode. Chats, projects and settings stay.", size = 14.sp, color = c.textDim, lineHeight = 20.sp)

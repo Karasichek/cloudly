@@ -57,8 +57,7 @@ object AgentSettings {
                 }
             }
         })
-        runCatching { Graph.api.disposeAll() }
-        runCatching { Graph.catalog.refresh() }
+        Graph.catalog.reloadAfterConfigChange()
     }
 }
 

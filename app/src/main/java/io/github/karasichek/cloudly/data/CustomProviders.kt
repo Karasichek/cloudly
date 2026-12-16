@@ -119,8 +119,7 @@ object CustomProviders {
                 }
             }
         })
-        runCatching { Graph.api.disposeAll() }
-        runCatching { Graph.catalog.refresh() }
+        Graph.catalog.reloadAfterConfigChange()
     }
 
     /**
@@ -145,8 +144,7 @@ object CustomProviders {
                 }
             }
         })
-        runCatching { Graph.api.disposeAll() }
-        runCatching { Graph.catalog.refresh() }
+        Graph.catalog.reloadAfterConfigChange()
     }
 
     /**
@@ -210,8 +208,7 @@ object CustomProviders {
         // else the patch is read on the next server start
         Graph.scope.launch {
             kotlinx.coroutines.withTimeoutOrNull(600_000) { Graph.chats.statuses.first { s -> s.values.none { it == "busy" || it == "retry" } } } ?: return@launch
-            runCatching { Graph.api.disposeAll() }
-            runCatching { Graph.catalog.refresh() }
+            Graph.catalog.reloadAfterConfigChange()
         }
     }
 
@@ -219,8 +216,7 @@ object CustomProviders {
     suspend fun remove(id: String) {
         val off = (disabledList() + id).distinct()
         Graph.api.patchGlobalConfig(buildJsonObject { putJsonArray("disabled_providers") { off.forEach { add(JsonPrimitive(it)) } } })
-        runCatching { Graph.api.disposeAll() }
-        runCatching { Graph.catalog.refresh() }
+        Graph.catalog.reloadAfterConfigChange()
     }
 
     /** The providers added here (they carry our mark), switched-off ones left out. */

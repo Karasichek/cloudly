@@ -74,7 +74,7 @@ object FreeModels {
                         .put("gpt-4o-mini-2024-07-18", model("GPT-4o mini", 128000, 16384, true, false, true)), // i18n-ignore
                 ),
         )
-        if (select) finish(COPILOT_ID, COPILOT_DEFAULT) else { runCatching { Graph.api.disposeAll() }; runCatching { Graph.catalog.refresh() }; Vault.save() }
+        if (select) finish(COPILOT_ID, COPILOT_DEFAULT) else { Graph.catalog.reloadAfterConfigChange(); Vault.save() }
         return true
     }
 
@@ -119,8 +119,7 @@ object FreeModels {
     }
 
     private suspend fun finish(providerId: String, modelId: String) {
-        runCatching { Graph.api.disposeAll() }
-        runCatching { Graph.catalog.refresh() }
+        Graph.catalog.reloadAfterConfigChange()
         Graph.prefs.providerId = providerId; Graph.prefs.modelId = modelId; Graph.prefs.variant = ""
         Vault.save()
     }

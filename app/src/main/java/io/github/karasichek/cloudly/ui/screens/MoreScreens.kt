@@ -47,6 +47,7 @@ import io.github.karasichek.cloudly.runtime.RuntimeState
 import io.github.karasichek.cloudly.ui.Nav
 import io.github.karasichek.cloudly.ui.components.tap
 import io.github.karasichek.cloudly.ui.components.Chip
+import io.github.karasichek.cloudly.ui.components.Fmt
 import io.github.karasichek.cloudly.ui.components.IconBtn
 import io.github.karasichek.cloudly.ui.components.OcDialog
 import io.github.karasichek.cloudly.ui.components.OcSheet
@@ -231,7 +232,7 @@ fun ServerScreen(nav: Nav) {
                     }
                 })
                 SettingsRow("Reinstall OpenCode", subtitle = "Downloads the program again. Chats, projects and sign-ins stay", icon = Ic.Refresh, onClick = { reinstall = true })
-                SettingsRow("Space used", subtitle = space?.let { "${mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
+                SettingsRow("Space used", subtitle = space?.let { "${Fmt.mbs(it.total)}" + if (it.freeable > 20_000_000) ", ${Fmt.mbs(it.freeable)} can be freed" else "" } ?: "Counting…", icon = Ic.Server, onClick = { spaceInfo = true }) // i18n-ignore
                 fun install(compilers: Boolean) {
                     val lines = mutableStateListOf<String>(); tools = lines
                     scope.launch {
@@ -262,7 +263,7 @@ fun ServerScreen(nav: Nav) {
     if (showLog) LogSheet(log) { showLog = false }
     tools?.let { lines -> LogSheet(lines, "Installing tools") { tools = null } }
     if (spaceInfo) space?.let { u ->
-        OcDialog("Space used", { spaceInfo = false }, if (cleaning) "Freeing…" else "Free ${mbs(u.freeable)}", if (u.freeable <= 0 || cleaning) null else ({
+        OcDialog("Space used", { spaceInfo = false }, if (cleaning) "Freeing…" else "Free ${Fmt.mbs(u.freeable)}", if (u.freeable <= 0 || cleaning) null else ({
             cleaning = true
             scope.launch {
                 kotlinx.coroutines.withContext(Dispatchers.IO) { io.github.karasichek.cloudly.runtime.Storage.clean(Graph.runtime.paths) }
@@ -277,11 +278,11 @@ fun ServerScreen(nav: Nav) {
                 ).filter { it.second > 0 }.forEach { (name, n) ->
                     Row(Modifier.fillMaxWidth()) {
                         Txt(name, size = 15.sp, modifier = Modifier.weight(1f))
-                        Txt(mbs(n), size = 15.sp, color = Oc.c.textDim)
+                        Txt(Fmt.mbs(n), size = 15.sp, color = Oc.c.textDim)
                     }
                 }
                 if (u.snapshots > 20_000_000) Txt(
-                    if (clearingUndo) "Clearing…" else "Clear undo history (${mbs(u.snapshots)})",
+                    if (clearingUndo) "Clearing…" else "Clear undo history (${Fmt.mbs(u.snapshots)})",
                     Modifier.padding(top = 4.dp).clip(Oc.pill).tap(scale = 1f) {
                         if (!clearingUndo) { clearingUndo = true; scope.launch { Graph.runtime.clearUndoHistory(); measure().join(); clearingUndo = false } }
                     }.padding(vertical = 6.dp),
@@ -476,6 +477,3 @@ fun AboutScreen(nav: Nav) {
         }
     }
 }
-
-/** "310 MB", "1.2 GB". */
-private fun mbs(n: Long) = if (n >= 1_000_000_000) String.format(java.util.Locale.getDefault(), "%.1f GB", n / 1e9) else "${n / 1_000_000} MB"

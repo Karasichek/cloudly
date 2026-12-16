@@ -39,6 +39,12 @@ class Catalog(private val api: OpenCodeApi, private val prefs: Prefs, private va
         ensureSelection()
     }
 
+    /** After a config patch: OpenCode must drop its cache, then the catalogue re-reads providers, agents and commands. */
+    suspend fun reloadAfterConfigChange() {
+        runCatching { api.disposeAll() }
+        runCatching { refresh() }
+    }
+
     private var retrying: kotlinx.coroutines.Job? = null
 
     /** Asks again after 3, 6, 12, 24 and 48 seconds; when it is still empty after that, the list really is empty. */
