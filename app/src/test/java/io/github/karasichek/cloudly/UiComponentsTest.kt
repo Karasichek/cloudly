@@ -4,12 +4,14 @@ import io.github.karasichek.cloudly.data.UsageWindow
 import io.github.karasichek.cloudly.ui.components.Fmt
 import io.github.karasichek.cloudly.ui.components.Greetings
 import io.github.karasichek.cloudly.ui.components.OutFiles
+import io.github.karasichek.cloudly.ui.components.ProviderIcons
 import io.github.karasichek.cloudly.ui.components.SLASH_TOKEN
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Before
@@ -80,5 +82,15 @@ class UiComponentsTest {
         assertEquals(2, lines.size)
         assertTrue(lines.all { it.isNotBlank() && !it.contains("{name}") })
         assertTrue(Greetings.pick("", true).lines()[0].isNotBlank())
+    }
+
+    @Test fun providerIconsResolveKnownIdsAndFallBackForUnknown() {
+        assertEquals("openai", ProviderIcons.resolve("openai"))
+        assertEquals("anthropic", ProviderIcons.resolve("anthropic"))
+        assertEquals("gemini", ProviderIcons.resolve("google"))
+        assertEquals("githubcopilot", ProviderIcons.resolve("github-copilot"))
+        assertEquals("zhipu", ProviderIcons.resolve("zai"))
+        assertEquals("ollama", ProviderIcons.resolve("ollama-home"))
+        assertNull(ProviderIcons.resolve("my-local-server"))
     }
 }

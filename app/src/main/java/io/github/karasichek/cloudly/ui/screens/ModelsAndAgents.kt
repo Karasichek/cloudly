@@ -33,6 +33,7 @@ import io.github.karasichek.cloudly.ui.components.ChoiceRow
 import io.github.karasichek.cloudly.ui.components.Chip
 import io.github.karasichek.cloudly.ui.components.IconBtn
 import io.github.karasichek.cloudly.ui.components.ModelSheet
+import io.github.karasichek.cloudly.ui.components.Monogram
 import io.github.karasichek.cloudly.ui.components.OcSheet
 import io.github.karasichek.cloudly.ui.components.Segmented
 import io.github.karasichek.cloudly.ui.components.SectionLabel
@@ -72,7 +73,7 @@ fun ModelsScreen(nav: Nav) {
             }
             SectionLabel("Available")
             SettingsGroup {
-                providers.forEach { p -> SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", icon = Ic.Server) }
+                providers.forEach { p -> SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { Monogram(p.id, p.name.ifBlank { p.id }) }) }
             }
         }
     }

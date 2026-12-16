@@ -15,11 +15,14 @@ cloudly is licensed under the MIT License (see [LICENSE](LICENSE)). It also cont
 | Red Hat Display Bold | 1.30 | OFL-1.1 | `red_hat_display_bold.otf` | © 2024 The Red Hat Project Authors |
 | JetBrains Mono | 2.211 | OFL-1.1 | `jetbrains_mono.ttf` | © 2020 The JetBrains Mono Project Authors |
 | Chess pieces (celtic set) | — | MIT | `assets/chess/*.png` | © Maurizio Monge; <https://github.com/maurimo/chess-art> (via lichess-org/lila); license text in the APK at `assets/chess/LICENSE.txt` |
+| LobeHub Icons | 1.107.0 (`@lobehub/icons-static-svg`) | MIT | provider marks in `ProviderIcons.kt` | © 2023 LobeHub; <https://github.com/lobehub/lobe-icons> |
 | CA root certificates | 2026-10-20 | MPL-2.0 | `assets/cacert.pem` | Mozilla `certdata.txt`, extracted with `mk-ca-bundle.pl` |
 | AndroidX, Jetpack Compose, Kotlin, kotlinx.coroutines, OkHttp, Coil | see `gradle/libs.versions.toml` | Apache-2.0 | compiled into the APK | respective project authors |
 | ZXing Android Embedded + ZXing Core | 4.3.0 / 3.4.1 | Apache-2.0 | compiled into the APK | © 2012–2022 ZXing authors, Journey Mobile; <https://github.com/journeyapps/zxing-android-embedded> |
 
 Note: the Termux package metadata labels `libtalloc` as GPL-3.0; the talloc library source itself is licensed under LGPL-3.0-or-later, which is the license that applies to the bundled `libtalloc.so`.
+
+The provider logos come from LobeHub Icons and remain trademarks of their respective owners; the app uses them only to identify the providers.
 
 ## Downloaded at runtime (not redistributed in the APK)
 
@@ -55,3 +58,4 @@ talloc is LGPL-3.0-or-later. The exact source is `talloc-2.5.0.tar.gz` from <htt
 - SIL OFL 1.1 (Source Serif 4) — [`docs/licenses/SourceSerif4-OFL.txt`](docs/licenses/SourceSerif4-OFL.txt)
 - SIL OFL 1.1 (Red Hat Display) — [`docs/licenses/RedHatDisplay-OFL.txt`](docs/licenses/RedHatDisplay-OFL.txt)
 - MIT (chess pieces) — [`app/src/main/assets/chess/LICENSE.txt`](app/src/main/assets/chess/LICENSE.txt) (bundled in the APK)
+- MIT (LobeHub Icons) — [`docs/licenses/LobeHubIcons-MIT.txt`](docs/licenses/LobeHubIcons-MIT.txt)

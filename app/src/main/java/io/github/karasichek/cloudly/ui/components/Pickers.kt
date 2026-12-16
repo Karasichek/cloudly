@@ -67,12 +67,21 @@ fun PickerFrame(
 }
 
 @Composable
-fun PickHeader(text: String) {
+fun PickHeader(text: String, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null) {
     val c = Oc.c
     when {
-        Oc.terminal -> Txt(text, Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp), size = 13.sp, color = c.accent, weight = FontWeight.Bold)
-        Oc.desktop -> Txt(text, Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp), size = 12.sp, color = c.textDim, weight = FontWeight.Medium)
-        else -> SectionLabel(text)
+        Oc.terminal -> PickHeaderLine(leading, modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp)) { Txt(text, size = 13.sp, color = c.accent, weight = FontWeight.Bold) }
+        Oc.desktop -> PickHeaderLine(leading, modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp)) { Txt(text, size = 12.sp, color = c.textDim, weight = FontWeight.Medium) }
+        Oc.almost -> PickHeaderLine(leading, modifier.padding(start = 24.dp, top = 28.dp, bottom = 10.dp)) { Txt(text, size = 15.sp, color = c.textDim, weight = FontWeight.Medium) }
+        else -> PickHeaderLine(leading, modifier.padding(start = 20.dp, top = 22.dp, bottom = 10.dp)) { Txt(text, size = 15.sp, color = c.textDim) }
+    }
+}
+
+@Composable
+private fun PickHeaderLine(leading: (@Composable () -> Unit)?, modifier: Modifier, text: @Composable () -> Unit) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (leading != null) { leading(); Spacer(Modifier.width(8.dp)) }
+        text()
     }
 }
 
@@ -165,6 +174,12 @@ private fun SettingsGroupRow(label: String, subtitle: String?, icon: ImageVector
     SettingsRow(label, subtitle = subtitle, icon = icon, chevron = chevron, onClick = onClick)
 }
 
+/** A provider's mark next to its name at the top of a model list; unknown ids fall back to the monogram. */
+@Composable
+fun ProviderHeading(id: String, name: String, modifier: Modifier = Modifier) {
+    PickHeader(name, modifier, leading = { Monogram(id, name, 20.dp) })
+}
+
 /**
  * A provider's header in a model list with a quiet "Hide" at the end: people asked to drop the providers
  * they never use from the top of the menu. The one in use can't be hidden.
@@ -174,7 +189,7 @@ fun ProviderHeader(id: String, name: String, modifier: Modifier = Modifier) {
     val c = Oc.c
     val canHide = id != io.github.karasichek.cloudly.Graph.prefs.providerId
     Row(modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) { PickHeader(name) }
+        ProviderHeading(id, name, Modifier.weight(1f))
         if (canHide) Txt("Hide", Modifier.clip(Oc.pill).tap(scale = 1f) { io.github.karasichek.cloudly.Graph.prefs.hideProvider(id, true) }.padding(horizontal = 10.dp, vertical = 6.dp), size = 13.sp, color = c.textDim)
     }
 }

@@ -37,10 +37,10 @@ import io.github.karasichek.cloudly.ui.Nav
 import io.github.karasichek.cloudly.ui.components.IconBtn
 import io.github.karasichek.cloudly.ui.components.OcDialog
 import io.github.karasichek.cloudly.ui.components.OcTextField
-import io.github.karasichek.cloudly.ui.components.PickHeader
 import io.github.karasichek.cloudly.ui.components.PickRow
 import io.github.karasichek.cloudly.ui.components.PickSearch
 import io.github.karasichek.cloudly.ui.components.PickerFrame
+import io.github.karasichek.cloudly.ui.components.ProviderHeading
 import io.github.karasichek.cloudly.ui.components.SectionLabel
 import io.github.karasichek.cloudly.ui.components.Segmented
 import io.github.karasichek.cloudly.ui.components.SettingsGroup
@@ -267,7 +267,7 @@ internal fun ModelPicker(onDismiss: () -> Unit, allowChatModel: Boolean = false,
             providers.forEach { p ->
                 val ms = p.models.values.filter { query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true) }.sortedBy { it.name }
                 if (ms.isNotEmpty()) {
-                    item(key = "h-${p.id}") { PickHeader(p.name.ifBlank { p.id }) }
+                    item(key = "h-${p.id}") { ProviderHeading(p.id, p.name.ifBlank { p.id }, Modifier.fillMaxWidth()) }
                     items(ms, key = { p.id + "/" + it.id }) { m -> PickRow(m.name.ifBlank { m.id }, { onPick(p.id, m.id) }) }
                 }
             }

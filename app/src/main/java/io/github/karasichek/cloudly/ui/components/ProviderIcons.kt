@@ -54,11 +54,16 @@ object ProviderIcons {
 
     private val cache = HashMap<String, ImageVector?>()
 
+    /** The LobeHub slug for a provider id ("anthropic", "github-copilot", "ollama-home"…), or null when there is no mark. */
+    fun resolve(id: String): String? {
+        val k = id.lowercase()
+        return alias[k] ?: alias.entries.firstOrNull { k.startsWith(it.key + "-") || k.startsWith(it.key + "_") }?.value
+            ?: paths.keys.firstOrNull { it.length >= 5 && k.contains(it) }
+    }
+
     /** The mark for a provider id ("anthropic", "github-copilot", "ollama-home"…), or null. */
     fun of(id: String): ImageVector? = cache.getOrPut(id) {
-        val k = id.lowercase()
-        val name = alias[k] ?: alias.entries.firstOrNull { k.startsWith(it.key + "-") || k.startsWith(it.key + "_") }?.value
-            ?: paths.keys.firstOrNull { it.length >= 5 && k.contains(it) } ?: return@getOrPut null
+        val name = resolve(id) ?: return@getOrPut null
         val ps = paths[name] ?: return@getOrPut null
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             ps.forEach { (d, a) -> addPath(PathParser().parsePathString(d).toNodes(), fill = SolidColor(Color.Black), fillAlpha = a, pathFillType = PathFillType.EvenOdd) }
