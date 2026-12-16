@@ -11,7 +11,11 @@ import io.github.karasichek.cloudly.api.OpenCodeApi
 import io.github.karasichek.cloudly.api.OcJson
 import io.github.karasichek.cloudly.api.bool
 import io.github.karasichek.cloudly.api.str
+import io.github.karasichek.cloudly.data.Attachments
+import io.github.karasichek.cloudly.data.CHAT_DIR
+import io.github.karasichek.cloudly.data.MEMORY_DIR
 import io.github.karasichek.cloudly.data.Prefs
+import io.github.karasichek.cloudly.data.Skills
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +32,28 @@ import java.io.File
 import java.io.IOException
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
+
+/**
+ * Guest directories the app expects from the first session. Memory, attachments, skills and integrations
+ * write here, so the bootstrap creates all of them at once instead of relying on lazy mkdirs.
+ */
+val BOOTSTRAP_DIRS = listOf(
+    CHAT_DIR,
+    MEMORY_DIR,
+    "/root/outbox",
+    Attachments.UPLOADS,
+    "/root/work",
+    "/root/.config/opencode",
+    Skills.DIR,
+    "/root/.config/opencode/skill/cloudly-integrations",
+    "/root/.config/opencode/integrations",
+    "/tmp",
+)
+
+/** Same as [RuntimePaths.host], but pure so the list can be checked without an Android context. */
+fun createGuestDirs(rootfs: File) {
+    for (d in BOOTSTRAP_DIRS) File(rootfs, d.trimStart('/')).mkdirs()
+}
 
 /**
  * Owns the local server: installs the Ubuntu rootfs and OpenCode, runs
@@ -173,20 +199,8 @@ class RuntimeController(
         logLine("opencode: ${out.trim()}")
     }
 
-    fun ensureRootDirs() {
-        for (d in listOf(
-            "/root/chats",
-            "/root/memory",
-            "/root/outbox",
-            "/root/uploads",
-            "/root/work",
-            "/root/.config/opencode",
-            "/root/.config/opencode/skills",
-            "/root/.config/opencode/skill/cloudly-integrations",
-            "/root/.config/opencode/integrations",
-            "/tmp",
-        )) paths.host(d).mkdirs()
-    }
+    /** Creates every directory from [BOOTSTRAP_DIRS]; safe to call again on an existing environment. */
+    fun ensureRootDirs() = createGuestDirs(paths.rootfs)
 
     private fun configureRootfs() {
         fun w(guest: String, text: String) {
@@ -253,6 +267,8 @@ class RuntimeController(
     }
 
     suspend fun supervise() = withContext(Sandbox.dispatcher) {
+        // the server may be started on an environment configured before this list existed
+        ensureRootDirs()
         tidy()
         stopRequested = false
         Storage.slimApt(paths)

@@ -1,9 +1,15 @@
 package io.github.karasichek.cloudly
 
+import io.github.karasichek.cloudly.data.Attachments
+import io.github.karasichek.cloudly.data.CHAT_DIR
+import io.github.karasichek.cloudly.data.MEMORY_DIR
+import io.github.karasichek.cloudly.data.Skills
 import io.github.karasichek.cloudly.data.redactLogLine
+import io.github.karasichek.cloudly.runtime.BOOTSTRAP_DIRS
 import io.github.karasichek.cloudly.runtime.Downloader
 import io.github.karasichek.cloudly.runtime.Storage
 import io.github.karasichek.cloudly.runtime.StorageUse
+import io.github.karasichek.cloudly.runtime.createGuestDirs
 import io.github.karasichek.cloudly.runtime.resolveGuestPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -18,6 +24,20 @@ class RuntimeLayerTest {
         val u = StorageUse(opencode = 100, previous = 20, aptCache = 30, home = 40, system = 10)
         assertEquals(200L, u.total)
         assertEquals(50L, u.freeable)
+    }
+
+    @Test fun bootstrapCreatesEveryGuestDir() {
+        val root = Files.createTempDirectory("oc-bootstrap").toFile()
+        try {
+            createGuestDirs(root)
+            BOOTSTRAP_DIRS.forEach { assertTrue("missing $it", File(root, it.trimStart('/')).isDirectory) }
+            // the data layer writes to these paths: lazy mkdirs must not be their only source
+            listOf(CHAT_DIR, MEMORY_DIR, Attachments.UPLOADS, Skills.DIR).forEach {
+                assertTrue("$it is not bootstrapped", it in BOOTSTRAP_DIRS)
+            }
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test fun sizeCountsRegularFilesWithoutFollowingLinks() {
