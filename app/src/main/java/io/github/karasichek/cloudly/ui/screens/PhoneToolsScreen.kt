@@ -58,7 +58,7 @@ fun PhoneToolsScreen(nav: Nav) {
         TopBar("Phone tools", left = { IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             Txt(
-                "OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links and show the sites it builds.",
+                "OpenCode runs on this phone, so it can also act on it: read or fill the clipboard, take a photo for the chat, put files into Downloads, open links, open other apps and show the sites it builds.",
                 Modifier.padding(horizontal = 20.dp).padding(bottom = 14.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
             )
             SettingsGroup {
@@ -84,7 +84,7 @@ fun PhoneToolsScreen(nav: Nav) {
                     }
                 }
                 Txt(
-                    "Try: “remind me in 20 minutes to stretch”, “open github.com in the browser”, “take a photo of the board and turn it into notes”, “save the report to Downloads”.\n\nCamera, alarm, clipboard and links work while the app is open: Android doesn't let apps do that from the background.",
+                    "Try: “remind me in 20 minutes to stretch”, “open github.com in the browser”, “take a photo of the board and turn it into notes”, “save the report to Downloads”, “open Telegram”.\n\nCamera, alarm, clipboard, links and other apps work while the app is open: Android doesn't let apps do that from the background.",
                     Modifier.padding(20.dp), size = 13.sp, color = c.textDim, lineHeight = 19.sp,
                 )
             }

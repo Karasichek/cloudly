@@ -1,6 +1,7 @@
 package io.github.karasichek.cloudly
 
 import io.github.karasichek.cloudly.api.Session
+import io.github.karasichek.cloudly.data.AppLaunch
 import io.github.karasichek.cloudly.data.Attachments
 import io.github.karasichek.cloudly.data.ChatKind
 import io.github.karasichek.cloudly.data.CHAT_DIR
@@ -213,5 +214,16 @@ class DataLayerTest {
         assertTrue(lines[3].contains("websites"))
         assertTrue(Rewind.warning(risk, editing = true)[0].startsWith("1 message after it"))
         assertTrue(Rewind.warning(Rewind.Risk(0, emptyList(), emptyList(), 0), false).isEmpty())
+    }
+
+    @Test fun appLaunchFindsAndNamesApps() {
+        val apps = listOf(AppLaunch.App("Maps", "com.google.android.apps.maps"), AppLaunch.App("Telegram", "org.telegram.messenger"))
+        assertEquals("org.telegram.messenger.Settings", AppLaunch.className("org.telegram.messenger", ".Settings"))
+        assertEquals("com.android.settings.wifi.WifiSettings", AppLaunch.className("com.android.settings", "com.android.settings.wifi.WifiSettings"))
+        assertEquals("Maps — com.google.android.apps.maps\nTelegram — org.telegram.messenger", AppLaunch.listing(apps))
+        assertTrue(AppLaunch.matches("Telegram", "org.telegram.messenger", " tele "))
+        assertTrue(AppLaunch.matches("Telegram", "org.telegram.messenger", "MESSENGER"))
+        assertTrue(AppLaunch.matches("Maps", "com.google.android.apps.maps", ""))
+        assertFalse(AppLaunch.matches("Maps", "com.google.android.apps.maps", "telegram"))
     }
 }

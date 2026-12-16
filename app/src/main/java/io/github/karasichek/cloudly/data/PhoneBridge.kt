@@ -6,9 +6,11 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -219,7 +221,7 @@ object PhoneBridge {
                 put("protocolVersion", params["protocolVersion"] ?: JsonPrimitive("2025-03-26"))
                 putJsonObject("capabilities") { putJsonObject("tools") { put("listChanged", false) } }
                 putJsonObject("serverInfo") { put("name", "opencode-mobile-phone"); put("version", "1.0") }
-                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links or previewing a site.")
+                put("instructions", "Tools that act on the user's Android phone, which also runs this OpenCode server. Use them when the user asks for something on the phone itself: notifications, the clipboard, photos, saving files to Downloads, opening links, opening other apps or previewing a site.")
             })
             "ping" -> rpcResult(id, JsonObject(emptyMap()))
             "tools/list" -> rpcResult(id, buildJsonObject {
@@ -296,6 +298,12 @@ object PhoneBridge {
                     "Opened in the browser."
                 }
             },
+            Tool("list_apps", "Apps", "List the apps on the phone that can be opened, so you can find the package for launch_app. With query, only apps whose name or package contains it.",
+                schema(emptyList(), "query" to ("string" to "Part of the app name or package, e.g. telegram (optional)"))) { a -> listApps(a.s("query").orEmpty()) },
+            Tool("launch_app", "Open an app", "Open another app or one of its screens (an Android activity) on the phone, the same way the user opens it. Find the package with list_apps. activity is optional (default: the app's main screen) and may start with a dot, like .Settings; data opens that screen with a link.",
+                schema(listOf("package"), "package" to ("string" to "Package name, e.g. org.telegram.messenger"), "activity" to ("string" to "Activity class, e.g. .Settings or com.android.settings.wifi.WifiSettings (optional)"), "data" to ("string" to "URI to open in that activity, e.g. https://… (optional)"))) { a ->
+                launchApp(a.s("package") ?: error("package is required"), a.s("activity"), a.s("data"))
+            },
             Tool("preview", "Preview", "Show a web page you built in the app's preview with live reload: give a local dev server URL (http://localhost:5173) or the absolute path of an .html file.",
                 schema(listOf("target"), "target" to ("string" to "URL or absolute path to an .html file"))) { a ->
                 val t = a.s("target") ?: error("target is required")
@@ -319,6 +327,39 @@ object PhoneBridge {
     }
 
     // ---------- implementations ----------
+
+    private fun listApps(query: String): String {
+        val pm = ctx.packageManager
+        val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .mapNotNull { ri -> ri.activityInfo?.let { AppLaunch.App(it.loadLabel(pm).toString(), it.packageName) } }
+            .distinctBy { it.pkg }
+            .filter { AppLaunch.matches(it.label, it.pkg, query) }
+            .sortedBy { it.label.lowercase() }
+        return if (apps.isEmpty()) "No app matches \"$query\"." else AppLaunch.listing(apps)
+    }
+
+    private suspend fun launchApp(pkg: String, activity: String?, data: String?): String {
+        val pm = ctx.packageManager
+        val cls = activity?.let { AppLaunch.className(pkg, it) }
+        val intent = if (cls != null) Intent().setComponent(ComponentName(pkg, cls)) else
+            pm.getLaunchIntentForPackage(pkg) ?: error("$pkg is not installed or has no main screen; give its activity class")
+        data?.let { intent.action = Intent.ACTION_VIEW; intent.data = Uri.parse(it) }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        needOpen()
+        try {
+            withContext(Dispatchers.Main) { ctx.startActivity(intent) }
+        } catch (_: ActivityNotFoundException) {
+            error("Nothing on the phone opens $pkg${cls?.let { "/$it" }.orEmpty()}.")
+        } catch (_: SecurityException) {
+            error("$pkg does not allow other apps to open that screen.")
+        }
+        return "Opened ${appLabel(pkg)}."
+    }
+
+    private fun appLabel(pkg: String): String {
+        val pm = ctx.packageManager
+        return runCatching { pm.getApplicationInfo(pkg, 0).loadLabel(pm).toString() }.getOrDefault(pkg)
+    }
 
     fun notify(title: String, text: String, id: Int) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
