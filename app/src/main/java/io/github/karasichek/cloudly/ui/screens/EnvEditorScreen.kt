@@ -82,12 +82,8 @@ fun EnvEditorScreen(nav: Nav) {
             if (rt is RuntimeState.Running || rt is RuntimeState.Starting) {
                 Spacer(Modifier.height(12.dp))
                 Pill("Restart the local server", {
-                    Graph.runtime.stopServer()
-                    scope.launch {
-                        kotlinx.coroutines.delay(1200)
-                        Graph.runtime.startServer()
-                        msg = "Restarting…"
-                    }
+                    Graph.runtime.restartServer()
+                    msg = "Restarting…"
                 }, modifier = Modifier.fillMaxWidth(), filled = false)
             }
             Spacer(Modifier.height(16.dp))

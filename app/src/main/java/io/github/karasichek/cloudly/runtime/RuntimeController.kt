@@ -115,7 +115,7 @@ class RuntimeController(
      */
     suspend fun reinstallOpencode() = withContext(Dispatchers.IO) {
         if (installing || !paths.localSupported) return@withContext
-        stopServer()
+        stopServer(byUser = false)
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
         logLine("Reinstalling OpenCode, chats and projects stay") // i18n-ignore
         install()
@@ -125,7 +125,7 @@ class RuntimeController(
     /** Stops the server, deletes the undo history (gigabytes after long tasks), starts it again. Chats stay. */
     suspend fun clearUndoHistory() = withContext(Dispatchers.IO) {
         val was = serverAlive
-        stopServer()
+        stopServer(byUser = false)
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
         Storage.clearSnapshots(paths)
         logLine("Undo history cleared") // i18n-ignore
@@ -422,12 +422,23 @@ class RuntimeController(
         ContextCompat.startForegroundService(app, Intent(app, ServerService::class.java).setAction(ServerService.ACTION_START))
     }
 
-    fun stopServer() {
-        userStopped = true
+    /**
+     * [byUser] is true only when the user asked to stop (the Stop button, the notification): then reopening the
+     * app keeps it stopped. Internal stops (backup, updater, .env) must not set that flag, otherwise a process
+     * that dies in the middle leaves the app stuck on "Tap to start" instead of autostarting.
+     */
+    fun stopServer(byUser: Boolean = true) {
+        if (byUser) userStopped = true
         requestStop()
         app.stopService(Intent(app, ServerService::class.java))
         if (state.value !is RuntimeState.NotInstalled) state.value = RuntimeState.Stopped
         Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped && process == null) runCatching { killStray() } }
+    }
+
+    /** Stop and start again from the app scope: leaving the screen that asked must not cancel the start. */
+    fun restartServer() {
+        stopServer(byUser = false)
+        Graph.scope.launch { delay(1200); startServer() }
     }
 
     /** A long-running process inside Ubuntu (the updater's test server); the caller stops it. */
@@ -502,7 +513,7 @@ class RuntimeController(
         if (resetting) return@withContext
         resetting = true
         try {
-            stopServer()
+            stopServer(byUser = false)
             Vault.save()
             paths.rootfs.deleteRecursively()
             paths.downloads.deleteRecursively()

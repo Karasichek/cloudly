@@ -137,7 +137,7 @@ Readiness is polled through `/global/health` for up to 120 seconds. Once running
 NotInstalled | Installing | InstallFailed | Stopped | Starting | Running(version) | Crashed(message)
 ```
 
-`stopServer()` sets `prefs.serverStoppedByUser = true`; `startServer()` clears it. Keep this behavior when adding another autostart path.
+`stopServer(byUser = true)` sets `prefs.serverStoppedByUser = true`; `startServer()` clears it. Internal stops (backup, updater, `.env` editor) call `stopServer(byUser = false)` so a crash in the middle never leaves autostart disabled; `restartServer()` does stop+start from `Graph.scope`. Keep this behavior when adding another autostart path.
 
 ### proot details
 
