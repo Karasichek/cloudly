@@ -113,6 +113,9 @@ class DataLayerTest {
         assertTrue(Attachments.isTextLike("text/plain", "notes.bin"))
         assertTrue(Attachments.isTextLike("application/octet-stream", "Main.KT"))
         assertFalse(Attachments.isTextLike("image/png", "photo.png"))
+        assertTrue(Attachments.takesImages(null))
+        assertTrue(Attachments.takesImages(true))
+        assertFalse(Attachments.takesImages(false))
         val loc = Locale.getDefault()
         Locale.setDefault(Locale.US)
         try {

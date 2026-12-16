@@ -152,13 +152,19 @@ fun ComposerHost(
     val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
     var plusAfterIme by remember { mutableStateOf(false) }
 
+    // a photo for a model that can't see it is caught here, before the draft goes: the send itself would fail
+    fun addAttachment(a: Attachment) {
+        val sees = Attachments.takesImages(Graph.catalog.model(Graph.prefs.providerId, Graph.prefs.modelId)?.capabilities?.input?.image)
+        if (a.isImage && !sees && Graph.devices.isRemote) Graph.chats.toasts.tryEmit(Attachments.NO_IMAGES)
+        else state.attachments.add(a)
+    }
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(10)) { uris ->
-        uris.forEach { state.attachments.add(Attachments.describe(ctx, it)) }
+        uris.forEach { addAttachment(Attachments.describe(ctx, it)) }
     }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         uris.forEach { u ->
             runCatching { ctx.contentResolver.takePersistableUriPermission(u, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-            state.attachments.add(Attachments.describe(ctx, u))
+            addAttachment(Attachments.describe(ctx, u))
         }
     }
     val mic = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -169,7 +175,7 @@ fun ComposerHost(
     var cameraUri by remember { mutableStateOf<Uri?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val u = cameraUri
-        if (ok && u != null) state.attachments.add(Attachments.describe(ctx, u))
+        if (ok && u != null) addAttachment(Attachments.describe(ctx, u))
     }
     // CAMERA is declared (the QR scanner needs it), and Android then refuses the camera intent until it is granted.
     val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -480,7 +486,7 @@ fun ComposerHost(
             onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
             attached = state.attachments.map { it.uri }.toSet(),
-            onToggle = { u -> state.attachments.firstOrNull { it.uri == u }?.let { state.attachments.remove(it) } ?: state.attachments.add(Attachments.describe(ctx, u)) },
+            onToggle = { u -> state.attachments.firstOrNull { it.uri == u }?.let { state.attachments.remove(it) } ?: addAttachment(Attachments.describe(ctx, u)) },
         )
     }
     var allModels by remember { mutableStateOf(false) }

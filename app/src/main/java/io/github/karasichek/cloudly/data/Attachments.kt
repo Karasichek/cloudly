@@ -27,13 +27,22 @@ object Attachments {
         return Attachment(uri, mime, name)
     }
 
+    const val NO_IMAGES = "The selected model can't see images. Pick a vision model to send a photo."
+
+    /** Whether the model takes pictures; one whose capabilities the server didn't send is given the benefit. */
+    fun takesImages(imageInput: Boolean?) = imageInput != false
+
     /**
      * A prompt part for an attachment. Models only take what they can (images, sometimes PDF);
      * the rest (audio, video, archives, any files) goes onto the environment's disk and the agent is told where.
      */
     fun toParts(ctx: Context, a: Attachment): List<JsonObject> {
         val m = io.github.karasichek.cloudly.Graph.catalog.model(io.github.karasichek.cloudly.Graph.prefs.providerId, io.github.karasichek.cloudly.Graph.prefs.modelId)
-        val inline = (a.isImage && m?.supportsImages != false) || (a.mime == "application/pdf" && m?.capabilities?.input?.pdf == true)
+        val images = takesImages(m?.capabilities?.input?.image)
+        // an image for a model that can't see it: on this phone it still goes to disk for the agent, but on
+        // someone else's computer there is nowhere to put it, so say plainly what is wrong
+        if (a.isImage && !images && io.github.karasichek.cloudly.Graph.devices.isRemote) throw java.io.IOException(NO_IMAGES)
+        val inline = (a.isImage && images) || (a.mime == "application/pdf" && m?.capabilities?.input?.pdf == true)
         if (inline) {
             val (bytes, mime, name) = prepared(ctx, a)
             val part = buildJsonObject {
