@@ -177,13 +177,17 @@ fun ServerScreen(nav: Nav) {
                 Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (rt is RuntimeState.Running || rt is RuntimeState.Starting) SmallButton("Stop", { Graph.runtime.stopServer() }, danger = true)
                     else SmallButton("Start", { Graph.runtime.startServer() }, filled = true)
-                    SmallButton("Restart", { Graph.runtime.stopServer(); scope.launch { kotlinx.coroutines.delay(1200); Graph.runtime.startServer() } })
+                    SmallButton("Restart", { Graph.runtime.restartServer() })
                     SmallButton("Log", { showLog = true })
                 }
             }
             Spacer(Modifier.height(16.dp))
             SettingsGroup {
-                SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { prefs.autoStartServer = it } })
+                SettingsRow("Start with the app", icon = Ic.Zap, trailing = { OcSwitch(prefs.autoStartServer) { on ->
+                    prefs.autoStartServer = on
+                    // turning it on is also a request to have the server running now, even after an old Stop
+                    if (on) Graph.runtime.startServer()
+                } })
                 SettingsRow(".env", subtitle = "Keys and variables for OpenCode and commands", icon = Ic.Key, onClick = { nav.push(io.github.karasichek.cloudly.ui.Route.EnvEditor) })
                 // applies at once while the server runs; under it, what actually holds now (issue #25)
                 val pm = ctx.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager

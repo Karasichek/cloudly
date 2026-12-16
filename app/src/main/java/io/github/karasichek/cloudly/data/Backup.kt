@@ -61,7 +61,7 @@ object Backup {
     /** The server is stopped while archiving: the chat database is SQLite and can't be copied live. */
     private suspend fun <T> withServerStopped(block: suspend () -> T): T {
         val rt = Graph.runtime
-        rt.stopServer()
+        rt.stopServer(byUser = false)
         // the old server loop must finish completely, otherwise it writes "stopped" over the new start
         kotlinx.coroutines.withTimeoutOrNull(20_000) { while (rt.serverAlive) delay(200) }
         delay(800)
@@ -159,7 +159,7 @@ object Backup {
 
     /** A new process with clean settings: reopen the app and end this one. */
     private suspend fun restart(ctx: Context) {
-        Graph.runtime.stopServer()
+        Graph.runtime.stopServer(byUser = false)
         withContext(Dispatchers.Main) {
             ctx.startActivity(Intent.makeRestartActivityTask(android.content.ComponentName(ctx, MainActivity::class.java)))
         }

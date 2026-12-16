@@ -209,7 +209,7 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
 
     /** The server service stopped and its process gone, so the binary can be swapped and started fresh. */
     private suspend fun stopAndWait() {
-        rt.stopServer()
+        rt.stopServer(byUser = false)
         withTimeoutOrNull(15_000) { while (rt.serverAlive) delay(200) }
         delay(1200)
     }
