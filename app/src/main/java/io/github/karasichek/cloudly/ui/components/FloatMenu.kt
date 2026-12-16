@@ -107,9 +107,11 @@ fun Modifier.longPressAnchored(onLong: () -> Unit): Modifier = composed {
 /**
  * A card floating next to what opened it, like the chat's ⋯ menu: the chat shows a little through it.
  * Opens below the anchor, or above when there's no room below; [alignEnd] lines it up with the anchor's right edge.
+ * With [anchorParent] the card is pinned to the layout that holds it (the composer) and follows it when the
+ * keyboard, an attachment or a toast moves that layout, instead of a point remembered at the tap.
  */
 @Composable
-fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = null, anchor: Rect? = null, alignEnd: Boolean = false) {
+fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = null, anchor: Rect? = null, alignEnd: Boolean = false, anchorParent: Boolean = false) {
     val c = Oc.c
     val at = remember { anchor ?: MenuAnchor.take() }
     val gap = with(LocalDensity.current) { 6.dp.roundToPx() }
@@ -121,15 +123,17 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
     val close = { if (!leaving) { leaving = true; shown.targetState = false } }
     androidx.compose.runtime.LaunchedEffect(shown.isIdle, shown.currentState) { if (leaving && shown.isIdle && !shown.currentState) onDismiss() }
     val shape = RoundedCornerShape(28.dp)
-    val place = remember(at) {
+    val place = remember(at, anchorParent) {
         object : PopupPositionProvider {
             override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
-                val a = at ?: return IntOffset((windowSize.width - popupContentSize.width) / 2, (windowSize.height - popupContentSize.height) / 2)
-                val x = (if (alignEnd) a.right.toInt() - popupContentSize.width else a.left.toInt()).coerceIn(edge, (windowSize.width - popupContentSize.width - edge).coerceAtLeast(edge))
-                val below = a.bottom.toInt() + gap
+                // the parent's bounds are re-read on every layout, so the menu stays on the composer when it moves
+                val a = (if (anchorParent) anchorBounds else at?.let { IntRect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt()) })
+                    ?: return IntOffset((windowSize.width - popupContentSize.width) / 2, (windowSize.height - popupContentSize.height) / 2)
+                val x = (if (alignEnd) a.right - popupContentSize.width else a.left).coerceIn(edge, (windowSize.width - popupContentSize.width - edge).coerceAtLeast(edge))
+                val below = a.bottom + gap
                 val up = below + popupContentSize.height > windowSize.height - edge
                 above = up
-                val y = if (up) (a.top.toInt() - gap - popupContentSize.height).coerceAtLeast(edge) else below
+                val y = if (up) (a.top - gap - popupContentSize.height).coerceAtLeast(edge) else below
                 return IntOffset(x, y)
             }
         }

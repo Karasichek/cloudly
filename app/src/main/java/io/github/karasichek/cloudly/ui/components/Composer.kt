@@ -447,6 +447,7 @@ fun ComposerHost(
 
     }
 
+    // pinned to the composer it sits in, so hiding the keyboard or a layout change does not leave it in the air
     if (state.showPlus) FloatMenu({ state.showPlus = false }, listOf(
         FloatItem("Camera", Ic.Camera) { openCamera() },
         FloatItem("Photos", Ic.Image) { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
@@ -454,7 +455,7 @@ fun ComposerHost(
         FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav?.push(Route.Connectors) },
         FloatItem("Skills", Ic.Scroll) { nav?.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
-    ))
+    ), anchorParent = true)
     if (state.showAdd && look.kimiLike) {
         KimiAddPanel(
             onDismiss = { state.showAdd = false },
