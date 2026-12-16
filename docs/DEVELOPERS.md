@@ -202,7 +202,7 @@ Main endpoint groups in `OpenCodeApi.kt`:
 
 `PhoneBridge` listens on `127.0.0.1:4097` (release) or `:4197` (debug):
 
-- `/mcp` — Streamable HTTP MCP server named `phone`: notifications, clipboard read/write, camera, Downloads, links, previews, sharing.
+- `/mcp` — Streamable HTTP MCP server named `phone`: notifications, clipboard read/write, camera, Downloads, links, opening apps, previews, sharing.
 - `/preview/<token>/<path>` — project files for the built-in preview browser.
 - `/llm/<token>/...` — pass-through with `ToolCallFix` for providers with broken tool calls.
 
