@@ -426,24 +426,28 @@ fun AboutScreen(nav: Nav) {
     Column(Modifier.fillMaxSize().screenBackdrop("MoreScreens5")) {
         TopBar("About", left = { IconBtn(Ic.Back, { nav.pop() }) })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
+            SectionLabel("Application")
+            SettingsGroup {
+                SettingsRow("cloudly", subtitle = "v${BuildConfig.VERSION_NAME}", icon = Ic.Info)
+                SettingsRow("Source on GitHub", subtitle = "Karasichek/cloudly", icon = Ic.GitHub, onClick = { open("https://github.com/Karasichek/cloudly") })
+                SettingsRow("cloudly", subtitle = Graph.prefs.petCount.let { "Petted $it ${if (it == "1") "time" else "times"}" }, icon = Ic.Cloud, chevron = true, onClick = { nav.push(io.github.karasichek.cloudly.ui.Route.MascotSettings) })
+            }
             // who made it and where to follow it; a row without a link yet stays hidden
+            SectionLabel("Community and links")
             SettingsGroup {
                 SettingsRow("cloudly on the web", subtitle = "karasichek.github.io", icon = Ic.Globe, onClick = { open(Links.SITE) })
                 SettingsRow("Made by Karasichek", subtitle = "Other apps from the same hands", icon = Ic.Cloud, onClick = { open(Links.PROFILE) })
                 if (Links.TELEGRAM.isNotBlank()) SettingsRow("Telegram channel", subtitle = "BredniTM: news and test builds", icon = Ic.Chat, onClick = { open(Links.TELEGRAM) })
             }
-            Spacer(Modifier.height(16.dp))
+            SectionLabel("OpenCode")
             SettingsGroup {
-                SettingsRow("cloudly", subtitle = "v${BuildConfig.VERSION_NAME}", icon = Ic.Info)
-                SettingsRow("cloudly", subtitle = Graph.prefs.petCount.let { "Petted $it ${if (it == "1") "time" else "times"}" }, icon = Ic.Cloud, chevron = true, onClick = { nav.push(io.github.karasichek.cloudly.ui.Route.MascotSettings) })
-                SettingsRow("Source on GitHub", subtitle = "Karasichek/cloudly", icon = Ic.GitHub, onClick = { open("https://github.com/Karasichek/cloudly") })
                 SettingsRow("OpenCode (in container)", subtitle = Graph.prefs.opencodeVersion.ifBlank { "not installed" }, icon = Ic.Terminal)
                 SettingsRow("OpenCode documentation", icon = Ic.External, onClick = { open("https://opencode.ai/docs") })
                 SettingsRow("OpenCode Go console", icon = Ic.External, onClick = { open("https://opencode.ai/console") })
             }
             // Updates from GitHub releases
             val upd by io.github.karasichek.cloudly.data.Updater.state.collectAsState()
-            Spacer(Modifier.height(16.dp))
+            SectionLabel("Updates")
             SettingsGroup {
                 SettingsRow(
                     "Check for updates", icon = Ic.Download, chevron = true,
@@ -464,6 +468,7 @@ fun AboutScreen(nav: Nav) {
                 SettingsRow("Check automatically", subtitle = "Looks for a new version when the app starts", icon = Ic.Refresh,
                     trailing = { OcSwitch(Graph.prefs.updateAuto) { Graph.prefs.updateAuto = it } })
             }
+            SectionLabel("Legal")
             Txt(
                 "Unofficial client. Bundles proot (GPL-2.0), libtalloc (LGPL-3.0), libandroid-shmem (BSD-3-Clause) and fonts (SIL OFL 1.1); downloads Ubuntu Base 24.04 and OpenCode (MIT) on first run. Third-party notices are in the source repository.",
                 size = 13.sp, color = c.textDim, modifier = Modifier.padding(20.dp), lineHeight = 19.sp,
