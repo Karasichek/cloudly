@@ -22,6 +22,10 @@
 
 > ⚠️ **Release candidate:** проект в активной разработке. Баги и идеи — в [Issues](https://github.com/Karasichek/cloudly/issues).
 
+<p align="center">
+  <img src="docs/screenshots/readme-demo.gif" width="340" alt="cloudly — демо: главный экран, ответ с графиком, провайдеры, навыки, локальный сервер">
+</p>
+
 ## ✨ Возможности
 
 - 💬 **Чат с агентом** — проекты, сессии, live-вывод, работа с файлами прямо с телефона.
