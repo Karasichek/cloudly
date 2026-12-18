@@ -68,10 +68,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Providers with a free tier: sign in with your account on their site, then the key reaches the app by itself. */
-class FreeProvider(val id: String, val title: String, val note: String, val url: String, val keyRegex: Regex?, val where: String)
+class FreeProvider(
+    val id: String, val title: String, val note: String, val url: String, val keyRegex: Regex?, val where: String,
+    heading: String? = null, steps: String? = null, action: String? = null, val hint: String = "",
+) {
+    val heading: String = heading ?: "Sign in with ${this.title} in your browser"
+    val steps: String = steps
+        ?: "1. Sign in on ${this.where}.\n2. Create an API key if you have none.\n3. Tap the key's copy button and come back: the app picks it up on its own."
+    val action: String = action ?: "Open ${this.where}"
+}
 
 val freeProviders = listOf(
-    FreeProvider("github-copilot", "GitHub", "Copilot · free plan", "", null, "GitHub"),
+    FreeProvider(
+        "github-copilot", "GitHub", "Copilot · free plan", "", null, "GitHub",
+        heading = "Enter this code on GitHub",
+        steps = "Tap Open GitHub, paste or type the code there and approve. This screen continues by itself.",
+        action = "Open GitHub",
+        hint = "Free access depends on your Copilot plan; GitHub has a free one.",
+    ),
     FreeProvider("google", "Google", "Gemini · free tier", "https://aistudio.google.com/apikey", Regex("AIza[0-9A-Za-z_\\-]{30,}"), "Google AI Studio"),
     FreeProvider("groq", "Groq", "Fast open models · free tier", "https://console.groq.com/keys", Regex("gsk_[A-Za-z0-9]{30,}"), "Groq Console"),
     FreeProvider("openrouter", "OpenRouter", "Models marked :free", "https://openrouter.ai/settings/keys", Regex("sk-or-[A-Za-z0-9_\\-]{20,}"), "OpenRouter"),
@@ -153,39 +167,35 @@ fun ConnectScreen(providerId: String, nav: Nav) {
                 Spacer(Modifier.width(48.dp))
             }
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Spinner(34.dp)
+                Spacer(Modifier.height(26.dp))
+                Txt(fp.heading, size = 24.sp, weight = FontWeight.Medium, align = TextAlign.Center)
+                Spacer(Modifier.height(16.dp))
+                Txt(fp.steps, size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 25.sp)
+                Spacer(Modifier.height(24.dp))
+                Box(Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { open(if (device) deviceUrl else fp.url) }.padding(horizontal = 22.dp, vertical = 14.dp)) {
+                    Txt(fp.action, size = 16.sp)
+                }
                 if (device) {
-                    Txt("Enter this code on GitHub", size = 24.sp, weight = FontWeight.Medium, align = TextAlign.Center)
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(20.dp))
                     if (code == null) Spinner(34.dp) else {
                         val clip = LocalClipboardManager.current
                         Box(Modifier.clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).tap { clip.setText(AnnotatedString(code!!)); Graph.chats.toasts.tryEmit("Code copied") }.padding(horizontal = 32.dp, vertical = 22.dp)) {
                             Txt(code!!, size = 36.sp, family = Oc.mono, weight = FontWeight.Medium)
                         }
-                        Spacer(Modifier.height(18.dp))
-                        Txt("Tap Open GitHub, paste or type the code there and approve. This screen continues by itself.", size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
-                        Spacer(Modifier.height(18.dp))
-                        Box(Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { open(deviceUrl) }.padding(horizontal = 22.dp, vertical = 14.dp)) { Txt("Open GitHub", size = 16.sp) }
                         Spacer(Modifier.height(20.dp)); Spinner(28.dp)
-                        Spacer(Modifier.height(20.dp))
-                        Txt("Free access depends on your Copilot plan; GitHub has a free one.", size = 14.sp, color = c.textDim, align = TextAlign.Center)
                     }
                 } else {
-                    Spinner(34.dp)
-                    Spacer(Modifier.height(26.dp))
-                    Txt("Sign in with ${fp.title} in your browser", size = 24.sp, weight = FontWeight.Medium, align = TextAlign.Center)
-                    Spacer(Modifier.height(16.dp))
-                    Txt(
-                        "1. Sign in on ${fp.where}.\n2. Create an API key if you have none.\n3. Tap the key's copy button and come back: the app picks it up on its own.",
-                        size = 16.sp, color = c.textDim, lineHeight = 25.sp,
-                    )
                     Spacer(Modifier.height(24.dp))
-                    Box(Modifier.clip(CircleShape).border(1.dp, c.border, CircleShape).tap { open(fp.url) }.padding(horizontal = 22.dp, vertical = 14.dp)) { Txt("Open ${fp.where}", size = 16.sp) }
-                    Spacer(Modifier.height(28.dp))
                     Txt("or paste the key here", size = 14.sp, color = c.textDim)
                     Spacer(Modifier.height(8.dp))
                     OcTextField(manual, { manual = it }, placeholder = "API key", password = true, mono = true)
                     Spacer(Modifier.height(10.dp))
                     Pill("Connect", { acceptKey(manual) }, enabled = manual.length > 12, modifier = Modifier.fillMaxWidth())
+                }
+                if (fp.hint.isNotBlank()) {
+                    Spacer(Modifier.height(20.dp))
+                    Txt(fp.hint, size = 14.sp, color = c.textDim, align = TextAlign.Center)
                 }
             }
         }
