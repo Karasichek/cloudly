@@ -155,7 +155,7 @@ fun HelperClouds(sessionId: String) {
     Row(
         Modifier.fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .clip(Oc.round(28.dp))
+            .clip(Oc.round(20.dp))
             .background(c.surface)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 8.dp, vertical = 6.dp),

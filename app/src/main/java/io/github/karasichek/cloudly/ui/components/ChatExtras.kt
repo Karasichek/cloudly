@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,7 +45,7 @@ fun InterruptedCard(id: String) {
     val ctx = LocalContext.current
     val set by Graph.chats.interrupted.collectAsState()
     if (id !in set) return
-    val shape = RoundedCornerShape(28.dp)
+    val shape = Oc.round(20.dp)
     Column(
         Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(shape).background(c.surface)
             .border(1.dp, c.warn.copy(alpha = 0.5f), shape).padding(16.dp),
@@ -73,7 +72,7 @@ fun InterruptedBanner(onOpen: (String) -> Unit) {
     val ids = set.filter { Graph.chats.session(it) != null }
     if (ids.isEmpty()) return
     Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(CircleShape).background(c.surface).border(1.dp, c.warn.copy(alpha = 0.45f), CircleShape)
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.warn.copy(alpha = 0.45f), Oc.round(20.dp))
             .tap(scale = 0.98f) { onOpen(ids.first()) }.padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -118,7 +117,7 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             shown.forEach { (label, url) ->
                 Row(
-                    Modifier.clip(CircleShape).background(c.bg).border(1.dp, c.border, CircleShape),
+                    Modifier.clip(Oc.round(20.dp)).background(c.bg).border(1.dp, c.border, Oc.round(20.dp)),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(Modifier.tap(scale = 0.97f) { nav.push(Route.Preview(url, id)) }.padding(start = 12.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {

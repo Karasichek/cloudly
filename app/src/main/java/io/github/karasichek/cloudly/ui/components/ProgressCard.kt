@@ -62,7 +62,7 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
     AnimatedVisibility(show, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         val current = steps.firstOrNull { it.status == "in_progress" } ?: steps.firstOrNull { it.status == "pending" }
         val turn by animateFloatAsState(if (open) 0f else -90f, tween(Mo.SMALL, easing = Mo.Out), label = "progressChevron")
-        val shape = Oc.round(16.dp)
+        val shape = Oc.round(20.dp)
         Column(
             Modifier.padding(horizontal = 12.dp, vertical = 3.dp).fillMaxWidth().clip(shape)
                 // solid page colour with a hairline: the reply under it must not show through the steps

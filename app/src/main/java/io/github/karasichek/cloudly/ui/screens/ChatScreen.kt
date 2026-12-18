@@ -516,7 +516,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val myPerm = perms.firstOrNull { it.sessionID == id } ?: perms.firstOrNull { p -> allS[p.sessionID]?.parentID == id }
             val myQuestion = questions.firstOrNull { it.sessionID == id }
             if (io.github.karasichek.cloudly.data.Rewind.undone[id] == true && editing == null) Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Refresh, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -525,7 +525,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             editing?.let {
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Ico(Ic.Edit, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -881,7 +881,7 @@ internal fun ComposerChips(dir: String, git: Boolean, modifier: Modifier = Modif
 private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Row(
-        modifier.clip(Oc.pill).background(c.surface).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier.clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))
