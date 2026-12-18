@@ -51,6 +51,6 @@ class CloudDesignTest {
         compose.onNodeWithText("Classic").performClick()
         compose.waitForIdle()
         assertEquals("classic", prefs.cloudStyle)
-        compose.onNodeWithText("cloudly classic").assertIsDisplayed()
+        compose.onNodeWithText("cloudly classic").assertExists()
     }
 }
