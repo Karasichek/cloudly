@@ -69,8 +69,6 @@ fun GitHubScreen(nav: Nav) {
     val st by GitHub.state.collectAsState()
     var identity by remember { mutableStateOf<Pair<String, String>?>(null) }
     LaunchedEffect(st, prefs.githubLogin) { if (GitHub.signedIn) identity = GitHub.gitIdentity() }
-    val look = Oc.look.id
-    val mono = if (look == "hairline" || look == "terminal") Oc.mono else null
 
     Column(Modifier.fillMaxSize().screenBackdrop("GitHubScreen1")) {
         TopBar("GitHub", left = { IconBtn(Ic.Back, { if (st is GitHub.State.Code) GitHub.cancel(); nav.pop() }) })
@@ -83,7 +81,7 @@ fun GitHubScreen(nav: Nav) {
                 when { st is GitHub.State.Code -> 1; st is GitHub.State.Working -> 2; GitHub.signedIn -> 3; else -> 0 }, label = "gh",
             ) { k ->
                 when (k) {
-                    1 -> CodeStep(ctx, st as? GitHub.State.Code ?: return@AnimatedContent, mono)
+                    1 -> CodeStep(ctx, st as? GitHub.State.Code ?: return@AnimatedContent)
                     2 -> WorkStep(st as? GitHub.State.Working ?: return@AnimatedContent)
                     3 -> Column {
                         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -91,7 +89,7 @@ fun GitHubScreen(nav: Nav) {
                             Spacer(Modifier.width(16.dp))
                             Column {
                                 Txt(prefs.githubName, size = 20.sp, weight = FontWeight.Medium)
-                                Txt("@" + prefs.githubLogin, size = 15.sp, color = c.textDim, family = mono)
+                                Txt("@" + prefs.githubLogin, size = 15.sp, color = c.textDim)
                             }
                         }
                         SettingsGroup {
@@ -109,11 +107,11 @@ fun GitHubScreen(nav: Nav) {
                     }
                     else -> Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(28.dp))
-                        Box(Modifier.size(84.dp).clip(if (look == "terminal") RectangleShape else CircleShape).background(c.surface), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(84.dp).clip(CircleShape).background(c.surface), contentAlignment = Alignment.Center) {
                             Ico(Ic.GitHub, size = 42.dp)
                         }
                         Spacer(Modifier.height(20.dp))
-                        Txt("Connect GitHub", size = 24.sp, weight = FontWeight.Medium, family = mono)
+                        Txt("Connect GitHub", size = 24.sp, weight = FontWeight.Medium)
                         Spacer(Modifier.height(8.dp))
                         Txt(
                             "Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests as you, with no co-authors.",
@@ -138,9 +136,9 @@ private fun copy(ctx: Context, s: String) =
     (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("GitHub code", s))
 
 @Composable
-private fun CodeStep(ctx: Context, st: GitHub.State.Code, mono: androidx.compose.ui.text.font.FontFamily?) {
+private fun CodeStep(ctx: Context, st: GitHub.State.Code) {
     val c = Oc.c
-    val shape = when (Oc.look.id) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(4.dp); else -> Oc.round(28.dp) }
+    val shape = Oc.round(28.dp)
     Column(Modifier.padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(24.dp))
         Txt("Enter this code on GitHub", size = 20.sp, weight = FontWeight.Medium)
@@ -157,7 +155,7 @@ private fun CodeStep(ctx: Context, st: GitHub.State.Code, mono: androidx.compose
         Spacer(Modifier.height(22.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp))
-            Txt("Waiting for you to approve…", size = 14.sp, color = c.textDim, family = mono)
+            Txt("Waiting for you to approve…", size = 14.sp, color = c.textDim, family = Oc.mono)
         }
         Spacer(Modifier.height(16.dp))
         SmallButton("Cancel", { GitHub.cancel() })

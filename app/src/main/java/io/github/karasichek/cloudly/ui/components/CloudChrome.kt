@@ -1,11 +1,11 @@
 package io.github.karasichek.cloudly.ui.components
 
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,150 +69,55 @@ import io.github.karasichek.cloudly.ui.theme.Oc
 import kotlinx.coroutines.launch
 
 /*
- * The Kimi look follows how the Kimi app is built: outlined round buttons in the top bar,
- * the model drops down as a card from the top, "+" opens a sheet with large tiles and section rows,
- * horizontal quick-action chips above the input.
+ * cloudly chrome: outlined round buttons, the model picker card, the "+" panel with large tiles and
+ * section rows, and the new-chat greeting with its pixel cloud.
  */
 
-val isKimi: Boolean @Composable get() = Oc.look.id.kimiLike
-
-/** Inside the top bar: buttons are drawn as outlined circles (only in Kimi). */
 val LocalInTopBar = compositionLocalOf { false }
 
-/** Kimi round button: a dark circle with a thin outline. */
+/** Round outlined button used in the top bar. */
 @Composable
-fun KimiCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = io.github.karasichek.cloudly.ui.theme.iconLabel(icon)) {
+fun CloudCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = io.github.karasichek.cloudly.ui.theme.iconLabel(icon)) {
     val c = Oc.c
-    Box(
-        Modifier.size(size).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap(onClick = onClick)
-            .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
-    ) { TopBarIcon(icon, tint, 22.dp) }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.size(size).semantics { if (contentDescription != null) this.contentDescription = contentDescription },
+        shape = CircleShape,
+        color = c.surfaceHigh,
+        border = BorderStroke(1.dp, c.border),
+    ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { TopBarIcon(icon, tint, 22.dp) } }
 }
 
 /** Model pill in the header: just the model in grey, like "Kimi K2.8 Preview". */
 @Composable
-fun KimiModelPill(onClick: () -> Unit) {
+fun CloudModelPill(onClick: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
-    Row(
-        Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp).clip(CircleShape)
-            .background(if (Oc.almost) Color.Transparent else c.surfaceHigh)
-            .border(1.dp, c.border, CircleShape).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp),
+        shape = CircleShape,
+        color = if (Oc.almost) Color.Transparent else c.surfaceHigh,
+        border = BorderStroke(1.dp, c.border),
     ) {
-        if (prefs.megaEnabled && prefs.megaArmed) {
-            Txt("Deep research", size = 17.sp, maxLines = 1)
-            Spacer(Modifier.width(7.dp))
-            Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
-        } else {
-            Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, maxLines = 1)
-        }
-    }
-}
-
-/**
- * A light blue ball mascot with eyes. Alive: a tap makes it hop and smile,
- * tapping often makes it angry and shake, then it cools down; a long press puts it to sleep until the next touch.
- */
-@Composable
-fun KimiBall(modifier: Modifier, thinking: Boolean = false) {
-    val c = Oc.c
-    val haptic = rememberHaptic()
-    val scope = rememberCoroutineScope()
-    var mood by remember { mutableStateOf(Mood.Idle) }
-    val taps = remember { ArrayDeque<Long>() }
-    var calmJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
-    val squash = remember { Animatable(1f) }
-    val shake = remember { Animatable(0f) }
-    fun calm(ms: Long) { calmJob?.cancel(); calmJob = scope.launch { kotlinx.coroutines.delay(ms); mood = Mood.Idle } }
-
-    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "ball")
-    val blink by t.animateFloat(1f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.keyframes {
-        durationMillis = 4200; 1f at 0; 1f at 3900; 0.15f at 4020; 1f at 4160
-    }), label = "blink")
-    val look by t.animateFloat(-1f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(if (thinking) 1100 else 2800), androidx.compose.animation.core.RepeatMode.Reverse), label = "look")
-    val breath by t.animateFloat(1f, 1.035f, androidx.compose.animation.core.infiniteRepeatable(tween(1600), androidx.compose.animation.core.RepeatMode.Reverse), label = "breath")
-
-    Canvas(
-        modifier
-            .graphicsLayer {
-                val b = if (mood == Mood.Sleep) breath else 1f
-                scaleX = (2f - squash.value) * b; scaleY = squash.value * b
-                translationX = shake.value * size.width
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
-            }
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onLongPress = { haptic(); calmJob?.cancel(); mood = Mood.Sleep },
-                    onTap = {
-                        val now = System.currentTimeMillis()
-                        taps.addLast(now); while (taps.isNotEmpty() && now - taps.first() > 1800) taps.removeFirst()
-                        if (Graph.prefs.haptics) haptic()
-                        if (taps.size >= 5 || mood == Mood.Angry) {
-                            mood = Mood.Angry; calm(2600)
-                            scope.launch {
-                                shake.snapTo(0f)
-                                listOf(0.06f, -0.06f, 0.045f, -0.045f, 0.02f, 0f).forEach { shake.animateTo(it, tween(45)) }
-                            }
-                        } else {
-                            mood = Mood.Happy; calm(1200)
-                        }
-                        scope.launch {
-                            squash.snapTo(0.8f)
-                            squash.animateTo(1f, androidx.compose.animation.core.spring(0.35f, 500f))
-                        }
-                    },
-                )
-            },
-    ) {
-        val r = size.minDimension / 2
-        val cx = size.width / 2; val cy = size.height / 2
-        drawCircle(c.border, r, Offset(cx, cy))
-        drawCircle(c.accent, r * 0.9f, Offset(cx, cy))
-        val ew = r * 0.17f
-        val ey = cy - r * (if (thinking) 0.1f else 0.02f)
-        listOf(-0.22f, 0.22f).forEach { fx ->
-            val ex = cx + r * fx + (if (mood == Mood.Idle) look * r * 0.06f else 0f)
-            when (mood) {
-                // joy: arched "^ ^" eyes
-                Mood.Happy -> drawArc(
-                    Color.White, 205f, 130f, false, Offset(ex - ew * 0.8f, ey - ew * 0.3f), androidx.compose.ui.geometry.Size(ew * 1.6f, ew * 1.6f),
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(ew * 0.6f, cap = androidx.compose.ui.graphics.StrokeCap.Round),
-                )
-                // anger: the top of the eye slants toward the nose
-                Mood.Angry -> {
-                    val eh = r * 0.3f
-                    val inner = if (fx < 0) 1 else -1
-                    val p = androidx.compose.ui.graphics.Path().apply {
-                        moveTo(ex - ew / 2 * inner, ey - eh / 2)
-                        lineTo(ex + ew / 2 * inner, ey - eh / 2 + eh * 0.38f)
-                        lineTo(ex + ew / 2 * inner, ey + eh / 2 - ew / 2)
-                        quadraticTo(ex + ew / 2 * inner, ey + eh / 2, ex, ey + eh / 2)
-                        quadraticTo(ex - ew / 2 * inner, ey + eh / 2, ex - ew / 2 * inner, ey + eh / 2 - ew / 2)
-                        close()
-                    }
-                    drawPath(p, Color.White)
-                }
-                // sleep: closed eyes as dashes
-                Mood.Sleep -> drawLine(Color.White, Offset(ex - ew * 0.8f, ey + ew), Offset(ex + ew * 0.8f, ey + ew), ew * 0.6f, androidx.compose.ui.graphics.StrokeCap.Round)
-                Mood.Idle -> {
-                    val eh = r * 0.34f * blink
-                    drawRoundRect(Color.White, Offset(ex - ew / 2, ey - eh / 2), androidx.compose.ui.geometry.Size(ew, eh), androidx.compose.ui.geometry.CornerRadius(ew / 2))
-                }
+        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (prefs.megaEnabled && prefs.megaArmed) {
+                Txt("Deep research", size = 17.sp, maxLines = 1)
+                Spacer(Modifier.width(7.dp))
+                Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
+            } else {
+                Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, maxLines = 1)
             }
         }
     }
 }
-
-private enum class Mood { Idle, Happy, Angry, Sleep }
 
 // ---------- model picker: a card drops from the top ----------
 
 @Composable
-fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
+fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
@@ -267,7 +173,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                         (androidx.compose.animation.slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 3 * dir } + androidx.compose.animation.fadeOut(tween(140)))
                 }) { pg ->
                     Column {
-                        if (pg != "main") KimiBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; "team" -> "Sub-agents"; else -> "More models" }) { page = "main" }
+                        if (pg != "main") PanelBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; "team" -> "Sub-agents"; else -> "More models" }) { page = "main" }
                         when (pg) {
                             "team" -> Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { io.github.karasichek.cloudly.ui.screens.TeamPanel(onAll = onTeam, onCreated = onDismiss) }
                             "effort" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
@@ -278,7 +184,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 val list = agents.filter { it.mode != "subagent" && !it.hidden }.map { it.name to it.description }
                                     .ifEmpty { listOf("build" to "Makes changes and runs commands", "plan" to "Reads and plans, doesn't change files") }
                                 list.forEach { (name, desc) ->
-                                    KimiPanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) {
+                                    PanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) {
                                         prefs.agent = name
                                         scope.launch { runCatching { Graph.api.patchConfig(kotlinx.serialization.json.buildJsonObject { put("default_agent", kotlinx.serialization.json.JsonPrimitive(name)) }) } }
                                         page = "main"
@@ -296,7 +202,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                             item(key = "h-${p.id}") { ProviderHeader(p.id, p.name.ifBlank { p.id }, Modifier.padding(start = 12.dp)) }
                                             items(ms.size, key = { p.id + "/" + ms[it].id }) { k ->
                                                 val m = ms[k]
-                                                KimiPanelRow(m.name.ifBlank { m.id }, describe(m), prefs.providerId == p.id && prefs.modelId == m.id) { pickModel(p.id, m); onDismiss() }
+                                                PanelRow(m.name.ifBlank { m.id }, describe(m), prefs.providerId == p.id && prefs.modelId == m.id) { pickModel(p.id, m); onDismiss() }
                                             }
                                         }
                                     }
@@ -309,28 +215,28 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                 if (featured.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
                                 featured.forEach { (pid, m) ->
                                     val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
-                                    KimiPanelRow(m.name.ifBlank { m.id }, describe(m), sel) {
+                                    PanelRow(m.name.ifBlank { m.id }, describe(m), sel) {
                                         pickModel(pid, m)
                                         onDismiss()
                                     }
                                 }
                                 // saved setups: one tap switches model, agent and permission mode together
                                 io.github.karasichek.cloudly.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
-                                    KimiDivider()
-                                    list.forEach { pr -> KimiPanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), !prefs.megaArmed && io.github.karasichek.cloudly.data.Profiles.isCurrent(pr)) { prefs.megaArmed = false; io.github.karasichek.cloudly.data.Profiles.apply(pr); onDismiss() } } // i18n-ignore
+                                    PanelDivider()
+                                    list.forEach { pr -> PanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), !prefs.megaArmed && io.github.karasichek.cloudly.data.Profiles.isCurrent(pr)) { prefs.megaArmed = false; io.github.karasichek.cloudly.data.Profiles.apply(pr); onDismiss() } } // i18n-ignore
                                 }
                                 if (prefs.megaEnabled) {
-                                    KimiDivider()
-                                    KimiPanelRow("Deep research  beta", "Searches the web for a long time, up to your limits", prefs.megaArmed) { prefs.megaArmed = true; onDismiss() }
+                                    PanelDivider()
+                                    PanelRow("Deep research  beta", "Searches the web for a long time, up to your limits", prefs.megaArmed) { prefs.megaArmed = true; onDismiss() }
                                 }
-                                KimiDivider()
-                                KimiNavRow("More models", null) { page = "all" }
-                                KimiDivider()
-                                KimiNavRow("Sub-agents", teamLabel()) { page = "team" }; KimiDivider()
+                                PanelDivider()
+                                PanelNavRow("More models", null) { page = "all" }
+                                PanelDivider()
+                                PanelNavRow("Sub-agents", teamLabel()) { page = "team" }; PanelDivider()
                                 if (current != null && (current.variantNames.isNotEmpty() || current.reasoning))
-                                    KimiNavRow("Reasoning level", io.github.karasichek.cloudly.data.Levels.title(prefs.variant)) { drop = "effort" }
-                                if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) KimiDivider()
-                                KimiNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
+                                    PanelNavRow("Reasoning level", io.github.karasichek.cloudly.data.Levels.title(prefs.variant)) { drop = "effort" }
+                                if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) PanelDivider()
+                                PanelNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
                             }
                             // a tap on the dimmed list closes the choice
                             if (drop != null) Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null) { drop = null })
@@ -356,14 +262,14 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
                                         Txt(if (effort) io.github.karasichek.cloudly.data.Levels.title(prefs.variant) else prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
                                         Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 20.dp)
                                     }
-                                    KimiDivider()
+                                    PanelDivider()
                                     // the choices scroll: with five levels and Auto they ran past the panel and the last
                                     // ones (xhigh, max) were cut off
                                     Column(Modifier.heightIn(max = if (effort) 460.dp else 300.dp).verticalScroll(rememberScrollState())) {
                                         if (effort) {
                                             EffortMenu(onPicked = { drop = null }, pad = 28.dp) { if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
                                         } else agentList.forEach { (name, desc) ->
-                                            KimiPanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
+                                            PanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
                                         }
                                     }
                                 }
@@ -379,7 +285,7 @@ fun KimiModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Uni
 
 /** "Back" row on a nested panel page. */
 @Composable
-private fun KimiBackRow(title: String, onBack: () -> Unit) {
+private fun PanelBackRow(title: String, onBack: () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().tap(scale = 1f, onClick = onBack).padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Ico(Ic.Back, tint = c.text, size = 22.dp)
@@ -399,7 +305,7 @@ private fun describe(m: ModelInfo): String = buildList {
 }.joinToString(" · ").replaceFirstChar { it.uppercase() }
 
 @Composable
-private fun KimiPanelRow(title: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
+private fun PanelRow(title: String, sub: String?, selected: Boolean, onClick: () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).padding(horizontal = 28.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
@@ -469,7 +375,7 @@ private fun Flake(modifier: Modifier) {
 }
 
 @Composable
-private fun KimiNavRow(title: String, value: String?, onClick: () -> Unit) {
+private fun PanelNavRow(title: String, value: String?, onClick: () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().tap(scale = 1f, onClick = onClick).padding(horizontal = 28.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(title, Modifier.weight(1f), size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
@@ -480,38 +386,31 @@ private fun KimiNavRow(title: String, value: String?, onClick: () -> Unit) {
 }
 
 @Composable
-private fun KimiDivider() = Box(Modifier.padding(horizontal = 28.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(Oc.c.text.copy(alpha = 0.1f)))
+private fun PanelDivider() = Box(Modifier.padding(horizontal = 28.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(Oc.c.text.copy(alpha = 0.1f)))
 
 @Composable
-fun KimiHero(code: Boolean, typing: Boolean = false, onMore: () -> Unit) {
+fun CloudHero(code: Boolean, typing: Boolean = false) {
     val c = Oc.c
     val name = Graph.prefs.userName.trim().substringBefore(' ')
     Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (Oc.look.id == "cloud") { if (Graph.prefs.mascotOn) PixelCloud(Modifier.size(width = 124.dp, height = 84.dp), watching = typing) }
-        else KimiBall(Modifier.size(88.dp))
+        if (Graph.prefs.mascotOn) PixelCloud(Modifier.size(width = 124.dp, height = 84.dp), watching = typing)
         Spacer(Modifier.height(22.dp))
-        // cloudly: a new greeting every time
-        val cloud = Oc.look.id == "cloud"
-        val hello = remember(code, cloud) { if (cloud) Greetings.pick(name, code) else null }
-        val fallback = (if (name.isBlank()) io.github.karasichek.cloudly.data.I18n.t("Hi.") else io.github.karasichek.cloudly.data.I18n.t("Hi, {name}.").replace("{name}", name)) +
-            "\n" + io.github.karasichek.cloudly.data.I18n.t(if (code) "What are we building today?" else "What shall we do today?")
+        // a new greeting every time
+        val hello = remember(code) { Greetings.pick(name, code) }
         Txt(
-            hello ?: fallback, raw = hello != null,
+            hello, raw = true,
             size = 26.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, align = TextAlign.Center, lineHeight = 34.sp,
         )
         Spacer(Modifier.height(18.dp))
-        if (Oc.look.id != "cloud") Box(Modifier.clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.96f, onClick = onMore).height(48.dp).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-            Txt("More models", size = 16.sp, color = c.accent, weight = FontWeight.SemiBold)
-        }
     }
 }
 
 /**
- * "Add to session" in the cloudly and Kimi looks: the same floating panel as the model picker, only
- * rising from the input instead of dropping from the top bar, with the same pages sliding in and out.
+ * "Add to session": the same floating panel as the model picker, only rising from the input instead
+ * of dropping from the top bar, with the same pages sliding in and out.
  */
 @Composable
-fun KimiAddPanel(
+fun CloudAddPanel(
     onDismiss: () -> Unit,
     sessionId: String?,
     nav: Nav?,
@@ -550,13 +449,13 @@ fun KimiAddPanel(
                     Column(Modifier.heightIn(max = 620.dp).verticalScroll(rememberScrollState())) {
                         when (pg) {
                             "perm" -> {
-                                KimiBackRow("Permission") { page = "main" }
+                                PanelBackRow("Permission") { page = "main" }
                                 listOf(
                                     Triple("ask", "Ask", "Confirm every file edit and command"),
                                     Triple("edits", "Auto-edit", "Edit files freely, ask before commands and web"),
                                     Triple("auto", "Auto", "Run everything without asking"),
                                 ).forEach { (k, l, d) ->
-                                    KimiPanelRow(l, d, prefs.permissionMode == k) {
+                                    PanelRow(l, d, prefs.permissionMode == k) {
                                         prefs.permissionMode = k
                                         if (sessionId != null) scope.launch {
                                             runCatching {
@@ -569,9 +468,9 @@ fun KimiAddPanel(
                                 }
                             }
                             "agent" -> {
-                                KimiBackRow("Agent") { page = "main" }
+                                PanelBackRow("Agent") { page = "main" }
                                 agents.filter { it.mode != "subagent" && !it.hidden }.ifEmpty { agents }.forEach { a ->
-                                    KimiPanelRow(a.name.replaceFirstChar { it.uppercase() }, a.description, prefs.agent == a.name) { prefs.agent = a.name; page = "main" }
+                                    PanelRow(a.name.replaceFirstChar { it.uppercase() }, a.description, prefs.agent == a.name) { prefs.agent = a.name; page = "main" }
                                 }
                             }
                             else -> {
@@ -582,22 +481,22 @@ fun KimiAddPanel(
                                         AddTile("Photos", Ic.Image, Modifier.weight(1f)) { go(onPhotos) }
                                         AddTile("Files", Ic.FileUp, Modifier.weight(1f)) { go(onFiles) }
                                     }
-                                    KimiDivider()
+                                    PanelDivider()
                                 }
                                 // no Agent and Plan mode rows: build and plan switch from the top of the chat
-                                KimiNavRow("Permission", permLabel[prefs.permissionMode]) { page = "perm" }
-                                KimiDivider()
-                                KimiNavRow("Sub-agents", teamLabel()) { go { nav?.push(Route.Team) } }
+                                PanelNavRow("Permission", permLabel[prefs.permissionMode]) { page = "perm" }
+                                PanelDivider()
+                                PanelNavRow("Sub-agents", teamLabel()) { go { nav?.push(Route.Team) } }
                                 if (!fromMenu) {
-                                    KimiNavRow("Connectors", null) { go { nav?.push(Route.Connectors) } }
-                                    KimiNavRow("Skills", null) { go { nav?.push(Route.Skills) } }
+                                    PanelNavRow("Connectors", null) { go { nav?.push(Route.Connectors) } }
+                                    PanelNavRow("Skills", null) { go { nav?.push(Route.Skills) } }
                                 }
-                                KimiNavRow("Scheduled", null) { go { nav?.root(Route.Scheduled) } }
-                                KimiNavRow("Devices", null) { go { nav?.push(Route.Code) } }
-                                if (onVoice != null) KimiNavRow("Call", null) { go(onVoice) }
-                                KimiDivider()
-                                KimiToggleRow("Memory", prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); io.github.karasichek.cloudly.data.Memory.sync() }
-                                if (sessionId != null && prefs.memoryEnabled) KimiToggleRow("Memory in this chat", memHere) { memHere = it; Graph.chats.setChatMemory(sessionId, it) }
+                                PanelNavRow("Scheduled", null) { go { nav?.root(Route.Scheduled) } }
+                                PanelNavRow("Devices", null) { go { nav?.push(Route.Code) } }
+                                if (onVoice != null) PanelNavRow("Call", null) { go(onVoice) }
+                                PanelDivider()
+                                PanelToggleRow("Memory", prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); io.github.karasichek.cloudly.data.Memory.sync() }
+                                if (sessionId != null && prefs.memoryEnabled) PanelToggleRow("Memory in this chat", memHere) { memHere = it; Graph.chats.setChatMemory(sessionId, it) }
                             }
                         }
                     }
@@ -621,7 +520,7 @@ private fun AddTile(label: String, icon: ImageVector, modifier: Modifier, onClic
 }
 
 @Composable
-private fun KimiToggleRow(title: String, on: Boolean, onChange: (Boolean) -> Unit) {
+private fun PanelToggleRow(title: String, on: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().tap(scale = 1f) { onChange(!on) }.padding(horizontal = 28.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(title, Modifier.weight(1f), size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
         OcSwitch(on, onChange)

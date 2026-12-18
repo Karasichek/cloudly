@@ -2,7 +2,6 @@ package io.github.karasichek.cloudly.ui.components
 
 import io.github.karasichek.cloudly.ui.theme.Mo
 
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -73,40 +72,26 @@ import io.github.karasichek.cloudly.ui.theme.lookBackdrop
 /*
  * Usage ring in the top bar, like in Claude Code: fills by the 5-hour limit.
  * Tap for a menu: 5 h / week / month limits, what fills the chat context and how much was spent.
- * Each look has its own styling: terminal as text, Hairline with lines, Notebook with a pen, Kimi with rings.
+ * Three rings side by side (5 h, week, month), then context and chat stats.
  */
 
 @Composable
 fun UsageRing(chat: Chat?, nav: Nav) {
     val c = Oc.c
-    val look = Oc.look.id
     val snap by Graph.usage.snapshot.collectAsState()
     var open by remember { mutableStateOf(false) }
     val f = snap.fiveHour.fraction.toFloat()
     val col = levelColor(f, ringColor())
     val onClick = { Graph.usage.recompute(); open = true }
-    when (look) {
-        "terminal" -> Box(Modifier.height(44.dp).clip(RoundedCornerShape(4.dp)).tap(onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-            Txt("[${(f * 100).toInt()}%]", size = 14.sp, family = Oc.mono, color = col)
-        }
-        "kimi", "cloud" -> Box(
-            Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) { Ring(f, col, Modifier.size(22.dp), 3.dp) }
-        else -> Box(Modifier.size(44.dp).clip(CircleShape).tap(onClick = onClick), contentAlignment = Alignment.Center) {
-            Ring(f, col, Modifier.size(if (look == "hairline") 20.dp else 22.dp), if (look == "hairline") 1.5.dp else 2.5.dp, square = look == "hairline")
-        }
-    }
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Ring(f, col, Modifier.size(22.dp), 3.dp) }
     if (open) UsagePanel(chat, nav) { open = false }
 }
 
 @Composable
-private fun ringColor(): Color = when (Oc.look.id) {
-    "desktop" -> Color(0xFF3B82F6)
-    "chatgpt" -> Oc.c.text
-    "terminal" -> Oc.c.link
-    else -> Oc.c.accent
-}
+private fun ringColor(): Color = Oc.c.accent
 
 @Composable
 private fun levelColor(f: Float, normal: Color) = when {
@@ -115,32 +100,17 @@ private fun levelColor(f: Float, normal: Color) = when {
     else -> normal
 }
 
-/** Progress ring. In Hairline, a square frame traced clockwise. */
+/** Progress ring with a dot where the ring starts, so an empty ring still reads as a meter. */
 @Composable
-private fun Ring(target: Float, color: Color, modifier: Modifier, stroke: Dp, square: Boolean = false) {
+private fun Ring(target: Float, color: Color, modifier: Modifier, stroke: Dp) {
     val track = Oc.c.text.copy(alpha = 0.12f)
     val fa = androidx.compose.animation.core.animateFloatAsState(target, androidx.compose.animation.core.tween(400), label = "ring")
-    // cloudly: a dot where the ring starts, so an empty ring still reads as a meter and not a blank circle
-    val startDot = Oc.look.id == "cloud"
     Canvas(modifier) {
         val f = fa.value
         val w = stroke.toPx()
-        if (square) {
-            drawRect(track, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), style = Stroke(w))
-            // perimeter trace: top → right → bottom → left
-            val side = size.width - w; var left = f * 4 * side
-            val pts = listOf(Offset(w / 2, w / 2), Offset(size.width - w / 2, w / 2), Offset(size.width - w / 2, size.height - w / 2), Offset(w / 2, size.height - w / 2), Offset(w / 2, w / 2))
-            for (i in 0 until 4) {
-                if (left <= 0) break
-                val a = pts[i]; val b = pts[i + 1]; val k = (left / side).coerceAtMost(1f)
-                drawLine(color, a, Offset(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k), w)
-                left -= side
-            }
-        } else {
-            drawCircle(track, size.minDimension / 2 - w / 2, style = Stroke(w))
-            if (startDot && f <= 0.03f) drawCircle(color, w / 2, Offset(size.width / 2, w / 2))
-            if (f > 0.004f) drawArc(color, -90f, 360f * f.coerceAtMost(1f), false, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), style = Stroke(w, cap = StrokeCap.Round))
-        }
+        drawCircle(track, size.minDimension / 2 - w / 2, style = Stroke(w))
+        if (f <= 0.03f) drawCircle(color, w / 2, Offset(size.width / 2, w / 2))
+        if (f > 0.004f) drawArc(color, -90f, 360f * f.coerceAtMost(1f), false, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), style = Stroke(w, cap = StrokeCap.Round))
     }
 }
 
@@ -157,12 +127,11 @@ private fun resets(w: UsageWindow): String {
     return "Resets " + java.text.SimpleDateFormat(if (soon) "'at' h:mm a" else "EEE h:mm a", java.util.Locale.ENGLISH).format(java.util.Date(at)) // i18n-ignore
 }
 
-/** Colors of the context slices: flat, no glow. */
+/** Colors of the context slices: flat, no glow; every slice its own hue and brightness, so neighbors differ even without color vision. */
 @Composable
 private fun partColor(key: String): Color {
     val c = Oc.c
-    // cloudly: every slice its own hue and brightness, so neighbors differ even without color vision
-    if (Oc.look.id == "cloud") return when (key) {
+    return when (key) {
         "prompt" -> c.textDim
         "tools" -> if (c.isDark) Color(0xFF4F7CC2) else Color(0xFF5B8BD6)
         "mcp" -> if (c.isDark) Color(0xFF3FA796) else Color(0xFF2E9484)
@@ -172,41 +141,16 @@ private fun partColor(key: String): Color {
         "buffer" -> c.textDim.copy(alpha = 0.35f)
         else -> c.textDim.copy(alpha = 0.5f)
     }
-    return when (key) {
-        "prompt" -> c.textDim
-        "tools" -> Color(0xFF6E8FB5)
-        "mcp" -> Color(0xFF4FB3A9)
-        "skills" -> Color(0xFFE0A84F)
-        "memory" -> Color(0xFFD97757)
-        "messages" -> if (Oc.look.id == "chatgpt") Color(0xFF8E7CF0) else c.accent
-        "buffer" -> c.textDim.copy(alpha = 0.35f)
-        else -> c.textDim.copy(alpha = 0.5f)
-    }
-}
-
-/** Menu typography for the look. */
-private class PanelFonts(val title: FontFamily?, val label: FontFamily?, val upper: Boolean, val italic: Boolean)
-
-@Composable
-private fun fonts(): PanelFonts = when (Oc.look.id) {
-    "terminal" -> PanelFonts(Oc.mono, Oc.mono, false, false)
-    "hairline" -> PanelFonts(Oc.label, Oc.label, true, false)
-    "notebook" -> PanelFonts(Oc.reply, Oc.reply, false, true)
-    "claude" -> PanelFonts(Oc.heading, null, false, false)
-    else -> PanelFonts(null, null, false, false)
 }
 
 @Composable
 private fun Label(text: String, modifier: Modifier = Modifier, size: TextUnit = 15.sp, color: Color = Oc.c.text, weight: FontWeight? = null, align: TextAlign? = null) {
-    val f = fonts()
-    if (f.italic) androidx.compose.material3.Text(io.github.karasichek.cloudly.data.I18n.t(text), modifier, color = color, fontSize = size, fontFamily = f.label, fontStyle = FontStyle.Italic, textAlign = align, maxLines = 1)
-    else Txt(if (f.upper) io.github.karasichek.cloudly.data.I18n.t(text).uppercase() else text, modifier, size = if (f.upper) (size.value - 3).sp else size, color = color, weight = weight, family = f.label, maxLines = 1, align = align)
+    Txt(text, modifier, size = size, color = color, weight = weight, maxLines = 1, align = align)
 }
 
 @Composable
 private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
     val c = Oc.c
-    val look = Oc.look.id
     val prefs = Graph.prefs
     val snap by Graph.usage.snapshot.collectAsState()
     var ctx by remember { mutableStateOf<ContextInfo?>(null) }
@@ -232,16 +176,9 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
         Triple("Monthly", "Monthly", snap.month),
     )
 
-    val shape: Shape = when (look) {
-        "terminal" -> RectangleShape
-        "desktop" -> RoundedCornerShape(12.dp)
-        "chatgpt" -> RoundedCornerShape(28.dp)
-        "kimi", "cloud" -> RoundedCornerShape(if (Oc.almost) 16.dp else 28.dp)
-        else -> RoundedCornerShape(16.dp)
-    }
+    val shape: Shape = RoundedCornerShape(if (Oc.almost) 16.dp else 28.dp)
     // new cloudly design: a paper sheet with a 1px line, like the settings groups
-    val bg = when { Oc.almost -> c.surface; look == "terminal" -> c.bg; look == "chatgpt" || look == "kimi" || look == "cloud" -> c.surfaceHigh; else -> c.surface }
-    val border = look !in setOf("chatgpt", "messenger", "cards")
+    val bg = if (Oc.almost) c.surface else c.surfaceHigh
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f * enter.value)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)) {
@@ -249,39 +186,29 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 62.dp, start = 10.dp, end = 10.dp).widthIn(max = 440.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -16.dp.toPx() }
                     .clip(shape).background(bg)
-                    .then(if (border) Modifier.border(1.dp, c.border, shape) else Modifier)
-                    .then(if (look == "notebook") Modifier.lookBackdrop() else Modifier)
+                    .border(1.dp, c.border, shape)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .heightIn(max = 660.dp).verticalScroll(rememberScrollState())
-                    .padding(if (look == "cards") 0.dp else 18.dp),
-                verticalArrangement = Arrangement.spacedBy(if (look == "cards") 8.dp else 0.dp),
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                Section(look) {
+                Column(Modifier.fillMaxWidth()) {
                     // header
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        when (look) {
-                            "terminal" -> Txt("$ usage --limits", Modifier.weight(1f), size = 13.sp, family = Oc.mono, color = c.textDim) // i18n-ignore
-                            "kimi", "cloud" -> Txt("Usage", Modifier.weight(1f), size = 20.sp, weight = FontWeight.SemiBold)
-                            "notebook" -> androidx.compose.material3.Text(io.github.karasichek.cloudly.data.I18n.t("Usage so far"), Modifier.weight(1f), fontSize = 20.sp, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, color = c.text)
-                            "claude" -> Heading("Usage", Modifier.weight(1f), size = 20.sp)
-                            else -> Label("Plan usage limits · $plan", Modifier.weight(1f), size = 14.sp, color = c.textDim)
-                        }
-                        Label(if (look == "terminal") "all →" else "See all →", Modifier.clip(CircleShape).tap { onDismiss(); nav.push(Route.Usage) }.padding(6.dp), size = 14.sp)
+                        Txt("Usage", Modifier.weight(1f), size = 20.sp, weight = FontWeight.SemiBold)
+                        Label("See all →", Modifier.clip(CircleShape).tap { onDismiss(); nav.push(Route.Usage) }.padding(6.dp), size = 14.sp)
                     }
-                    if (look.kimiLike || look == "claude" || look == "notebook") Label(plan, size = 13.sp, color = c.textDim)
+                    Label(plan, size = 13.sp, color = c.textDim)
                     Spacer(Modifier.height(14.dp))
-                    if (look.kimiLike) Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                        windows.forEach { (short, _, w) -> KimiLimit(short, w, Modifier.weight(1f)) }
-                    } else windows.forEachIndexed { i, (_, label, w) ->
-                        if (i > 0) Spacer(Modifier.height(14.dp))
-                        LimitRow(label, w)
+                    Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                        windows.forEach { (short, _, w) -> LimitRing(short, w, Modifier.weight(1f)) }
                     }
                 }
-                if (look != "cards") Divider(look)
-                Section(look) { ContextBlock(chat, ctx) }
+                PanelDivider()
+                Column(Modifier.fillMaxWidth()) { ContextBlock(chat, ctx) }
                 if (chat != null) {
-                    if (look != "cards") Divider(look)
-                    Section(look) { ChatStats(ctx) }
+                    PanelDivider()
+                    Column(Modifier.fillMaxWidth()) { ChatStats(ctx) }
                 }
             }
         }
@@ -289,59 +216,14 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun Section(look: String, content: @Composable ColumnScope.() -> Unit) {
+private fun PanelDivider() {
     val c = Oc.c
-    if (look == "cards") Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface).border(1.dp, c.border, RoundedCornerShape(16.dp)).padding(16.dp), content = content)
-    else Column(Modifier.fillMaxWidth(), content = content)
+    Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(c.border))
 }
 
+/** Three rings side by side: 5 h, week, month. */
 @Composable
-private fun Divider(look: String) {
-    val c = Oc.c
-    when (look) {
-        "terminal" -> Txt("─".repeat(60), Modifier.padding(vertical = 10.dp), size = 12.sp, family = Oc.mono, color = c.border, maxLines = 1)
-        "notebook" -> Canvas(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(6.dp)) {
-            // a wavy pen stroke
-            val p = androidx.compose.ui.graphics.Path(); var x = 0f; p.moveTo(0f, size.height / 2)
-            while (x < size.width) { p.quadraticTo(x + 6.dp.toPx(), 0f, x + 12.dp.toPx(), size.height / 2); p.quadraticTo(x + 18.dp.toPx(), size.height, x + 24.dp.toPx(), size.height / 2); x += 24.dp.toPx() }
-            clipRect { drawPath(p, c.accent.copy(alpha = 0.5f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round)) }
-        }
-        else -> Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(c.border))
-    }
-}
-
-/** Limit row: name, when it lets go, percent and bar. */
-@Composable
-private fun LimitRow(label: String, w: UsageWindow) {
-    val c = Oc.c
-    val look = Oc.look.id
-    val f = w.fraction.toFloat()
-    val col = levelColor(f, ringColor())
-    if (look == "terminal") {
-        val n = 18; val filled = (f * n).toInt()
-        Txt("%-8s".format(label.substringBefore(" ").replace("-hour", "h").lowercase()) + "█".repeat(filled) + "░".repeat(n - filled) + "  %3d%%".format((f * 100).toInt()), size = 13.sp, family = Oc.mono, color = col, maxLines = 1)
-        Txt("        " + listOfNotNull(Fmt.spent(w), resets(w).lowercase()).joinToString(" · "), size = 12.sp, family = Oc.mono, color = c.textDim, maxLines = 1)
-        return
-    }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Label(label, Modifier.weight(1f), size = 15.sp)
-        Label(resets(w), size = 13.sp, color = c.textDim)
-        Spacer(Modifier.width(10.dp))
-        Label("${(f * 100).toInt()}%", size = 14.sp, color = if (f >= 0.75f) col else c.textDim)
-    }
-    Spacer(Modifier.height(7.dp))
-    val h = when (look) { "hairline" -> 2.dp; "notebook" -> 3.dp; "chatgpt" -> 4.dp; "messenger" -> 5.dp; else -> 5.dp }
-    val shape = if (look == "hairline") RectangleShape else CircleShape
-    Box(Modifier.fillMaxWidth().height(h).clip(shape).background(if (look == "hairline") c.border else c.surfaceHigh)) {
-        if (f > 0.004f) Box(Modifier.fillMaxWidth(f.coerceAtMost(1f)).height(h).clip(shape).background(col))
-    }
-    Spacer(Modifier.height(5.dp))
-    Fmt.spent(w)?.let { Label(it, size = 12.sp, color = c.textDim) }
-}
-
-/** Kimi: three rings side by side: 5 h, week, month. */
-@Composable
-private fun KimiLimit(label: String, w: UsageWindow, modifier: Modifier) {
+private fun LimitRing(label: String, w: UsageWindow, modifier: Modifier) {
     val c = Oc.c
     val f = w.fraction.toFloat()
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -359,14 +241,8 @@ private fun KimiLimit(label: String, w: UsageWindow, modifier: Modifier) {
 @Composable
 private fun ContextBlock(chat: Chat?, ctx: ContextInfo?) {
     val c = Oc.c
-    val look = Oc.look.id
     Row(verticalAlignment = Alignment.CenterVertically) {
-        when (look) {
-            "terminal" -> Txt("$ context", Modifier.weight(1f), size = 13.sp, family = Oc.mono, color = c.textDim) // i18n-ignore
-            "claude" -> Heading("Context", Modifier.weight(1f), size = 18.sp)
-            "kimi", "cloud" -> Txt("Context", Modifier.weight(1f), size = 18.sp, weight = FontWeight.SemiBold)
-            else -> Label("Context window", Modifier.weight(1f), size = 14.sp, color = c.textDim)
-        }
+        Txt("Context", Modifier.weight(1f), size = 18.sp, weight = FontWeight.SemiBold)
         if (ctx != null && ctx.window > 0) Label("${k(ctx.used)} / ${k(ctx.window)} · ${(ctx.fraction * 100).toInt()}%", size = 13.sp, color = c.textDim)
     }
     Spacer(Modifier.height(12.dp))
@@ -402,50 +278,28 @@ private fun ContextBlock(chat: Chat?, ctx: ContextInfo?) {
     if (!ctx.measured) { Spacer(Modifier.height(6.dp)); Label("Estimated until the first reply comes in.", size = 12.sp, color = c.textDim) }
 }
 
-/** Slice icon in the legend: shaped like this look's grid cell. */
+/** Slice icon in the legend: a round cell. */
 @Composable
 private fun Marker(color: Color, free: Boolean) {
-    val look = Oc.look.id
-    if (look == "terminal") { Txt(if (free) "□" else "■", size = 14.sp, family = Oc.mono, color = if (free) Oc.c.textDim else color); return }
-    val round = look in setOf("kimi", "cloud", "chatgpt", "notebook", "messenger")
     Canvas(Modifier.size(12.dp)) {
-        if (free) {
-            if (round) drawCircle(color, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
-            else drawRect(color, Offset(0.5f.dp.toPx(), 0.5f.dp.toPx()), Size(size.width - 1.dp.toPx(), size.height - 1.dp.toPx()), style = Stroke(1.dp.toPx()))
-        } else if (round) drawCircle(color) else drawRoundRect(color, cornerRadius = CornerRadius(if (look == "hairline") 0f else 4.dp.toPx()))
+        if (free) drawCircle(color, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
+        else drawCircle(color)
     }
 }
 
 @Composable
 private fun ContextGrid(cells: List<String>, colors: Map<String, Color>) {
-    val look = Oc.look.id
-    val c = Oc.c
-    if (look == "terminal") {
-        // like /context in Claude Code: rows of characters
-        Column {
-            cells.chunked(20).forEach { row ->
-                Row { row.forEach { key -> Txt(if (key == "free") "□" else if (key == "buffer") "▨" else "■", size = 16.sp, family = Oc.mono, color = if (key == "free") c.textDim.copy(alpha = 0.6f) else colors.getValue(key)) } }
-            }
-        }
-        return
-    }
-    val round = look in setOf("kimi", "cloud", "chatgpt", "notebook", "messenger")
     Canvas(Modifier.fillMaxWidth().aspectRatio(3.9f)) {
         // 20 × 5: one cell is 1 % of the window
-        val gap = (if (look == "hairline") 3 else 4).dp.toPx()
+        val gap = 4.dp.toPx()
         val cell = minOf((size.width - gap * 19) / 20, (size.height - gap * 4) / 5)
         val left = (size.width - (cell * 20 + gap * 19)) / 2
         cells.forEachIndexed { i, key ->
             val x = left + (i % 20) * (cell + gap); val y = (i / 20) * (cell + gap)
             val col = colors.getValue(key)
             val free = key == "free"
-            when {
-                round && free -> drawCircle(col, cell / 2 - 0.75f.dp.toPx(), Offset(x + cell / 2, y + cell / 2), style = Stroke(1.dp.toPx()))
-                round -> drawCircle(col, cell / 2, Offset(x + cell / 2, y + cell / 2))
-                free -> drawRect(col, Offset(x + 0.5f, y + 0.5f), Size(cell - 1, cell - 1), style = Stroke(1.dp.toPx()))
-                look == "hairline" -> drawRect(col, Offset(x, y), Size(cell, cell))
-                else -> drawRoundRect(col, Offset(x, y), Size(cell, cell), CornerRadius(cell * 0.22f))
-            }
+            if (free) drawCircle(col, cell / 2 - 0.75f.dp.toPx(), Offset(x + cell / 2, y + cell / 2), style = Stroke(1.dp.toPx()))
+            else drawCircle(col, cell / 2, Offset(x + cell / 2, y + cell / 2))
         }
     }
 }
@@ -454,33 +308,25 @@ private fun ContextGrid(cells: List<String>, colors: Map<String, Color>) {
 @Composable
 private fun ChatStats(ctx: ContextInfo?) {
     val c = Oc.c
-    val look = Oc.look.id
     val stats = listOf(
         "Messages" to (ctx?.let { "${it.messages}" } ?: "–"),
         "Spent" to (ctx?.let { money(it.cost) } ?: "–"),
         "Tokens in" to (ctx?.let { k(it.tokensIn) } ?: "–"),
         "Tokens out" to (ctx?.let { k(it.tokensOut) } ?: "–"),
     )
-    when (look) {
-        "terminal", "hairline" -> stats.forEach { (l, v) ->
-            Row(Modifier.padding(vertical = 3.dp)) { Label(l, Modifier.weight(1f), size = 14.sp, color = c.textDim); Label(v, size = 14.sp) }
-        }
-        else -> {
-            Label("This chat", size = 14.sp, color = c.textDim)
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                stats.forEach { (l, v) ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(if (look.kimiLike) 20.dp else 12.dp))
-                            .background(if (look == "chatgpt" || look.kimiLike) c.text.copy(alpha = 0.06f) else c.surfaceHigh).padding(vertical = 10.dp, horizontal = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Label(v, size = 16.sp, weight = FontWeight.SemiBold)
-                        Label(l, size = 11.sp, color = c.textDim)
-                    }
-                }
+    Label("This chat", size = 14.sp, color = c.textDim)
+    Spacer(Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        stats.forEach { (l, v) ->
+            Column(
+                Modifier.weight(1f).clip(RoundedCornerShape(20.dp))
+                    .background(c.text.copy(alpha = 0.06f)).padding(vertical = 10.dp, horizontal = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Label(v, size = 16.sp, weight = FontWeight.SemiBold)
+                Label(l, size = 11.sp, color = c.textDim)
             }
-            if (ctx != null && ctx.yours > 0) { Spacer(Modifier.height(8.dp)); Label("${ctx.yours} from you, ${ctx.messages - ctx.yours} from OpenCode", size = 12.sp, color = c.textDim) }
         }
     }
+    if (ctx != null && ctx.yours > 0) { Spacer(Modifier.height(8.dp)); Label("${ctx.yours} from you, ${ctx.messages - ctx.yours} from OpenCode", size = 12.sp, color = c.textDim) }
 }

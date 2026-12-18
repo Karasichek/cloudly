@@ -3,7 +3,6 @@ package io.github.karasichek.cloudly.ui.screens
 import androidx.compose.animation.core.tween
 import io.github.karasichek.cloudly.ui.theme.Mo
 
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import io.github.karasichek.cloudly.ui.theme.screenBackdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -138,14 +137,13 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     runCatching { focus.requestFocus() }
                 }
             }
-            val pill = Oc.look.id.kimiLike
-            val barShape = if (pill) CircleShape else Oc.round(20.dp)
+            val barShape = CircleShape
             Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth()
                     .graphicsLayer { translationY = fly.value * size.height * 14f; alpha = 1f - fly.value * 0.3f }
                     .clip(barShape)
-                    .then(if (pill) Modifier.background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, barShape) else Modifier.border(1.5.dp, c.border, barShape))
-                    .padding(horizontal = 18.dp, vertical = if (pill) 15.dp else 14.dp),
+                    .background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, barShape)
+                    .padding(horizontal = 18.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Search, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(12.dp))

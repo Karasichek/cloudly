@@ -187,7 +187,7 @@ private fun WhatsNewHost() {
     if (lines.isNullOrEmpty()) { LaunchedEffect(now) { p.seenVersion = now }; return }
     // someone who had the old cloudly keeps it until they say "Try it" on the card
     val offer = p.seenVersion.isNotEmpty() && !p.designOffered && now.startsWith("0.0.3")
-    LaunchedEffect(offer) { if (offer && p.edition == "cloud") p.cloudStyle = "classic" }
+    LaunchedEffect(offer) { if (offer) p.cloudStyle = "classic" }
     UpdateCard(now, lines, offer) { p.designOffered = true; p.seenVersion = now }
 }
 

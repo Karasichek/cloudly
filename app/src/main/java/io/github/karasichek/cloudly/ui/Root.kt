@@ -247,7 +247,7 @@ private fun ReplyBanner() {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(34.dp).clip(CircleShape).background(c.text.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
-                    if (Oc.look.id == "cloud") io.github.karasichek.cloudly.ui.components.MiniCloudIcon(20.dp) else Ico(Ic.Chat, size = 18.dp)
+                    io.github.karasichek.cloudly.ui.components.MiniCloudIcon(20.dp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -582,7 +582,6 @@ private fun ServerBanner(rt: RuntimeState) {
             enter = androidx.compose.animation.fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(tween(Mo.MEDIUM, easing = Mo.Out)) { -it / 2 },
             exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.SMALL, easing = Mo.Out)) { -it / 2 },
         ) {
-            val cloud = Oc.look.id == "cloud" || Oc.almost
             Row(
                 Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
                     .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
@@ -595,15 +594,15 @@ private fun ServerBanner(rt: RuntimeState) {
                     }.padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (!online) { if (cloud) io.github.karasichek.cloudly.ui.components.MiniCloudIcon(22.dp, io.github.karasichek.cloudly.ui.components.MiniMood.Rain) else Ico(io.github.karasichek.cloudly.ui.theme.Ic.Globe, tint = c.textDim, size = 16.dp); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
+                if (!online) { io.github.karasichek.cloudly.ui.components.MiniCloudIcon(22.dp, io.github.karasichek.cloudly.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)); Txt("No internet. Replies go on when it's back.", size = 14.sp, color = c.textDim) }
                 else if (remoteId.isNotEmpty()) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Reconnecting to ${Graph.devices.active()?.name ?: "the computer"}…", size = 14.sp, color = c.textDim) }
                 else if (lost && rt is RuntimeState.Running && serverSilent) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("The local server isn't answering. Tap for its log", size = 14.sp, color = c.textDim) }
                 else if (lost && rt is RuntimeState.Running) { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Server works, updates reconnecting…", size = 14.sp, color = c.textDim) }
                 else when (rt) {
                     is RuntimeState.Starting -> { Spinner(16.dp, stroke = 2.dp); Spacer(Modifier.width(10.dp)); Txt("Starting local server…", size = 14.sp) }
-                    is RuntimeState.Crashed -> { if (cloud) { io.github.karasichek.cloudly.ui.components.MiniCloudIcon(22.dp, io.github.karasichek.cloudly.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)) }; Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
+                    is RuntimeState.Crashed -> { io.github.karasichek.cloudly.ui.components.MiniCloudIcon(22.dp, io.github.karasichek.cloudly.ui.components.MiniMood.Rain); Spacer(Modifier.width(10.dp)); Txt("Server crashed. Tap to restart", size = 14.sp, color = c.danger) }
                     else -> if (!Graph.paths.localSupported) Txt("This phone can't run OpenCode. Tap to connect a computer", size = 14.sp, color = c.textDim)
-                        else { if (cloud) { io.github.karasichek.cloudly.ui.components.MiniCloudIcon(22.dp, io.github.karasichek.cloudly.ui.components.MiniMood.Sleep); Spacer(Modifier.width(10.dp)) }; Txt("Server stopped. Tap to start", size = 14.sp, color = c.textDim) }
+                        else { io.github.karasichek.cloudly.ui.components.MiniCloudIcon(22.dp, io.github.karasichek.cloudly.ui.components.MiniMood.Sleep); Spacer(Modifier.width(10.dp)); Txt("Server stopped. Tap to start", size = 14.sp, color = c.textDim) }
                 }
             }
         }

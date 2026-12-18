@@ -8,8 +8,8 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.fadeOut
@@ -30,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -149,24 +149,28 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             enter = fadeIn(tween(Mo.TAP, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
             exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + scaleOut(tween(Mo.TAP, easing = Mo.Out), targetScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
         ) {
-            Column(
-                Modifier.width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))
-                    .border(1.dp, c.border, shape).padding(vertical = 8.dp),
+            Surface(
+                modifier = Modifier.width(260.dp),
+                shape = shape,
+                color = c.surface.copy(alpha = 0.94f),
+                border = BorderStroke(1.dp, c.border),
             ) {
-                if (header != null) {
-                    Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 1)
-                    Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
-                }
-                items.forEach { item ->
-                    val col = if (item.danger) c.danger else c.text
-                    if (item.dividerAbove) Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
-                    Row(
-                        Modifier.fillMaxWidth().clickable { close(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        item.icon?.let { Ico(it, tint = col, size = 22.dp); Spacer(Modifier.width(20.dp)) }
-                        Txt(item.label, Modifier.weight(1f), size = 17.sp, color = col, maxLines = 1)
-                        if (item.selected) Ico(io.github.karasichek.cloudly.ui.theme.Ic.Check, tint = c.text, size = 20.dp)
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    if (header != null) {
+                        Txt(header, Modifier.padding(horizontal = 22.dp, vertical = 6.dp), size = 13.sp, color = c.textDim, maxLines = 1)
+                        Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(1.dp).background(c.border))
+                    }
+                    items.forEach { item ->
+                        val col = if (item.danger) c.danger else c.text
+                        if (item.dividerAbove) Box(Modifier.padding(horizontal = 22.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
+                        Row(
+                            Modifier.fillMaxWidth().clickable { close(); item.act() }.padding(horizontal = 22.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            item.icon?.let { Ico(it, tint = col, size = 22.dp); Spacer(Modifier.width(20.dp)) }
+                            Txt(item.label, Modifier.weight(1f), size = 17.sp, color = col, maxLines = 1)
+                            if (item.selected) Ico(io.github.karasichek.cloudly.ui.theme.Ic.Check, tint = c.text, size = 20.dp)
+                        }
                     }
                 }
             }
@@ -235,8 +239,8 @@ fun FloatSheet(
             val almost = io.github.karasichek.cloudly.ui.theme.Oc.almost
             val shift = with(dens) { 4.dp.toPx() }
             val shape = RoundedCornerShape(if (almost) 16.dp else 28.dp)
-            Column(
-                Modifier.offset { IntOffset(0, shownTop.toInt()) }
+            Surface(
+                modifier = Modifier.offset { IntOffset(0, shownTop.toInt()) }
                     .padding(horizontal = 12.dp).fillMaxWidth()
                     .heightIn(max = with(dens) { (h - margin * 2).toDp() })
                     .onSizeChanged { cardH = it.height.toFloat() }
@@ -246,16 +250,19 @@ fun FloatSheet(
                         else { val s = 0.94f + 0.06f * open.value; scaleX = s; scaleY = s }
                         transformOrigin = TransformOrigin((fx / w).coerceIn(0f, 1f), if (below) 0f else 1f)
                     }
-                    .clip(shape).background(if (almost) c.surface else c.surface.copy(alpha = 0.96f)).border(1.dp, c.border, shape)
-                    .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
+                shape = shape,
+                color = if (almost) c.surface else c.surface.copy(alpha = 0.96f),
+                border = BorderStroke(1.dp, c.border),
             ) {
-                if (title != null) Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp)) {
-                    IconBtn(if (onBack != null) io.github.karasichek.cloudly.ui.theme.Ic.Back else io.github.karasichek.cloudly.ui.theme.Ic.Close, onBack ?: { close() }, Modifier.align(Alignment.CenterStart), size = 40.dp)
-                    Txt(title, Modifier.align(Alignment.Center), size = 17.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1)
-                } else Spacer(Modifier.height(8.dp))
-                androidx.compose.runtime.CompositionLocalProvider(LocalSheetClose provides { after -> close(after) }) {
-                    Column(Modifier.padding(bottom = 6.dp), content = content)
+                Column(Modifier.fillMaxWidth().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}) {
+                    if (title != null) Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp)) {
+                        IconBtn(if (onBack != null) io.github.karasichek.cloudly.ui.theme.Ic.Back else io.github.karasichek.cloudly.ui.theme.Ic.Close, onBack ?: { close() }, Modifier.align(Alignment.CenterStart), size = 40.dp)
+                        Txt(title, Modifier.align(Alignment.Center), size = 17.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium, maxLines = 1)
+                    } else Spacer(Modifier.height(8.dp))
+                    androidx.compose.runtime.CompositionLocalProvider(LocalSheetClose provides { after -> close(after) }) {
+                        Column(Modifier.padding(bottom = 6.dp), content = content)
+                    }
                 }
             }
         }

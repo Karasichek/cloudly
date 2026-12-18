@@ -86,7 +86,7 @@ private enum class Talk { Idle, Listening, Thinking, Speaking }
  * [sessionId] = null: a new chat is created with the first phrase; [onClose] gets the chat id if one appeared.
  */
 @Composable
-fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?) -> Unit) {
+fun VoiceMode(sessionId: String?, onClose: (String?) -> Unit) {
     val c = Oc.c
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -102,15 +102,12 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
     val recognizer = remember { if (SpeechRecognizer.isRecognitionAvailable(ctx)) SpeechRecognizer.createSpeechRecognizer(ctx) else null }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var listenNext by remember { mutableStateOf<() -> Unit>({}) }
-    // in the cloud look the conversation is with the mascot: it sits in the ring and speaks a little higher
-    val cloud = Oc.look.id == "cloud" || forceCloud
-
     fun speak(text: String) {
         val t = tts
         if (!speaker || t == null || text.isBlank()) { talk = Talk.Idle; listenNext(); return }
         val clean = text.replace(Regex("```[\\s\\S]*?```"), " code omitted. ").replace(Regex("[`*#>_|\\[\\]]"), "").replace(Regex("\\((/|https?://)[^)]*\\)"), "").take(2500) // i18n-ignore
         // the mascot speaks only a touch higher: raising the pitch more made any voice sound synthetic
-        io.github.karasichek.cloudly.data.Speech.applyVoice(t, clean, pitch = if (cloud) 1.06f else 1f)
+        io.github.karasichek.cloudly.data.Speech.applyVoice(t, clean, pitch = 1.06f)
         talk = Talk.Speaking
         t.speak(clean, TextToSpeech.QUEUE_FLUSH, null, "voice")
     }
@@ -203,7 +200,7 @@ fun VoiceMode(sessionId: String?, forceCloud: Boolean = false, onClose: (String?
                         }
                     })
                     // the cloud talks with you: it watches while you speak, thinks while the agent works, smiles while it answers
-                    if (cloud) io.github.karasichek.cloudly.ui.components.PixelCloud(
+                    io.github.karasichek.cloudly.ui.components.PixelCloud(
                         Modifier.size(width = 104.dp, height = 72.dp), thinking = talk == Talk.Thinking, interactive = false,
                         watching = talk == Talk.Listening, cue = talk,
                     )
@@ -263,7 +260,7 @@ private fun VoiceRing(talk: Talk, level: Float, modifier: Modifier) {
     val t = rememberInfiniteTransition(label = "ring")
     val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "ph")
     val lv by animateFloatAsState(level, tween(Mo.TAP, easing = Mo.Out), label = "lv")
-    val accent = if (Oc.edition == "claude" || Oc.edition == "notebook") c.accent else c.link
+    val accent = c.link
     Canvas(modifier) {
         val n = 56
         val cx = size.width / 2; val cy = size.height / 2

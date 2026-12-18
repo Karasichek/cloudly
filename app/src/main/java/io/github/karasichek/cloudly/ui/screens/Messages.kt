@@ -135,43 +135,8 @@ fun UserBubble(m: ChatMessage, onImage: (String) -> Unit, onSelect: () -> Unit, 
             )
         }
         if (text.isNotBlank()) {
-            if (Oc.terminal) {
-                // like in the TUI: a full-width dark block with a blue bar on the left
-                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).background(c.userBubble).longPressAnchored(onLong)) {
-                    Box(Modifier.width(3.dp).fillMaxHeight().background(c.link))
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Oc.body, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp))
-                }
-            } else when (Oc.look.user) {
-                // Messenger: a bubble with a tail and the time inside
-                "tail" -> Box(Modifier.widthIn85().clip(TailShape(right = true)).background(c.userBubble).longPressAnchored(onLong).padding(start = 14.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 22.sp, fontFamily = Oc.body)
-                        Txt(hhmm(m.info.time.created), size = 11.sp, color = c.text.copy(alpha = 0.55f))
-                    }
-                }
-                // Notebook: no bubble, a label and text with a bar on the left
-                "plain" -> Column(Modifier.fillMaxWidth().longPressAnchored(onLong)) {
-                    Txt("YOU · " + hhmm(m.info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
-                    Row(Modifier.padding(top = 4.dp).height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
-                        Box(Modifier.width(2.dp).fillMaxHeight().background(c.accent)); Spacer(Modifier.width(12.dp))
-                        Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Oc.body, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-                    }
-                }
-                // Cards: a card with a header
-                "card" -> Column(Modifier.widthIn85().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).longPressAnchored(onLong).padding(14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(c.accent)); Spacer(Modifier.width(8.dp))
-                        Txt("You", size = 13.sp, color = c.textDim, weight = FontWeight.Medium); Spacer(Modifier.width(6.dp)); Txt(hhmm(m.info.time.created), size = 12.sp, color = c.textDim)
-                    }
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body, modifier = Modifier.padding(top = 6.dp))
-                }
-                // Hairline: a 1px frame, no fill
-                "line" -> Box(Modifier.widthIn85().clip(Oc.round(8.dp)).border(1.dp, c.border, Oc.round(8.dp)).longPressAnchored(onLong).padding(horizontal = 16.dp, vertical = 11.dp)) {
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
-                }
-                else -> Box(Modifier.widthIn85().clip(Oc.round(20.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                    Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
-                }
+            Box(Modifier.widthIn85().clip(Oc.round(20.dp)).background(c.userBubble).longPressAnchored(onLong).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                Text(text, style = androidx.compose.ui.text.TextStyle(textDirection = userDir), color = c.text, fontSize = 16.sp, lineHeight = 23.sp, fontFamily = Oc.body)
             }
             // the same floating card as the reply's ⋯, right at the bubble
             if (menu) io.github.karasichek.cloudly.ui.components.FloatMenu(
@@ -206,14 +171,8 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     val c = Oc.c
     val clip = LocalClipboardManager.current
     val info = m.info
-    val look = Oc.look
-    val frame = when (look.reply) {
-        "bubble" -> Modifier.padding(start = 10.dp, end = 40.dp).clip(TailShape(right = false)).background(c.surface).padding(start = 20.dp, end = 14.dp, top = 10.dp, bottom = 10.dp)
-        "card" -> Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(14.dp)
-        else -> Modifier.fillMaxWidth().padding(horizontal = 20.dp)
-    }
+    val frame = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
     val textAll = parts.filter { it.type == "text" }.joinToString("\n\n") { it.text }
-    val boxed = look.reply != "plain"
     @Composable fun Actions() {
         // the buttons under a reply slide out smoothly instead of jerking the chat when the reply ends
         AnimatedVisibility(
@@ -247,17 +206,6 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
     }
     Column(Modifier.fillMaxWidth()) {
     Column(frame, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Hairline: mono label with a blue square
-        // the label goes only above the first message of a reply, not above every step
-        if (!first && look.reply == "plain") Unit
-        else if (look.id == "hairline") Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).background(c.accent)); Spacer(Modifier.width(10.dp))
-            Txt("OPENCODE · " + hhmm(info.time.created), size = 11.sp, color = c.textDim, family = Oc.label) // i18n-ignore
-        } else if (look.reply == "card" || look.user == "plain") Row(verticalAlignment = Alignment.CenterVertically) {
-            if (look.reply == "card") { Box(Modifier.size(6.dp).clip(CircleShape).background(c.link)); Spacer(Modifier.width(8.dp)) }
-            Txt(if (look.user == "plain") "OPENCODE · " + hhmm(info.time.created) else "OpenCode", size = if (look.user == "plain") 11.sp else 13.sp, color = c.textDim, family = Oc.label, weight = if (look.reply == "card") FontWeight.Medium else null) // i18n-ignore
-            if (look.reply == "card") { Spacer(Modifier.width(6.dp)); Txt(hhmm(info.time.created), size = 12.sp, color = c.textDim) }
-        }
         // Like in Claude: consecutive steps (thoughts, commands, reads) as one line "Thought, ran 2 commands ›"
         // the agent rewrites its plan at every step: only the last version stays in the reply, not "Plan 0/3, 1/3, 3/3"
         val segments = remember(parts.size, parts.fold(0) { a, p -> a * 31 + System.identityHashCode(p.raw) }) { segment(lastPlanOnly(parts)) }
@@ -295,13 +243,8 @@ fun AssistantBlock(m: ChatMessage, last: Boolean, onImage: (String) -> Unit, onL
         }
         if (remoteFiles.isNotEmpty()) io.github.karasichek.cloudly.ui.components.RemoteFileCards(remoteFiles, Graph.chats.session(info.sessionID)?.directory)
         info.errorMessage?.let { ErrorCard(info.errorName, it, info.sessionID, info.providerID ?: info.model?.providerID, info.modelID ?: info.model?.model) }
-        if (boxed) {
-            if (look.reply == "bubble" && info.time.completed != null)
-                Txt(hhmm(info.time.created), Modifier.align(Alignment.End).offset(y = (-4).dp), size = 12.sp, color = c.textDim)
-        } else Actions()
+        Actions()
     }
-    // in a bubble/card the buttons and label go under the frame, like reactions in a messenger
-    if (boxed) Column(Modifier.padding(start = if (look.reply == "bubble") 14.dp else 16.dp, end = 16.dp, top = 2.dp)) { Actions() }
     }
 }
 
@@ -420,7 +363,7 @@ private fun ReasoningBlock(p: Part) {
     var open by remember { mutableStateOf(false) }
     Column {
         Row(Modifier.clip(Oc.round(8.dp)).clickable { open = !open }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (Oc.look.id == "cloud") io.github.karasichek.cloudly.ui.components.MiniCloudIcon(16.dp) else Ico(Ic.Cloud, tint = c.textDim, size = 16.dp)
+            io.github.karasichek.cloudly.ui.components.MiniCloudIcon(16.dp)
             Spacer(Modifier.width(8.dp))
             Txt("Thinking", size = 14.sp, color = c.textDim)
             Spacer(Modifier.width(4.dp))

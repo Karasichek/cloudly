@@ -93,7 +93,7 @@ fun UpdateCard(version: String, lines: List<String>, offerDesign: Boolean, onDon
     fun tryNew() = scope.launch {
         cardShown = false
         if (motion) { veil.snapTo(1f); reveal.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
-        Graph.prefs.edition = "cloud"; Graph.prefs.cloudStyle = "new"
+        Graph.prefs.cloudStyle = "new"
         step = 2
         if (motion) { kotlinx.coroutines.delay(90); cardShown = true; veil.animateTo(0f, tween(Mo.SCREEN, easing = Mo.Out)) } else cardShown = true
         reveal.snapTo(0f)

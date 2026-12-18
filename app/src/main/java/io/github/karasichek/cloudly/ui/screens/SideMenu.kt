@@ -105,7 +105,7 @@ fun SideMenuScreen(nav: Nav) {
                 SettingsRow("Recent chats", subtitle = if (prefs.drawerRecent == "all") "All of them" else "The last ${prefs.drawerRecent}", icon = Ic.Chat, onClick = { recentPick = true })
                 SettingsRow("Pinned on top", icon = Ic.Pin, trailing = { OcSwitch(prefs.drawerPinned) { prefs.drawerPinned = it } })
                 SettingsRow("Group chats", subtitle = GROUPS.first { it.first == prefs.group() }.second, icon = Ic.Clock, onClick = { groupPick = true })
-                if (Oc.look.id == "cloud") SettingsRow("Icon by chat kind", subtitle = "Code, task, research, writing", icon = Ic.Code, trailing = { OcSwitch(prefs.drawerChatIcons) { prefs.drawerChatIcons = it } })
+                SettingsRow("Icon by chat kind", subtitle = "Code, task, research, writing", icon = Ic.Code, trailing = { OcSwitch(prefs.drawerChatIcons) { prefs.drawerChatIcons = it } })
                 SettingsRow("Sub-agent count", icon = Ic.Users, trailing = { OcSwitch(prefs.drawerHelpers) { prefs.drawerHelpers = it } })
                 SettingsRow("Working and done marks", icon = Ic.Bell, trailing = { OcSwitch(prefs.drawerStatus) { prefs.drawerStatus = it } })
             }
@@ -113,7 +113,7 @@ fun SideMenuScreen(nav: Nav) {
             Txt("Look", Modifier.padding(start = 24.dp, bottom = 8.dp), size = 14.sp, color = c.textDim)
             SettingsGroup {
                 SettingsRow("Your name on top", icon = Ic.User, trailing = { OcSwitch(prefs.drawerHeader) { prefs.drawerHeader = it } })
-                if (Oc.look.id == "kimi" || Oc.look.id == "cloud") SettingsRow("Search at the bottom", icon = Ic.Search, trailing = { OcSwitch(prefs.drawerSearch) { prefs.drawerSearch = it } })
+                SettingsRow("Search at the bottom", icon = Ic.Search, trailing = { OcSwitch(prefs.drawerSearch) { prefs.drawerSearch = it } })
                 SettingsRow("Compact rows", subtitle = "Fit more on the screen", icon = Ic.ListCheck, trailing = { OcSwitch(prefs.drawerCompact) { prefs.drawerCompact = it } })
             }
             Spacer(Modifier.height(16.dp))

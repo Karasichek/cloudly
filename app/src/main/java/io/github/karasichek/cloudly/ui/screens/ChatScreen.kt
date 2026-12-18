@@ -404,7 +404,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             val outcome = io.github.karasichek.cloudly.ui.components.MascotSignals.outcome
                             var reacting by remember { mutableStateOf(false) }
                             LaunchedEffect(outcome) { if (outcome != null && System.currentTimeMillis() - outcome.at < 1000) { reacting = true; kotlinx.coroutines.delay(1800); reacting = false } }
-                            if (!busy && reacting && outcome != null && outcome.sessionId == id && Oc.look.id == "cloud") Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (!busy && reacting && outcome != null && outcome.sessionId == id) Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 io.github.karasichek.cloudly.ui.components.CloudOutcomeGlyph(outcome.ok, 32.dp)
                                 Spacer(Modifier.width(10.dp))
                                 Txt(if (outcome.ok) "Done" else "That didn't work", size = 15.sp, color = c.textDim)
@@ -414,7 +414,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                 Modifier.padding(vertical = 4.dp),
                             )
                             // while the agent works you can go play with the mascot
-                            if (busy && Oc.look.id == "cloud") Txt(
+                            if (busy) Txt(
                                 "Play with cloudly while you wait ›", size = 13.sp, color = c.textDim,
                                 modifier = Modifier.clip(Oc.round(8.dp)).clickable { nav.push(io.github.karasichek.cloudly.ui.Route.Mascot) }.padding(vertical = 4.dp),
                             )
@@ -475,13 +475,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         // no title over the chat: rename, pin, memory, changes, fork, compact, archive and delete live here
                         Box {
                             // the same round button as the usage ring next to it, so the two sit as a pair
-                            if (Oc.look.id == "kimi" || Oc.look.id == "cloud") {
-                                Spacer(Modifier.width(8.dp))
-                                Box(
-                                    Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
-                                    contentAlignment = Alignment.Center,
-                                ) { Ico(Ic.More, size = 22.dp) }
-                            } else IconBtn(Ic.More, { menu = true })
+                            Spacer(Modifier.width(8.dp))
+                            Box(
+                                Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
+                                contentAlignment = Alignment.Center,
+                            ) { Ico(Ic.More, size = 22.dp) }
                             if (menu) ChatMenu(
                                 onDismiss = { menu = false },
                                 items = listOfNotNull(
@@ -561,7 +559,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             } else Box(Modifier.bottomBarPadding()) {
                 ComposerHost(
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
-                    placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else if (Oc.look.id == "claude") "Reply or hold to talk" else "Reply to ${if (io.github.karasichek.cloudly.data.Persona.on) "cloudly" else "OpenCode"}…",
+                    placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else "Reply to ${if (io.github.karasichek.cloudly.data.Persona.on) "cloudly" else "OpenCode"}…",
                     dashed = incognito, floating = true,
                     onSend = {
                         val text = state.text.trim()

@@ -16,7 +16,7 @@ object ThemeShare {
     fun export(): String {
         val p = Graph.prefs
         return PREFIX + buildJsonObject {
-            put("edition", p.edition); put("colorMode", p.colorMode); put("amoled", p.amoled); put("accent", p.accentColor)
+            put("colorMode", p.colorMode); put("amoled", p.amoled); put("accent", p.accentColor)
             put("replyFont", p.replyFont); put("lineSpacing", p.lineSpacing); put("density", p.chatDensity)
         }.toString()
     }
@@ -27,7 +27,6 @@ object ThemeShare {
         val o = runCatching { kotlinx.serialization.json.Json.parseToJsonElement(raw) as JsonObject }.getOrNull() ?: return false
         fun s(k: String) = (o[k] as? JsonPrimitive)?.content
         val p = Graph.prefs
-        s("edition")?.takeIf { it.isNotBlank() }?.let { p.edition = it }
         s("colorMode")?.takeIf { it in setOf("system", "light", "dark") }?.let { p.colorMode = it }
         s("amoled")?.let { p.amoled = it == "true" }
         s("accent")?.takeIf { it.isEmpty() || Regex("#[0-9A-Fa-f]{6}").matches(it) }?.let { p.accentColor = it }

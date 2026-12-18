@@ -32,9 +32,8 @@ class MainActivity : ComponentActivity() {
             Graph.chats.openRequest.value = "route:home"
         }
 
-        // debug build only: adb am start --es dev_edition kimi --es dev_route settings|home|drawer
+        // debug build only: adb am start --es dev_route settings|home|drawer
         if (BuildConfig.DEBUG) {
-            i?.getStringExtra("dev_edition")?.let { Graph.prefs.edition = it }
             i?.getStringExtra("dev_route")?.let { Graph.chats.openRequest.value = "route:$it" }
             i?.getStringExtra("dev_holiday")?.let { io.github.karasichek.cloudly.ui.components.MascotSignals.forced = io.github.karasichek.cloudly.ui.components.Holiday.parse(it) }
         }

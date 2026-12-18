@@ -1,24 +1,21 @@
 package io.github.karasichek.cloudly.ui.components
 
-import io.github.karasichek.cloudly.ui.theme.Mo
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
@@ -83,22 +80,35 @@ fun TabBar(nav: Nav, floating: Boolean = false) {
     val c = Oc.c
     val haptic = rememberHaptic()
     val active = Tabs.of(nav.current)?.key
-    Row(
-        // floating: a pill like the input, a little see-through, the chat showing round it; standing: a band
-        if (floating) Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).fillMaxWidth().height(FLOAT_TABS - 8.dp)
-            .clip(Oc.round(28.dp)).background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f).copy(alpha = 0.95f))
-            .border(1.dp, c.border, Oc.round(28.dp)).padding(horizontal = 8.dp)
-        else Modifier.fillMaxWidth().background(c.bg).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val tabs: @Composable () -> Unit = {
         Tabs.shown().forEach { t ->
             val on = t.key == active
-            val bg by animateColorAsState(if (on) c.surfaceHigh else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "tab")
-            Box(
-                Modifier.width(64.dp).height(44.dp).clip(Oc.pill).background(bg)
-                    .tap(scale = 0.94f) { haptic(); if (!on || nav.current != t.route) nav.root(t.route) },
-                contentAlignment = Alignment.Center,
-            ) { Ico(t.icon, tint = if (on) c.text else c.textDim, size = 22.dp, contentDescription = io.github.karasichek.cloudly.data.I18n.t(t.label)) }
+            Surface(
+                selected = on,
+                onClick = { haptic(); if (!on || nav.current != t.route) nav.root(t.route) },
+                modifier = Modifier.width(64.dp).height(44.dp),
+                shape = Oc.pill,
+                color = if (on) c.surfaceHigh else Color.Transparent,
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Ico(t.icon, tint = if (on) c.text else c.textDim, size = 22.dp, contentDescription = io.github.karasichek.cloudly.data.I18n.t(t.label))
+                }
+            }
+        }
+    }
+    // floating: a pill like the input, a little see-through, the chat showing round it; standing: a band
+    if (floating) Surface(
+        modifier = Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).fillMaxWidth().height(FLOAT_TABS - 8.dp),
+        shape = Oc.round(28.dp),
+        color = androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f).copy(alpha = 0.95f),
+        border = BorderStroke(1.dp, c.border),
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            tabs()
+        }
+    } else Surface(modifier = Modifier.fillMaxWidth().navigationBarsPadding(), color = c.bg) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+            tabs()
         }
     }
 }

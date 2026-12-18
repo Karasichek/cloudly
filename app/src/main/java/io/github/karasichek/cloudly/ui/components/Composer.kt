@@ -2,7 +2,6 @@ package io.github.karasichek.cloudly.ui.components
 
 import io.github.karasichek.cloudly.ui.theme.Mo
 
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import android.content.Intent
 import android.net.Uri
 import android.speech.RecognizerIntent
@@ -57,6 +56,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.pointerInput
@@ -184,7 +184,6 @@ fun ComposerHost(
         else if (!granted) Graph.chats.toasts.tryEmit("Camera permission is needed to take a photo")
     }
 
-    val terminal = Oc.terminal
     fun openPlus() {
         keyboard?.hide()
         focusManager.clearFocus(force = true)
@@ -206,26 +205,20 @@ fun ComposerHost(
     androidx.compose.runtime.LaunchedEffect(dict.active) { while (dict.active) { MascotSignals.level = dict.levels.lastOrNull() ?: 0f; kotlinx.coroutines.delay(80) } }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { MascotSignals.listening = false } }
     fun takeDictation() { val t = dict.finish(); if (t.isNotBlank()) state.text = if (state.text.isBlank()) t else state.text.trimEnd() + " " + t }
-    // ChatGPT and Kimi: a one-line input, the model in the top bar
-    val compact = Oc.look.compact
-    val look = Oc.look.id
-    val sendCol = Oc.look.sendColor?.invoke(c)
-    // in Messenger/Hairline/Cards/Notebook the send button is colored too; in ChatGPT/Kimi it's white, like the originals
-    val readyCol = if (Oc.look.compact) null else sendCol
+    // the model sits in the top bar
+    val readyCol: Color? = null
     var focused by remember { mutableStateOf(false) }
     // cloudly: a hairline that darkens a little while you type, no glow
     // cloudly: the keyboard going away (back, swipe) ends typing, so a short draft folds back into one line
     androidx.compose.runtime.LaunchedEffect(imeUp, plusAfterIme) {
         if (!plusAfterIme || imeUp) return@LaunchedEffect
         plusAfterIme = false
-        if (prefs.plusStyle == "popover" && !terminal) state.showPlus = true else state.showAdd = true
+        if (prefs.plusStyle == "popover") state.showPlus = true else state.showAdd = true
     }
-    if (look == "cloud") {
-        var imeSeen by remember { mutableStateOf(false) }
-        androidx.compose.runtime.LaunchedEffect(imeUp) {
-            if (imeUp) imeSeen = true
-            else if (imeSeen) { imeSeen = false; if (focused) focusManager.clearFocus() }
-        }
+    var imeSeen by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(imeUp) {
+        if (imeUp) imeSeen = true
+        else if (imeSeen) { imeSeen = false; if (focused) focusManager.clearFocus() }
     }
     // the field folds back into one line only when it's empty: any draft or attachment keeps it open when the keyboard goes away
     val longDraft = state.text.isNotEmpty() || state.attachments.isNotEmpty()
@@ -260,33 +253,20 @@ fun ComposerHost(
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
-    // Material 3 Expressive: a text field is extra-large, not a full pill; Kimi's is a touch rounder.
-    val fieldRadius = if (look.kimiLike) 32.dp else if (compact) 28.dp else 28.dp
-    val inputRadius = if (look == "cloud") 32f - 12f * morph.value else if (compact) (if (look.kimiLike) 32f else 28f) else 28f
+    val inputRadius = 32f - 12f * morph.value
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             // winter: a drift lying on the bar's top edge (outside its clip)
-            .then(if (dashed || Oc.terminal) Modifier else Modifier.snowLid(inputRadius.dp))
-            .then(if (look == "cloud") Modifier else Modifier.animateContentSize(OcMotion.spatial()))
-            .clip(if (look == "cloud") cloudShape else if (compact) RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp) else Oc.round(28.dp))
-            .background(when { compact -> if (look == "claude" || almost) c.surface else c.surfaceHigh; look == "cloud" -> androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f); else -> c.surface }.let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
-            .then(
-                when {
-                    dashed -> Modifier.dashedBorder(c.textDim, 28.dp)
-                    look == "cloud" -> Modifier.border(1.dp, cloudEdge, cloudShape)
-                    compact -> Modifier.border(1.dp, c.border, RoundedCornerShape(if (look.kimiLike) 34.dp else 28.dp))
-                    Oc.terminal -> Modifier.drawBehind { drawRect(c.link, size = androidx.compose.ui.geometry.Size(3.dp.toPx(), size.height)) }
-                    Oc.desktop -> Modifier.border(1.dp, c.border, Oc.round(fieldRadius))
-                    look == "cloud" -> Modifier.border(1.dp, cloudEdge, Oc.round(fieldRadius))
-                    else -> Modifier.border(1.5.dp, c.border, Oc.round(fieldRadius))
-                },
-            )
+            .then(if (dashed) Modifier else Modifier.snowLid(inputRadius.dp))
+            .clip(cloudShape)
+            .background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f).let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
+            .then(if (dashed) Modifier.dashedBorder(c.textDim, 28.dp) else Modifier.border(1.dp, cloudEdge, cloudShape))
             // winter: frost runs round the edge while the agent works
-            .frostEdge(busy && !dashed && !Oc.terminal, inputRadius.dp),
+            .frostEdge(busy && !dashed, inputRadius.dp),
     ) {
         // the cloudly input does not animate its size (typing would lag), so the strip does: on send it folds
         // away instead of snapping, and the chat behind does not jump by its height
-        Box(Modifier.fillMaxWidth().then(if (look == "cloud") Modifier.animateContentSize(tween(Mo.SMALL, easing = Mo.Out)) else Modifier)) {
+        Box(Modifier.fillMaxWidth().animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
             if (state.attachments.isNotEmpty()) {
                 Row(
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
@@ -296,7 +276,7 @@ fun ComposerHost(
                 }
             }
         }
-        if (look == "cloud" && !dict.active) {
+        if (!dict.active) {
             val ready = busy || state.canSend
             // the call lives in + → Call; here the button only sends or stops
             val stopping = busy && !state.canSend
@@ -333,121 +313,12 @@ fun ComposerHost(
                 mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f), c.text) },
                 send = { CloudSend(ready, stopping, readyCol, voice = onVoice?.let { v -> { haptic(); v() } }, onClick = { if (stopping) { haptic(); onStop() } else { io.github.karasichek.cloudly.data.Haptics.send(); onSend() } }) },
             )
-        } else if (compact && !dict.active) Row(Modifier.fillMaxWidth().padding(if (look.kimiLike) 9.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 44.dp, bg = if (look.kimiLike || look == "claude") c.surfaceHigh else androidx.compose.ui.graphics.Color.Transparent)
-            Box(Modifier.weight(1f).padding(horizontal = 8.dp).heightIn(min = 24.dp, max = 160.dp).animateContentSize(OcMotion.spatial()), contentAlignment = Alignment.CenterStart) {
-                if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim, maxLines = 1)
-                BasicTextField(
-                    value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                    textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                    cursorBrush = SolidColor(c.text), maxLines = 6, modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            HoldMic({ haptic(); startDict() }, { takeDictation() }, 44.dp, null, c.text)
-            Spacer(Modifier.width(4.dp))
-            val ready = busy || state.canSend
-            val voice = !ready && onVoice != null
-            // Alternative Claude: a white voice button while the field is empty, like the app
-            val bg = when { ready -> readyCol ?: c.text; voice -> sendCol ?: if (look == "claude") c.text else c.border; else -> c.border }
-            val stoppingCompact = busy && !state.canSend
-            val stopShape by animateDpAsState(if (stoppingCompact) 12.dp else 22.dp, OcMotion.fast(), label = "sendShapeCompact")
-            val ink = if (ready) (if (readyCol != null) androidx.compose.ui.graphics.Color.White else c.bg) else if (voice && sendCol != null) androidx.compose.ui.graphics.Color.White else if (voice && look == "claude") c.bg else c.text
-            Box(
-                Modifier.size(44.dp).clip(RoundedCornerShape(stopShape)).background(bg)
-                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stoppingCompact) onStop() else onSend() },
-                contentAlignment = Alignment.Center,
-            ) {
-                if (stoppingCompact) androidx.compose.material3.ContainedLoadingIndicator(
-                    modifier = Modifier.matchParentSize(), containerColor = bg, indicatorColor = c.accent,
-                    containerShape = RoundedCornerShape(stopShape),
-                ) else Ico(if (voice) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
-            }
         } else {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
-            if (dict.active) {
-                // what's been said goes right into the input, like in Claude
+            Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
+                // what's been said goes right into the input
                 Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
-            } else {
-            if (state.text.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim)
-            BasicTextField(
-                value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = Oc.body),
-                cursorBrush = SolidColor(c.text), maxLines = 8,
-                modifier = Modifier.fillMaxWidth(),
-            )
             }
-        }
-        if (dict.active) DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { io.github.karasichek.cloudly.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
-        else Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (Oc.claudeLike) {
-                IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, bg = c.surfaceHigh)
-                Spacer(Modifier.width(8.dp))
-                // the chip takes only the room left: a long model name is cut short, it never squeezes mic and send
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        Modifier.weight(1f, fill = false).widthIn(max = 230.dp).height(40.dp).clip(Oc.pill).background(c.surfaceHigh)
-                            .tap(scale = 0.97f) { haptic(); state.showModel = true }.padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Txt(modelName, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        if (prefs.variant.isNotBlank()) { Spacer(Modifier.width(6.dp)); Txt(io.github.karasichek.cloudly.data.Levels.title(prefs.variant), size = 15.sp, color = c.textDim, maxLines = 1) }
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-            } else {
-                IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 36.dp)
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    // agent: switched with a tap, like Tab in the terminal
-                    Row(
-                        Modifier.clip(Oc.round(8.dp)).tap(scale = 0.96f) { haptic(); prefs.agent = if (prefs.agent == "plan") "build" else "plan" }.padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Txt(prefs.agent.replaceFirstChar { it.uppercase() }, size = 14.sp, color = if (Oc.terminal) c.link else c.text, maxLines = 1)
-                        if (Oc.desktop) { Spacer(Modifier.width(2.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp) }
-                    }
-                    Row(
-                        Modifier.weight(1f, fill = false).clip(Oc.round(8.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Txt(modelName, size = 14.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                        if (Oc.desktop) { Spacer(Modifier.width(2.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp) }
-                    }
-                    if (Oc.desktop && prefs.variant.isNotBlank()) {
-                        Row(
-                            Modifier.clip(Oc.round(8.dp)).tap(scale = 0.96f) { haptic(); state.showModel = true }.padding(horizontal = 8.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Txt(io.github.karasichek.cloudly.data.Levels.title(prefs.variant), size = 14.sp, maxLines = 1)
-                            Spacer(Modifier.width(2.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
-                        }
-                    }
-                }
-            }
-            // the mic is always at hand: add by voice to what's typed and send even while the agent works
-            HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, c.surfaceHigh, c.textDim)
-            Spacer(Modifier.width(8.dp))
-            val ready = busy || state.canSend
-            // empty and idle: the voice mode button, like in Claude
-            val voice = !ready && onVoice != null
-            val sendBg by animateColorAsState(if (voice && sendCol != null) sendCol else if (ready && readyCol != null) readyCol else if (ready || voice) c.text else c.surfaceHigh, tween(90), label = "sendBg")
-            val stopping = !voice && busy && !state.canSend
-            val ink = if ((voice && sendCol != null) || (ready && readyCol != null)) androidx.compose.ui.graphics.Color.White else if (ready || voice) c.bg else c.textDim
-            Box(
-                Modifier.size(40.dp).clip(Oc.pill).background(sendBg)
-                    .tap(enabled = ready || voice) { haptic(); if (voice) onVoice?.invoke() else if (stopping) onStop() else onSend() },
-                contentAlignment = Alignment.Center,
-            ) {
-                androidx.compose.animation.AnimatedContent(
-                    if (voice) 2 else if (stopping) 1 else 0, label = "sendIcon",
-                    transitionSpec = { (androidx.compose.animation.fadeIn(tween(90)) + androidx.compose.animation.scaleIn(tween(120), 0.6f)) togetherWith androidx.compose.animation.fadeOut(tween(60)) },
-                ) { k ->
-                    if (k == 1) androidx.compose.material3.ContainedLoadingIndicator(
-                        modifier = Modifier.matchParentSize(), containerColor = sendBg, indicatorColor = c.accent,
-                        containerShape = Oc.pill,
-                    ) else Ico(if (k == 2) Ic.Waveform else Ic.ArrowUp, tint = ink, size = 20.dp)
-                }
-            }
-        }
+            DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { io.github.karasichek.cloudly.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
         }
     }
 
@@ -462,8 +333,8 @@ fun ComposerHost(
         FloatItem("Skills", Ic.Scroll) { nav?.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
     ), anchorParent = true)
-    if (state.showAdd && look.kimiLike) {
-        KimiAddPanel(
+    if (state.showAdd) {
+        CloudAddPanel(
             onDismiss = { state.showAdd = false },
             sessionId = sessionId,
             nav = nav,
@@ -471,26 +342,11 @@ fun ComposerHost(
             onPhotos = { photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onFiles = { files.launch(arrayOf("*/*")) },
             onVoice = onVoice,
-            fromMenu = prefs.plusStyle == "popover" && !terminal,
-        )
-    } else if (state.showAdd) {
-        AddSheet(
-            onDismiss = { state.showAdd = false },
-            sessionId = sessionId,
-            nav = nav,
-            onCamera = {
-                state.showAdd = false
-                openCamera()
-            },
-            onPhotos = { state.showAdd = false; photos.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-            onFiles = { state.showAdd = false; files.launch(arrayOf("*/*")) },
-            onVoice = onVoice,
-            attached = state.attachments.map { it.uri }.toSet(),
-            onToggle = { u -> state.attachments.firstOrNull { it.uri == u }?.let { state.attachments.remove(it) } ?: addAttachment(Attachments.describe(ctx, u)) },
+            fromMenu = prefs.plusStyle == "popover",
         )
     }
     var allModels by remember { mutableStateOf(false) }
-    if (state.showModel && look.kimiLike && !allModels) KimiModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav?.push(Route.Team) })
+    if (state.showModel && !allModels) CloudModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav?.push(Route.Team) })
     else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav?.push(Route.Team) })
 }
 
@@ -582,122 +438,6 @@ private fun AttachmentChip(a: Attachment, number: Int?, onOpen: () -> Unit, onEd
 }
 
 @Composable
-private fun AddSheet(
-    onDismiss: () -> Unit,
-    sessionId: String?,
-    nav: Nav?,
-    onCamera: () -> Unit,
-    onPhotos: () -> Unit,
-    onFiles: () -> Unit,
-    onVoice: (() -> Unit)? = null,
-    attached: Set<android.net.Uri> = emptySet(),
-    onToggle: ((android.net.Uri) -> Unit)? = null,
-) {
-    val c = Oc.c
-    val prefs = Graph.prefs
-    val scope = rememberCoroutineScope()
-    var page by remember { mutableStateOf("main") }
-    val agents by Graph.catalog.agents.collectAsState()
-    val permLabel = mapOf("ask" to "Ask", "edits" to "Auto-edit", "auto" to "Auto")
-
-    // Terminal keeps its TUI dialog; every other look gets the sheet with tiles and groups, like Claude's
-    val sheet = !Oc.terminal
-    val title = when (page) { "perm" -> "Permission"; "agent" -> "Agent"; else -> if (Oc.terminal) "Commands" else "Add to session" }
-    val back = if (page != "main") ({ page = "main" }) else null
-    val body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = if (sheet) 24.dp else 10.dp)) {
-            when (page) {
-                "perm" -> {
-                    listOf(
-                        Triple("ask", "Ask", "Confirm every file edit and command"),
-                        Triple("edits", "Auto-edit", "Edit files freely, ask before commands and web"),
-                        Triple("auto", "Auto", "Run everything without asking"),
-                    ).forEach { (k, l, d) ->
-                        PickRow(l, {
-                            prefs.permissionMode = k
-                            if (sessionId != null) scope.launch {
-                                runCatching {
-                                    Graph.api.setSessionPermission(sessionId, Graph.chats.session(sessionId)?.directory,
-                                        Graph.chats.permissionRules(k, sessionId) ?: kotlinx.serialization.json.JsonArray(emptyList()))
-                                }
-                            }
-                            page = "main"
-                        }, selected = prefs.permissionMode == k, subtitle = d)
-                    }
-                }
-                "agent" -> agents.forEach { a ->
-                    PickRow(a.name.replaceFirstChar { it.uppercase() }, { prefs.agent = a.name; page = "main" }, selected = prefs.agent == a.name, subtitle = a.description)
-                }
-                else -> if (sheet) {
-                    // leaving for another screen: the sheet slides away first, then the screen opens
-                    val close = LocalSheetClose.current
-                    fun go(to: () -> Unit) = close(to)
-                    var memHere by remember { mutableStateOf(prefs.memoryOn(sessionId)) }
-                    if (onToggle != null) { Spacer(Modifier.height(6.dp)); RecentPhotos(attached, onToggle); Spacer(Modifier.height(4.dp)) }
-                    Row(Modifier.padding(horizontal = 16.dp).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Tile("Camera", Ic.Camera, Modifier.weight(1f), onCamera)
-                        Tile("Photos", Ic.Image, Modifier.weight(1f), onPhotos)
-                        Tile("Files", Ic.FileUp, Modifier.weight(1f), onFiles)
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    SettingsGroup {
-                        SettingsRow("Permission", subtitle = permLabel[prefs.permissionMode], icon = Ic.FastForward, circleIcon = true, chevron = true, onClick = { page = "perm" })
-                        SettingsRow("Agent", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, circleIcon = true, chevron = true, onClick = { page = "agent" })
-                        SettingsRow("Devices", icon = Ic.Laptop, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Code) } })
-                        if (onVoice != null) SettingsRow("Call", icon = Ic.Phone, circleIcon = true, chevron = true, onClick = { go(onVoice) })
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    SettingsGroup {
-                        SettingsRow("Plan mode", icon = Ic.ListCheck, circleIcon = true, trailing = {
-                            OcSwitch(prefs.agent == "plan") { prefs.agent = if (it) "plan" else "build" }
-                        })
-                        SettingsRow("Sub-agents", subtitle = teamLabel(), icon = Ic.Users, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Team) } })
-                        SettingsRow("Add a sub-agent", subtitle = "A name, a role and a model", icon = Ic.Plus, circleIcon = true, onClick = { go { io.github.karasichek.cloudly.data.Team.addRequested = true; nav?.push(Route.Team) } })
-                        SettingsRow("Connectors", icon = Ic.Puzzle, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Connectors) } })
-                        SettingsRow("Skills", icon = Ic.Scroll, circleIcon = true, chevron = true, onClick = { go { nav?.push(Route.Skills) } })
-                        SettingsRow("Scheduled", icon = Ic.Clock2, circleIcon = true, chevron = true, onClick = { go { nav?.root(Route.Scheduled) } })
-                        SettingsRow("Memory", icon = Ic.Sparkle, circleIcon = true, trailing = {
-                            OcSwitch(prefs.memoryEnabled) { prefs.memoryEnabled = it; memHere = prefs.memoryOn(sessionId); io.github.karasichek.cloudly.data.Memory.sync() }
-                        })
-                        if (sessionId != null && prefs.memoryEnabled) SettingsRow("Memory in this chat", icon = Ic.Chat, circleIcon = true, trailing = {
-                            OcSwitch(memHere) { memHere = it; Graph.chats.setChatMemory(sessionId, it) }
-                        })
-                    }
-                } else {
-                    // Terminal: a command list with hints on the right; Desktop: a compact menu with icons
-                    val t = Oc.terminal
-                    PickRow(if (t) "Attach photo" else "Camera", onCamera, icon = Ic.Camera, trailing = if (t) "camera" else null)
-                    PickRow(if (t) "Attach image" else "Photos", onPhotos, icon = Ic.Image, trailing = if (t) "photos" else null)
-                    PickRow(if (t) "Attach file" else "Files", onFiles, icon = Ic.FileUp, trailing = if (t) "@" else null)
-                    if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
-                    PickRow(if (t) "Switch permission" else "Permission", { page = "perm" }, icon = Ic.Shield, trailing = permLabel[prefs.permissionMode], chevron = !t)
-                    PickRow(if (t) "Switch agent" else "Agent", { page = "agent" }, icon = Ic.Bot, trailing = if (t) "tab · " + prefs.agent else prefs.agent.replaceFirstChar { it.uppercase() }, chevron = !t)
-                    PickRow(if (t) "Toggle plan mode" else "Plan mode", { prefs.agent = if (prefs.agent == "plan") "build" else "plan" }, icon = Ic.ListCheck, selected = !t && prefs.agent == "plan", trailing = if (t) (if (prefs.agent == "plan") "on" else "off") else null)
-                    if (!t) Box(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(c.border))
-                    PickRow(if (t) "Connectors (MCP)" else "Connectors", { onDismiss(); nav?.push(Route.Connectors) }, icon = Ic.Puzzle, chevron = !t)
-                    PickRow("Skills", { onDismiss(); nav?.push(Route.Skills) }, icon = Ic.Scroll, chevron = !t)
-                }
-            }
-        }
-    }
-    if (sheet) MagnetSheet(onDismiss = onDismiss, title = title, onBack = back, content = body)
-    else PickerFrame(onDismiss = onDismiss, title = title, onBack = back, content = body)
-}
-
-@Composable
-private fun Tile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    val c = Oc.c
-    Column(
-        modifier.clip(Oc.round(20.dp)).background(c.surface).clickable(onClick = onClick).padding(vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(52.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, size = 26.dp) }
-        Spacer(Modifier.height(10.dp))
-        Txt(label, size = 17.sp)
-    }
-}
-
-@Composable
 fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
@@ -726,14 +466,9 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
             }
             return@PickerFrame
         }
-        val claudeEd = Oc.claudeLike
-        if (claudeEd && page == "main") {
-            ClaudeModelMain(current, onDismiss = onDismiss, onEffort = { page = "effort" }, onMore = { page = "all" }, onTeam = { page = "team" })
-            return@PickerFrame
-        }
         PickSearch(query, { query = it }, "Search models")
-        LazyColumn(Modifier.heightIn(max = 520.dp).padding(bottom = if (claudeEd) 24.dp else 8.dp)) {
-            if (!claudeEd && current != null && (current.variantNames.isNotEmpty() || current.reasoning)) item {
+        LazyColumn(Modifier.heightIn(max = 520.dp).padding(bottom = 8.dp)) {
+            if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) item {
                 PickRow("Effort", { page = "effort" }, trailing = io.github.karasichek.cloudly.data.Levels.title(prefs.variant), chevron = true)
             }
             providers.filter { !prefs.providerHidden(it.id) || it.id == prefs.providerId }.forEach { p ->
@@ -761,7 +496,7 @@ fun ModelSheet(start: String = "main", onTeam: (() -> Unit)? = null, onDismiss: 
             }
             item { HiddenProvidersRow() }
             if (providers.isEmpty()) item { Txt("No connected providers yet. Connect one in Settings → Providers.", color = c.textDim, modifier = Modifier.padding(24.dp)) }
-            if (claudeEd && current != null && (current.variantNames.isNotEmpty() || current.reasoning)) item {
+            if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) item {
                 Box(Modifier.padding(16.dp)) {
                     SettingsGroup {
                         SettingsRow("Effort", subtitle = io.github.karasichek.cloudly.data.Levels.title(prefs.variant), chevron = true, onClick = { page = "effort" })
@@ -912,107 +647,10 @@ internal fun pickModel(providerId: String, m: io.github.karasichek.cloudly.api.M
     prefs.recentModels = (listOf(key) + recent.filter { it != key }).take(6).joinToString(",")
 }
 
-/** The main model picker page, like Claude mobile: a short list as a card, a hint, Effort and "More models". */
-@Composable
-private fun ClaudeModelMain(current: io.github.karasichek.cloudly.api.ModelInfo?, onDismiss: () -> Unit, onEffort: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
-    val c = Oc.c
-    val prefs = Graph.prefs
-    val providers by Graph.catalog.providers.collectAsState()
-    // recent and selected first, then the newest models of the same provider: four in total
-    val featured = remember(providers, prefs.recentModels, prefs.providerId, prefs.modelId) {
-        val out = LinkedHashMap<String, Pair<String, io.github.karasichek.cloudly.api.ModelInfo>>()
-        fun add(pid: String, m: io.github.karasichek.cloudly.api.ModelInfo?) { if (m != null) out.putIfAbsent("$pid/${m.id}", pid to m) }
-        // the order of the recent list, not "selected first": the picked model stays where it was
-        prefs.recentModels.split(',').filter { it.contains('/') }.forEach { k -> add(k.substringBefore('/'), Graph.catalog.model(k.substringBefore('/'), k.substringAfter('/'))) }
-        add(prefs.providerId, Graph.catalog.model(prefs.providerId, prefs.modelId))
-        providers.firstOrNull { it.id == prefs.providerId }?.models?.values
-            ?.sortedByDescending { it.release_date ?: "" }?.forEach { add(prefs.providerId, it) }
-        out.values.take(4).toList()
-    }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-        if (featured.isEmpty()) {
-            Txt("No connected providers yet. Connect one in Settings → Providers.", color = c.textDim, modifier = Modifier.padding(24.dp))
-        } else SettingsGroup {
-            featured.forEach { (pid, m) ->
-                val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
-                val meta = buildList {
-                    m.limit?.context?.takeIf { it > 0 }?.let { add("${it / 1000}k context") }
-                    if (m.supportsImages) add("images")
-                    if (m.reasoning) add("reasoning")
-                }.joinToString(" · ")
-                Row(
-                    Modifier.fillMaxWidth().then(if (Oc.look.id == "cloud") Modifier.clip(Oc.round(20.dp)) else Modifier).background(c.surface).tap(scale = 1f) {
-                        pickModel(pid, m)
-                        if (m.variantNames.isEmpty()) onDismiss()
-                    }.padding(horizontal = 18.dp, vertical = 13.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Txt(m.name.ifBlank { m.id }, Modifier.weight(1f, fill = false), size = 19.sp, maxLines = 1)
-                        }
-                        if (meta.isNotBlank()) Txt(meta, size = 14.sp, color = c.textDim, modifier = Modifier.padding(top = 2.dp))
-                    }
-                    if (sel) Ico(Ic.Check, tint = c.link, size = 24.dp)
-                }
-            }
-        }
-        Txt("Free models share one daily limit per network. Connect more providers in Settings → Providers.", size = 15.sp, color = c.textDim, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp))
-        if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) {
-            Box(Modifier.padding(bottom = 14.dp)) {
-                SettingsGroup {
-                    Row(Modifier.fillMaxWidth().then(if (Oc.look.id == "cloud") Modifier.clip(Oc.round(20.dp)) else Modifier).background(c.surface).tap(scale = 1f, onClick = onEffort).padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Txt("Effort", size = 19.sp)
-                        if (prefs.variant == "medium" || prefs.variant.isBlank()) { Spacer(Modifier.width(10.dp)); Chip("Recommended") }
-                        Spacer(Modifier.weight(1f))
-                        Txt(io.github.karasichek.cloudly.data.Levels.title(prefs.variant), size = 18.sp, color = c.textDim)
-                        Spacer(Modifier.width(6.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
-                    }
-                }
-            }
-        }
-        // saved setups: one tap switches model, agent and permission mode together
-        io.github.karasichek.cloudly.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
-            Box(Modifier.padding(bottom = 14.dp)) {
-                SettingsGroup {
-                    list.forEach { pr ->
-                        SettingsRow(pr.name, subtitle = "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), // i18n-ignore
-                            trailing = { if (!prefs.megaArmed && io.github.karasichek.cloudly.data.Profiles.isCurrent(pr)) Ico(Ic.Check, tint = c.link, size = 24.dp) },
-                            onClick = { prefs.megaArmed = false; io.github.karasichek.cloudly.data.Profiles.apply(pr); onDismiss() })
-                    }
-                }
-            }
-        }
-        if (prefs.megaEnabled) Box(Modifier.padding(bottom = 14.dp)) {
-            SettingsGroup {
-                SettingsRow("Deep research", subtitle = "Beta · searches the web for a long time", trailing = { if (prefs.megaArmed) Ico(Ic.Check, tint = c.link, size = 24.dp) }, onClick = { prefs.megaArmed = true; onDismiss() })
-            }
-        }
-        SettingsGroup {
-            SettingsRow("More models", chevron = true, onClick = onMore)
-            // helpers: who they are, their models and names, and which ones are on
-            if (onTeam != null) SettingsRow("Sub-agents", subtitle = teamLabel(), chevron = true, onClick = onTeam)
-        }
-    }
-}
-
-/** ChatGPT and Kimi: the model as a "pill" in the top bar next to the menu (their input is one line). */
+/** The model as a "pill" in the top bar next to the menu. */
 @Composable
 fun TopModelPill(state: ComposerState) {
-    if (!Oc.look.compact) return
-    if (Oc.look.id.kimiLike) return KimiModelPill { state.showModel = true }
-    val c = Oc.c
-    val providers by Graph.catalog.providers.collectAsState()
-    val prefs = Graph.prefs
-    val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
-    Row(
-        Modifier.padding(start = 6.dp).height(40.dp).widthIn(max = 220.dp).clip(CircleShape).background(c.surfaceHigh).tap(scale = 0.97f) { state.showModel = true }.padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Txt(if (prefs.megaEnabled && prefs.megaArmed) "Deep research" else name, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-        if (prefs.variant.isNotBlank() && !(prefs.megaEnabled && prefs.megaArmed)) { Spacer(Modifier.width(5.dp)); Txt(io.github.karasichek.cloudly.data.Levels.title(prefs.variant), size = 15.sp, color = c.textDim, maxLines = 1) }
-        Spacer(Modifier.width(4.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 14.dp)
-    }
+    CloudModelPill { state.showModel = true }
 }
 
 /** Colors "/name" of known skills and commands; the text length doesn't change. */

@@ -130,13 +130,8 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     Column(Modifier.fillMaxSize().screenBackdrop("SettingsScreen1")) {
         TopBar("Settings", left = { io.github.karasichek.cloudly.ui.components.MenuBtn(onMenu) }, right = { IconBtn(Ic.Info, { nav.push(Route.About) }) }, serif = true)
         Column(Modifier.weight(1f).verticalScroll(io.github.karasichek.cloudly.ui.components.rememberKeptScroll("SettingsScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
-            // Account card (in Messenger, a profile like in Telegram)
-            if (Oc.look.id == "messenger") Column(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Avatar(96.dp) { nav.push(Route.Profile) }
-                Spacer(Modifier.height(12.dp))
-                Txt(prefs.userName.ifBlank { "OpenCode" }, size = 22.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                Txt(if (hasGo) "OpenCode Go" else "free models", size = 14.sp, color = c.link, modifier = Modifier.padding(top = 2.dp))
-            } else Row(
+            // Account card
+            Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).border(1.dp, c.border, Oc.round(20.dp))
                     .clickable { nav.push(if (prefs.signedIn.isBlank()) Route.Login else Route.Providers) }.padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -172,7 +167,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
 
             SectionLabel("View & interface")
             SettingsGroup {
-                SettingsRow("Themes", subtitle = io.github.karasichek.cloudly.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Themes) })
+                SettingsRow("Themes", subtitle = io.github.karasichek.cloudly.ui.theme.Looks.current.title, icon = Ic.Palette, onClick = { nav.push(Route.Themes) })
                 SettingsRow("Scale", subtitle = when (prefs.uiScale) { "90" -> "Compact"; "110" -> "Large"; "120" -> "Extra large"; else -> "Default" }, icon = Ic.Expand, onClick = { dialog = "scale" })
                 SettingsRow("Haptic feedback", icon = Ic.Vibrate, trailing = { OcSwitch(prefs.haptics) { prefs.haptics = it } })
                 var lang by remember { mutableStateOf(prefs.language) }
@@ -337,11 +332,19 @@ fun ThemesScreen(nav: Nav) {
         TopBar("Themes", left = { IconBtn(Ic.Back, { nav.pop() }) }, serif = true)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 32.dp)) {
             SettingsGroup {
-                SettingsRow("Interface", subtitle = io.github.karasichek.cloudly.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
+                SettingsRow("Interface", subtitle = io.github.karasichek.cloudly.ui.theme.Looks.current.title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
                 ColorModeCards()
-                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Pure black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
+                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Tinted deep black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
+                if (android.os.Build.VERSION.SDK_INT >= 31) SettingsRow(
+                    "Dynamic color", subtitle = "Colors follow the wallpaper; an accent can override",
+                    icon = Ic.Palette, trailing = { OcSwitch(prefs.dynamicColor) { prefs.dynamicColor = it } },
+                )
                 SettingsRow(
-                    "Accent color", subtitle = io.github.karasichek.cloudly.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Default",
+                    "Accent color", subtitle = when {
+                        prefs.accentColor.isNotEmpty() -> io.github.karasichek.cloudly.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Custom"
+                        prefs.dynamicColor && android.os.Build.VERSION.SDK_INT >= 31 -> "Wallpaper"
+                        else -> "Default"
+                    },
                     icon = Ic.Palette, onClick = { dialog = "accent" },
                     trailing = { androidx.compose.foundation.layout.Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
                 )
@@ -405,7 +408,7 @@ fun CapabilitiesScreen(nav: Nav) {
                 SettingsRow("Skills", subtitle = "${io.github.karasichek.cloudly.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
             }
             // cloudly: the empty space under the list gets a small cloud with a hint
-            if (Oc.look.id == "cloud") Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(top = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 io.github.karasichek.cloudly.ui.components.MiniCloudIcon(56.dp)
                 Spacer(Modifier.height(14.dp))
                 Txt("Start with Model: the rest can wait.", size = 15.sp, color = c.textDim)
@@ -591,10 +594,18 @@ fun AppearanceScreen(nav: Nav) {
         Column(Modifier.weight(1f).verticalScroll(io.github.karasichek.cloudly.ui.components.rememberKeptScroll("AppearanceScreen")).navigationBarsPadding().padding(bottom = 32.dp)) {
             SettingsGroup {
                 ColorModeCards()
-                SettingsRow("Interface", subtitle = io.github.karasichek.cloudly.ui.theme.Looks.of(prefs.edition).title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
-                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Pure black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
+                SettingsRow("Interface", subtitle = io.github.karasichek.cloudly.ui.theme.Looks.current.title, icon = Ic.Palette, onClick = { nav.push(Route.Edition) })
+                if (prefs.colorMode != "light") SettingsRow("AMOLED black", subtitle = "Tinted deep black in the dark theme", icon = Ic.Moon, trailing = { OcSwitch(prefs.amoled) { prefs.amoled = it } })
+                if (android.os.Build.VERSION.SDK_INT >= 31) SettingsRow(
+                    "Dynamic color", subtitle = "Colors follow the wallpaper; an accent can override",
+                    icon = Ic.Palette, trailing = { OcSwitch(prefs.dynamicColor) { prefs.dynamicColor = it } },
+                )
                 SettingsRow(
-                    "Accent color", subtitle = io.github.karasichek.cloudly.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Default",
+                    "Accent color", subtitle = when {
+                        prefs.accentColor.isNotEmpty() -> io.github.karasichek.cloudly.ui.theme.ACCENTS.firstOrNull { it.first == prefs.accentColor }?.second ?: "Custom"
+                        prefs.dynamicColor && android.os.Build.VERSION.SDK_INT >= 31 -> "Wallpaper"
+                        else -> "Default"
+                    },
                     icon = Ic.Palette, onClick = { dialog = "accent" },
                     trailing = { Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.accent)) },
                 )
@@ -763,7 +774,8 @@ internal fun ColorModeCards() {
                         .clickable { prefs.colorMode = k },
                 ) {
                     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                        val light = androidx.compose.ui.graphics.Color(0xFFF6F5F2); val dark = androidx.compose.ui.graphics.Color(0xFF1B1B1D)
+                        val light = androidx.compose.ui.graphics.lerp(androidx.compose.ui.graphics.Color(0xFFF6F5F2), c.accent, 0.08f)
+                        val dark = androidx.compose.ui.graphics.lerp(androidx.compose.ui.graphics.Color(0xFF1B1B1D), c.accent, 0.12f)
                         when (k) {
                             "light" -> drawRect(light)
                             "dark" -> drawRect(dark)

@@ -6,7 +6,6 @@ import io.github.karasichek.cloudly.ui.theme.Mo
 
 import androidx.compose.animation.togetherWith
 import io.github.karasichek.cloudly.ui.theme.screenBackdrop
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,7 +74,6 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
         // the last row has to clear the bottom panel and the gesture bar
         val navBar = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         val loaded = Graph.chats.loaded.collectAsState().value
-        val cloudLook = Oc.look.id == "cloud"
         // a new grouping starts the list from the top, so its first heading isn't scrolled away
         androidx.compose.runtime.key(prefs.group()) {
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 112.dp + navBar)) {
@@ -83,12 +81,12 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
             item {
                 // the same sections in every look: a look changes how the app looks, never what it can do
                 // the sections, in the order and with the ones picked in Settings → Side menu
-                val navs = DrawerSections.shown().filter { it.key != "settings" || !Oc.look.id.kimiLike }.map { Triple(it.label, it.icon, it.route) }
+                val navs = DrawerSections.shown().filter { it.key != "settings" }.map { Triple(it.label, it.icon, it.route) }
                 Column(Modifier.padding(top = 8.dp)) { navs.forEach { (l, ic, r) -> NavItem(l, ic) { go(r) } } }
                 if (navs.isNotEmpty()) Box(Modifier.padding(horizontal = 20.dp, vertical = 14.dp).fillMaxWidth().height(1.dp).background(c.border))
             }
             if (pinned.isNotEmpty()) {
-                item { Txt("Pinned", Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp), size = if (cloudLook) 13.sp else 16.sp, color = c.textDim) }
+                item { Txt("Pinned", Modifier.padding(start = 24.dp, top = 6.dp, bottom = 6.dp), size = 13.sp, color = c.textDim) }
                 items(pinned, key = { "p" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
             }
             if (!loaded && recent.isEmpty() && pinned.isEmpty()) {
@@ -101,7 +99,7 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
                     items(list, key = { "r" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
                 }
             } else {
-                item { Txt(if (Oc.look.id.kimiLike) "Chat history" else "Recents", Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 16.sp, color = c.textDim) }
+                item { Txt("Chat history", Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp), size = 16.sp, color = c.textDim) }
                 items(recent, key = { "r" + it.id }) {  Box(Modifier.animateItem(fadeInSpec = tween(Mo.SMALL, easing = Mo.Out), placementSpec = tween(Mo.MEDIUM, easing = Mo.Out), fadeOutSpec = tween(Mo.TAP, easing = Mo.Out))) {SessionRow(it, statuses[it.id], nav, close) }}
             }
                 // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
@@ -119,32 +117,14 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
                 .padding(start = 16.dp, end = 16.dp, top = 44.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (Oc.look.id.kimiLike) {
-                // Kimi: history search at the bottom and a round settings button
-                if (prefs.drawerSearch) Row(
-                    Modifier.weight(1f).height(52.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape)
-                        .tap(scale = 0.98f) { SearchHandoff.pending = true; go(Route.Recents) }.padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) { Ico(Ic.Search, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(12.dp)); Txt("Search", size = 17.sp, color = c.textDim) }
-                if (prefs.drawerSearch) Spacer(Modifier.width(10.dp)) else Spacer(Modifier.weight(1f))
-                if (Oc.look.id == "cloud") io.github.karasichek.cloudly.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 52.dp)
-                else io.github.karasichek.cloudly.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 52.dp)
-            } else if (Oc.look.id == "claude") {
-                // as in Claude: settings, a search field and a white new chat button
-                io.github.karasichek.cloudly.ui.components.ClaudeCircleBtn(Ic.Settings, { go(Route.Settings) }, c.text, "Settings")
-                Spacer(Modifier.width(10.dp))
-                Row(
-                    Modifier.weight(1f).height(48.dp).clip(CircleShape).background(c.surfaceHigh)
-                        .tap(scale = 0.98f) { SearchHandoff.pending = true; go(Route.Recents) }.padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) { Txt("Search", size = 17.sp, color = c.textDim) }
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.size(48.dp).clip(CircleShape).background(c.text).tap { go(Route.Home) }, contentAlignment = Alignment.Center) { Ico(Ic.Edit, tint = c.bg, size = 22.dp) }
-            } else {
-            Avatar(52.dp) { go(Route.Profile) }
-            Spacer(Modifier.weight(1f))
-            Pill("New chat", { go(Route.Home) }, icon = Ic.Plus)
-            }
+            // history search at the bottom and a round new chat button
+            if (prefs.drawerSearch) Row(
+                Modifier.weight(1f).height(52.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape)
+                    .tap(scale = 0.98f) { SearchHandoff.pending = true; go(Route.Recents) }.padding(horizontal = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) { Ico(Ic.Search, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(12.dp)); Txt("Search", size = 17.sp, color = c.textDim) }
+            if (prefs.drawerSearch) Spacer(Modifier.width(10.dp)) else Spacer(Modifier.weight(1f))
+            io.github.karasichek.cloudly.ui.components.CloudCircleBtn(Ic.Edit, { go(Route.Home) }, size = 52.dp)
         }
     }
 }
@@ -159,33 +139,15 @@ fun Avatar(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     }
 }
 
-/** Drawer header: each look has its own. */
+/** Drawer header: avatar, name and a round settings button. */
 @Composable
 private fun DrawerHeader(go: (Route) -> Unit) {
     val c = Oc.c
-    when (Oc.look.id) {
-        // ChatGPT: a search bar at the top
-        "chatgpt" -> Row(
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp).fillMaxWidth().height(44.dp).clip(CircleShape).background(c.surfaceHigh)
-                .tap(scale = 0.99f) { go(Route.Recents) }.padding(horizontal = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) { Ico(Ic.Search, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(10.dp)); Txt("Search", size = 16.sp, color = c.textDim) }
-        // Kimi: a plain heading without the mascot (the mascot is only on the empty screen and while thinking)
-        // Kimi: avatar, name and a round new chat button
-        "kimi", "cloud" -> Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Avatar(44.dp) { go(Route.Profile) }
-            Spacer(Modifier.width(14.dp))
-            Txt(Graph.prefs.userName.ifBlank { "OpenCode" }, Modifier.weight(1f), size = 19.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
-            // cloudly: settings at the top, new chat at the bottom by the search
-            if (Oc.look.id == "cloud") io.github.karasichek.cloudly.ui.components.KimiCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 48.dp)
-            else io.github.karasichek.cloudly.ui.components.KimiCircleBtn(Ic.Edit, { go(Route.Home) }, size = 48.dp)
-        }
-        // Alternative Claude: just the name in serif; search and settings live at the bottom
-        "claude" -> Heading("Alternative Claude", Modifier.padding(start = 24.dp, end = 16.dp, top = 18.dp, bottom = 10.dp), size = 26.sp)
-        else -> Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Heading("OpenCode", Modifier.weight(1f), size = 30.sp)
-            IconBtn(Ic.Search, { go(Route.Recents) })
-        }
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Avatar(44.dp) { go(Route.Profile) }
+        Spacer(Modifier.width(14.dp))
+        Txt(Graph.prefs.userName.ifBlank { "OpenCode" }, Modifier.weight(1f), size = 19.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1)
+        io.github.karasichek.cloudly.ui.components.CloudCircleBtn(Ic.Sliders, { go(Route.Settings) }, size = 48.dp)
     }
 }
 
@@ -193,10 +155,7 @@ private fun DrawerHeader(go: (Route) -> Unit) {
 private fun NavItem(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     val c = Oc.c
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = if (Graph.prefs.drawerCompact) 10.dp else 15.dp), verticalAlignment = Alignment.CenterVertically) {
-        when (Oc.look.id) {
-            "kimi", "cloud" -> { Ico(icon, tint = c.text, size = 23.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp) }
-            else -> { Ico(icon, tint = c.textDim, size = 26.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp, color = c.textDim) }
-        }
+        Ico(icon, tint = c.text, size = 23.dp); Spacer(Modifier.width(20.dp)); Txt(label, size = 18.sp)
     }
 }
 
@@ -212,7 +171,7 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SessionActionsMenu(s, actions) { actions = false }
-        if (Oc.look.id == "cloud" && Graph.prefs.drawerChatIcons) {
+        if (Graph.prefs.drawerChatIcons) {
             // cloudly: icon by chat type
             Ico(
                 when (io.github.karasichek.cloudly.data.ChatKind.of(s)) {
@@ -225,9 +184,6 @@ private fun SessionRow(s: Session, status: String?, nav: Nav, close: () -> Unit)
                 tint = c.textDim, size = 20.dp,
             )
             Spacer(Modifier.width(16.dp))
-        } else if (!Oc.look.id.kimiLike) {
-            Ico(if (s.directory == io.github.karasichek.cloudly.data.CHAT_DIR) Ic.Chat else if (s.directory.isBlank()) Ic.Terminal else Ic.Code, tint = c.textDim, size = 22.dp)
-            Spacer(Modifier.width(18.dp))
         }
         // a new chat gets its name a moment after the first reply: it fades in instead of jumping
         androidx.compose.animation.AnimatedContent(s.displayTitle, Modifier.weight(1f), label = "title", transitionSpec = {

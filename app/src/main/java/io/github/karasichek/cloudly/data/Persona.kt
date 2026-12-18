@@ -8,7 +8,7 @@ import io.github.karasichek.cloudly.Graph
  * The model is named honestly: the personality is cloudly, the brains are the selected model via OpenCode.
  */
 object Persona {
-    val on: Boolean get() = Graph.prefs.edition == "cloud" && Graph.prefs.mascotPersona
+    val on: Boolean get() = Graph.prefs.mascotPersona
 
     fun instruction(): String? {
         if (!on) return null

@@ -1,7 +1,6 @@
 package io.github.karasichek.cloudly.ui.screens
 
 import io.github.karasichek.cloudly.ui.theme.screenBackdrop
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -62,21 +61,13 @@ import io.github.karasichek.cloudly.ui.theme.Ic
 import io.github.karasichek.cloudly.ui.theme.Oc
 import kotlinx.coroutines.launch
 
-/** Cards and frames follow the look: lines on the background in Hairline and Terminal, panels in the rest. */
 @Composable
-private fun cardShape(): Shape = when (Oc.look.id) {
-    "terminal" -> androidx.compose.ui.graphics.RectangleShape
-    "hairline" -> androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
-    "kimi", "cloud" -> androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
-    else -> Oc.round(20.dp)
-}
+private fun cardShape(): Shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
 
 @Composable
 private fun Modifier.skillCard(): Modifier {
     val c = Oc.c
-    val shape = cardShape()
-    val lined = Oc.look.id == "hairline" || Oc.look.id == "terminal"
-    return clip(shape).background(if (lined) c.bg else c.surface).then(if (lined || Oc.look.id == "notebook") Modifier.border(1.dp, c.border, shape) else Modifier)
+    return clip(cardShape()).background(c.surface)
 }
 
 /** A new chat where the agent helps build a skill. */
@@ -180,7 +171,7 @@ fun SkillsScreen(nav: Nav) {
 private fun AddTile(icon: ImageVector, title: String, sub: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Column(modifier.height(118.dp).skillCard().tap(scale = 0.97f, onClick = onClick).padding(14.dp)) {
-        Ico(icon, tint = if (Oc.look.id.kimiLike) c.text else c.accent, size = 22.dp)
+        Ico(icon, tint = c.text, size = 22.dp)
         Spacer(Modifier.weight(1f))
         Txt(title, size = 15.sp, weight = FontWeight.Medium, maxLines = 1)
         Spacer(Modifier.height(2.dp))
@@ -203,7 +194,6 @@ private fun SearchPill(value: String, onChange: (String) -> Unit, modifier: Modi
 @Composable
 private fun SkillCard(name: String, description: String, badge: String?, icon: ImageVector = Ic.Scroll, onClick: () -> Unit) {
     val c = Oc.c
-    val mono = Oc.look.id == "hairline" || Oc.look.id == "terminal"
     Row(Modifier.fillMaxWidth().skillCard().tap(scale = 0.98f, onClick = onClick).padding(16.dp)) {
         Box(Modifier.size(36.dp).clip(cardShape()).background(c.accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
             Ico(icon, tint = c.accent, size = 18.dp)
@@ -211,8 +201,8 @@ private fun SkillCard(name: String, description: String, badge: String?, icon: I
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt("/$name", Modifier.weight(1f, fill = false), size = 16.sp, weight = FontWeight.Medium, family = if (mono) Oc.mono else null, maxLines = 1)
-                if (badge != null) { Spacer(Modifier.width(8.dp)); Txt(badge, size = 12.sp, color = c.textDim, family = if (mono) Oc.mono else null) }
+                Txt("/$name", Modifier.weight(1f, fill = false), size = 16.sp, weight = FontWeight.Medium, maxLines = 1)
+                if (badge != null) { Spacer(Modifier.width(8.dp)); Txt(badge, size = 12.sp, color = c.textDim) }
             }
             if (description.isNotBlank()) {
                 Spacer(Modifier.height(3.dp))

@@ -114,15 +114,12 @@ class Prefs(ctx: Context) {
     var instructionsOn by bool("instructions_on", true)
     var instructionsReplacePersona by bool("instructions_replace_persona", false)
     var recentModels by str("recent_models", "")      // provider/model, comma-separated, most recent first
-    /** The interface: only cloudly's own looks stay; one borrowed from another app reads as cloudly. */
-    var edition: String
-        get() = editionStored.takeIf { it == "cloud" } ?: "cloud"
-        set(v) { editionStored = v }
-    private var editionStored by str("edition", "cloud")
     /** cloudly's design: "classic" (night sky and pixel clouds, the default) or "new" (paper and ink, flat). */
     var cloudStyle by str("cloud_style", "classic")
     var colorMode by str("color_mode", "system")      // system | light | dark
-    /** Dark theme on pure black, for OLED screens. */
+    /** Follow the wallpaper's Material You palette on Android 12+. */
+    var dynamicColor by bool("dynamic_color", true)
+    /** Deep tinted black in the dark theme, for OLED screens. */
     var amoled by bool("amoled", false)
     /** "" keeps the look's own accent, else #RRGGBB. */
     var accentColor by str("accent_color", "")

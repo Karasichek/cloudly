@@ -2,21 +2,21 @@ package io.github.karasichek.cloudly.ui.components
 
 import io.github.karasichek.cloudly.ui.theme.Mo
 
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -33,10 +33,21 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,7 +61,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +73,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -85,7 +94,6 @@ import io.github.karasichek.cloudly.Graph
 import io.github.karasichek.cloudly.ui.theme.Ic
 import io.github.karasichek.cloudly.ui.theme.Oc
 import io.github.karasichek.cloudly.ui.theme.OcMotion
-import io.github.karasichek.cloudly.ui.theme.claudeTop
 
 @Composable
 fun Txt(
@@ -141,14 +149,13 @@ fun IconBtn(
     bg: Color? = null,
     contentDescription: String? = io.github.karasichek.cloudly.ui.theme.iconLabel(icon),
 ) {
-    // Kimi: top bar buttons are outlined circles
-    if (LocalInTopBar.current && Oc.look.id == "claude") return ClaudeCircleBtn(icon, onClick, tint = if (tint == Oc.c.textDim) Oc.c.text else tint, contentDescription = contentDescription)
-    if (LocalInTopBar.current && Oc.look.id.kimiLike) return KimiCircleBtn(icon, onClick, tint = if (tint == Oc.c.textDim) Oc.c.text else tint, contentDescription = contentDescription)
-    Box(
-        // a finger gets at least 48 dp even when the button looks smaller
-        modifier.minimumInteractiveComponentSize().size(size).clip(Oc.pill).then(if (bg != null) Modifier.background(bg) else Modifier).tap(onClick = onClick)
-            .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
+    // top bar buttons are outlined circles
+    if (LocalInTopBar.current) return CloudCircleBtn(icon, onClick, tint = if (tint == Oc.c.textDim) Oc.c.text else tint, contentDescription = contentDescription)
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(size).semantics { if (contentDescription != null) this.contentDescription = contentDescription },
+        shape = Oc.pill,
+        colors = IconButtonDefaults.iconButtonColors(containerColor = bg ?: Color.Transparent, contentColor = tint),
     ) { TopBarIcon(icon, tint, iconSize) }
 }
 
@@ -169,57 +176,15 @@ fun TopBar(
     right: @Composable RowScope.() -> Unit = {},
     serif: Boolean = false,
 ) {
-    if (Oc.look.id == "claude") return ClaudeTopBar(title, left, right)
     Box(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = 8.dp)) {
-        if (title != null) when (Oc.look.id) {
-            "kimi", "cloud" -> Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
-            else -> if (serif) Heading(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 22.sp)
-                else Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 56.dp), size = 20.sp, weight = FontWeight.SemiBold, spacing = (-0.2).sp, maxLines = 1)
-        }
+        if (title != null) Txt(title, Modifier.align(Alignment.Center).padding(horizontal = 64.dp), size = 20.sp, weight = FontWeight.SemiBold, maxLines = 1)
         // a row, not two layers: the left part (the menu and the model pill) gets the width the right part leaves,
         // so a long model name ends with "…" instead of sliding under the buttons
         androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) { Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).padding(end = 8.dp), contentAlignment = Alignment.CenterStart) { left?.invoke() }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (Oc.look.id.kimiLike) 8.dp else 0.dp), content = right)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = right)
         } }
     }
-}
-
-/**
- * Alternative Claude, as in the new app: round buttons on a near-black strip, the screen's name large on
- * the left under them, and the page starting below as a sheet with rounded top corners and a thin edge.
- */
-@Composable
-private fun ClaudeTopBar(title: String?, left: @Composable (() -> Unit)?, right: @Composable RowScope.() -> Unit) {
-    val c = Oc.c
-    val top = c.claudeTop
-    Column(Modifier.fillMaxWidth().background(top).statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalInTopBar provides true) {
-                left?.invoke()
-                Spacer(Modifier.weight(1f))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), content = right)
-            }
-        }
-        if (title != null) Txt(title, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp), size = 30.sp, weight = FontWeight.SemiBold, maxLines = 1)
-        // the sheet's rounded top: drawn here so every screen under this bar gets it; only its top edge shows
-        Box(Modifier.fillMaxWidth().height(16.dp).clipToBounds().drawBehind {
-            val r = androidx.compose.ui.geometry.CornerRadius(24.dp.toPx())
-            val sheet = androidx.compose.ui.geometry.Size(size.width, size.height * 4)
-            drawRoundRect(c.bg, size = sheet, cornerRadius = r)
-            drawRoundRect(c.border, size = sheet, cornerRadius = r, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-        })
-    }
-}
-
-/** Alternative Claude's header buttons: filled #2f2f2f circles. */
-@Composable
-internal fun ClaudeCircleBtn(icon: ImageVector, onClick: () -> Unit, tint: Color, contentDescription: String?) {
-    Box(
-        Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(Oc.c.surfaceHigh).tap(onClick = onClick)
-            .semantics { role = androidx.compose.ui.semantics.Role.Button; if (contentDescription != null) this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
-    ) { TopBarIcon(icon, tint, 22.dp) }
 }
 
 @Composable
@@ -227,13 +192,18 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fille
     val c = Oc.c
     val bg = if (filled) c.text else Color.Transparent
     val fg = if (filled) c.bg else c.text
-    Row(
-        modifier.clip(Oc.pill)
-            .then(if (filled) Modifier.background(bg) else Modifier.border(1.dp, c.border, Oc.pill))
-            .tap(enabled = enabled, onClick = onClick)
-            .height(48.dp).padding(horizontal = 24.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+    Button(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(shape = Oc.pill, pressedShape = Oc.round(12.dp)),
+        modifier = modifier.height(48.dp),
+        enabled = enabled,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = bg, contentColor = fg,
+            disabledContainerColor = bg, disabledContentColor = fg.copy(alpha = 0.5f),
+        ),
+        elevation = null,
+        border = if (filled) null else BorderStroke(1.dp, c.border),
+        contentPadding = PaddingValues(horizontal = 24.dp),
     ) {
         if (icon != null) { Ico(icon, tint = fg, size = 22.dp); Spacer(Modifier.width(10.dp)) }
         Txt(text, size = 16.sp, color = fg.copy(alpha = if (enabled) 1f else 0.5f), weight = FontWeight.Medium)
@@ -243,39 +213,40 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fille
 @Composable
 fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, danger: Boolean = false) {
     val c = Oc.c
-    val shape = Oc.pill
     val fg = if (filled && danger) androidx.compose.ui.graphics.Color.White else if (filled) c.bg else if (danger) c.danger else c.text
-    Box(
-        modifier.minimumInteractiveComponentSize().clip(shape)
-            .then(if (filled) Modifier.background(if (danger) c.danger else c.text) else Modifier.border(1.dp, if (danger) c.danger.copy(alpha = .5f) else c.border, shape))
-            .tap(onClick = onClick).semantics { role = androidx.compose.ui.semantics.Role.Button }.padding(horizontal = 16.dp, vertical = 9.dp),
-        contentAlignment = Alignment.Center,
+    Button(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(shape = Oc.pill, pressedShape = Oc.round(12.dp)),
+        modifier = modifier,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (filled) (if (danger) c.danger else c.text) else Color.Transparent,
+            contentColor = fg,
+        ),
+        elevation = null,
+        border = if (filled) null else BorderStroke(1.dp, if (danger) c.danger.copy(alpha = .5f) else c.border),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
     ) { Txt(text, size = 14.sp, color = fg, weight = FontWeight.Medium, maxLines = 1) }
 }
 
 @Composable
 fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = Oc.c
-    val track by animateColorAsState(if (checked) c.toggleOn else c.surfaceHigh, OcMotion.effects(), label = "track")
-    val x by animateDpAsState(if (checked) 22.dp else 2.dp, OcMotion.fast(), label = "thumb")
-    // TalkBack reads it as a switch with its state
-    val toggle = Modifier.toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
-    if (Oc.almost) {
-        // cloudly: an ink track with a paper knob when on, an outlined empty track when off
-        val fill by animateColorAsState(if (checked) c.text else Color.Transparent, tween(Mo.SMALL, easing = Mo.Out), label = "fill")
-        val knob by animateColorAsState(if (checked) c.bg else c.textDim, tween(Mo.SMALL, easing = Mo.Out), label = "knob")
-        val kx by animateDpAsState(if (checked) 24.dp else 4.dp, tween(Mo.SMALL, easing = Mo.Out), label = "kx")
-        Box(
-            Modifier.minimumInteractiveComponentSize().width(54.dp).height(32.dp).clip(CircleShape).background(fill)
-                .border(1.dp, if (checked) c.text else c.border, CircleShape).then(toggle),
-        ) { Box(Modifier.offset(kx, 5.dp).size(22.dp).clip(CircleShape).background(knob)) }
-        return
-    }
-    Box(
-        Modifier.minimumInteractiveComponentSize().width(52.dp).height(32.dp).clip(CircleShape).background(track).then(toggle),
-    ) {
-        Box(Modifier.offset(x, 2.dp).size(28.dp).clip(CircleShape).background(if (checked) Color.White else c.textDim.copy(alpha = if (c.isDark) 1f else .8f)))
-    }
+    val almost = Oc.almost
+    // Material 3 Expressive switch: morphing handle and track; cloudly keeps its ink-on-paper checked look
+    Switch(
+        checked = checked,
+        onCheckedChange = onChange,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = if (almost) c.bg else c.surface,
+            checkedTrackColor = if (almost) c.text else c.toggleOn,
+            checkedBorderColor = if (almost) c.text else c.toggleOn,
+            checkedIconColor = if (almost) c.bg else c.surface,
+            uncheckedThumbColor = c.textDim,
+            uncheckedTrackColor = c.surfaceHigh,
+            uncheckedBorderColor = c.border,
+            uncheckedIconColor = c.textDim,
+        ),
+    )
 }
 
 @Composable
@@ -290,16 +261,19 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = Oc.c
+    val almost = Oc.almost
     // gaps between rows are painted with the group background: that gives 1px lines without separate dividers
-    val m = when {
-        // cloudly: a paper sheet with a 1px edge, rows split by 1px lines
-        Oc.almost -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.border).border(1.dp, c.border, RoundedCornerShape(20.dp))
-        Oc.look.id == "chatgpt" -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.border)
-        // the gaps between rows show the page colour, not the pictures drawn behind the page
-        else -> modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.bg)
+    val shape = if (almost) RoundedCornerShape(20.dp) else Oc.round(20.dp)
+    val body = if (almost) c.border else c.bg
+    val gap = if (almost) 1.dp else 2.dp
+    Surface(
+        modifier = modifier.padding(horizontal = 16.dp).fillMaxWidth(),
+        shape = shape,
+        color = body,
+        border = if (almost) BorderStroke(1.dp, c.border) else null,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(gap), content = content)
     }
-    val gap = if (Oc.almost || Oc.look.id == "chatgpt") 1.dp else 2.dp
-    Column(m, verticalArrangement = Arrangement.spacedBy(gap), content = content)
 }
 
 @Composable
@@ -316,27 +290,21 @@ fun SettingsRow(
     leading: @Composable (() -> Unit)? = null,
 ) {
     val c = Oc.c
-    val look = Oc.look.id
     val almost = Oc.almost
-    val bg = modifier.fillMaxWidth().background(c.surface)
     val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
-    Row(
-        // the title, subtitle and a switch are read as one item
-        bg.then(if (onClick != null) Modifier.tap(scale = if (almost) 0.985f else 1f, onClick = onClick) else Modifier).semantics(mergeDescendants = true) {}.then(pad),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val row: @Composable () -> Unit = {
+        Row(
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.then(pad),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
         if (leading != null) { leading(); Spacer(Modifier.width(16.dp)) }
-        else if (icon != null) when {
+        else if (icon != null) if (almost) {
             // cloudly: the icon in a ring with a 1px line, a big flat target like the side menu
-            almost -> {
-                Box(Modifier.size(42.dp).clip(CircleShape).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
-                Spacer(Modifier.width(16.dp))
-            }
-            circleIcon || look.kimiLike -> {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
-                Spacer(Modifier.width(16.dp))
-            }
-            else -> { Ico(icon, tint = titleColor, size = if (look == "chatgpt") 22.dp else 26.dp); Spacer(Modifier.width(18.dp)) }
+            Box(Modifier.size(42.dp).clip(CircleShape).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
+            Spacer(Modifier.width(16.dp))
+        } else {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh), contentAlignment = Alignment.Center) { Ico(icon, tint = titleColor, size = 21.dp) }
+            Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
             Txt(title, size = 17.sp, color = titleColor, weight = if (almost) FontWeight.Medium else null)
@@ -345,12 +313,15 @@ fun SettingsRow(
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
         // in cloudly every row that opens something says so with a chevron
         if (chevron || (almost && onClick != null && trailing == null)) Ico(Ic.ChevronRight, tint = c.textDim, size = if (almost) 20.dp else 22.dp)
+        }
     }
+    if (onClick != null) Surface(onClick = onClick, modifier = modifier.fillMaxWidth(), color = c.surface, content = row)
+    else Surface(modifier = modifier.fillMaxWidth(), color = c.surface, content = row)
 }
 
 @Composable
 fun Card(modifier: Modifier = Modifier, shape: Shape = Oc.round(20.dp), content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.clip(shape).background(Oc.c.surface), content = content)
+    Surface(modifier = modifier, shape = shape, color = Oc.c.surface) { Column(content = content) }
 }
 
 @Composable
@@ -417,21 +388,23 @@ fun OcTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     val c = Oc.c
-    Box(modifier.fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(horizontal = 20.dp, vertical = 16.dp)) {
-        if (value.isEmpty()) Txt(placeholder, size = 17.sp, color = c.textDim)
-        BasicTextField(
-            value = value, onValueChange = onChange, singleLine = singleLine, minLines = minLines,
-            textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = if (mono) FontFamily.Monospace else Oc.body),
-            cursorBrush = SolidColor(c.text),
-            visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-            // text people write (a bug report, a note) starts with a capital, like any message; names and keys don't
-            keyboardOptions = KeyboardOptions(
-                keyboardType = if (password) KeyboardType.Password else keyboardType,
-                capitalization = if (!singleLine && !mono && !password && keyboardType == KeyboardType.Text) androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    TextField(
+        value = value,
+        onValueChange = onChange,
+        modifier = modifier.fillMaxWidth(),
+        textStyle = TextStyle(color = c.text, fontSize = 17.sp, fontFamily = if (mono) FontFamily.Monospace else Oc.body),
+        placeholder = if (placeholder.isEmpty()) null else ({ Txt(placeholder, size = 17.sp, color = c.textDim) }),
+        singleLine = singleLine,
+        minLines = minLines,
+        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        // text people write (a bug report, a note) starts with a capital, like any message; names and keys don't
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (password) KeyboardType.Password else keyboardType,
+            capitalization = if (!singleLine && !mono && !password && keyboardType == KeyboardType.Text) androidx.compose.ui.text.input.KeyboardCapitalization.Sentences else androidx.compose.ui.text.input.KeyboardCapitalization.None,
+        ),
+        shape = Oc.round(20.dp),
+        colors = TextFieldDefaults.tonalColors(),
+    )
 }
 
 @Composable
@@ -501,14 +474,26 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
 @Composable
 fun Segmented(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     val c = Oc.c
-    Row(modifier.clip(Oc.pill).background(c.surfaceHigh).padding(3.dp)) {
-        options.forEach { (key, label) ->
+    val base = RoundedCornerShape(50)
+    SingleChoiceSegmentedButtonRow(modifier = modifier.fillMaxWidth()) {
+        options.forEachIndexed { i, (key, label) ->
             val sel = key == selected
-            Box(
-                Modifier.weight(1f).clip(Oc.pill).then(if (sel) Modifier.background(c.bg) else Modifier)
-                    .minimumInteractiveComponentSize().selectable(selected = sel, role = Role.RadioButton) { onSelect(key) }.padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center,
-            ) { Txt(label, size = 14.sp, color = if (sel) c.text else c.textDim, weight = if (sel) FontWeight.Medium else null) }
+            SegmentedButton(
+                selected = sel,
+                onClick = { onSelect(key) },
+                shape = SegmentedButtonDefaults.itemShape(i, options.size, base),
+                icon = {},
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = c.surfaceHigh,
+                    activeContentColor = c.text,
+                    activeBorderColor = c.border,
+                    inactiveContainerColor = Color.Transparent,
+                    inactiveContentColor = c.textDim,
+                    inactiveBorderColor = c.border,
+                ),
+                border = BorderStroke(1.dp, c.border),
+                label = { Txt(label, size = 14.sp, color = if (sel) c.text else c.textDim, weight = if (sel) FontWeight.Medium else null, maxLines = 1) },
+            )
         }
     }
 }
@@ -563,7 +548,7 @@ fun Monogram(id: String, name: String, size: Dp = 36.dp) {
 fun EmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier, mood: MiniMood = MiniMood.Idle) {
     Column(modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         // cloudly: the little cloud instead of a big icon, glancing about, looking, or under its own rain
-        if (Oc.look.id == "cloud" || Oc.almost) MiniCloudIcon(72.dp, mood) else Ico(icon, tint = Oc.c.textDim, size = 72.dp)
+        MiniCloudIcon(72.dp, mood)
         Spacer(Modifier.height(24.dp))
         Txt(title, size = 22.sp, color = Oc.c.textDim, align = TextAlign.Center)
         Spacer(Modifier.height(8.dp))

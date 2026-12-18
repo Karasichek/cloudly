@@ -3,7 +3,6 @@ package io.github.karasichek.cloudly.ui.screens
 import io.github.karasichek.cloudly.ui.theme.Mo
 
 import io.github.karasichek.cloudly.ui.components.bottomBarPadding
-import io.github.karasichek.cloudly.ui.theme.kimiLike
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -75,8 +74,7 @@ internal fun HomeTopBar(state: io.github.karasichek.cloudly.ui.components.Compos
         left = { Row(verticalAlignment = Alignment.CenterVertically) { io.github.karasichek.cloudly.ui.components.MenuBtn(onMenu); io.github.karasichek.cloudly.ui.components.TopModelPill(state) } },
         right = {
             io.github.karasichek.cloudly.ui.components.UsageRing(null, nav)
-            if (Oc.look.id == "cloud") io.github.karasichek.cloudly.ui.components.GhostCloudButton(ghost, onGhost)
-            else IconBtn(Ic.Ghost, onGhost, tint = if (ghost) c.text else c.textDim)
+            io.github.karasichek.cloudly.ui.components.GhostCloudButton(ghost, onGhost)
         },
     )
 }
@@ -101,7 +99,6 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             runCatching { Graph.api.serverDirectory() }.getOrNull()?.let { Graph.prefs.currentDir = it; dirRev++ }
         }
     }
-    val dirName = remember(dirRev, picker) { Graph.prefs.currentDir.trimEnd('/').substringAfterLast('/').ifBlank { "/" } }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val screenW = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -140,35 +137,16 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         if (g) {
-                            if (Oc.look.id == "cloud") {
-                                // anonymous chat: a ghost cloud, nothing is saved
-                                io.github.karasichek.cloudly.ui.components.GhostCloud(112.dp, eyesLook = state.text.isNotEmpty())
-                                Spacer(Modifier.height(26.dp))
-                                Txt("Anonymous chat", size = 24.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                                Spacer(Modifier.height(10.dp))
-                                Txt("Nothing is kept: it stays out of your history and memory, and it's deleted as soon as you leave.", Modifier.padding(horizontal = 40.dp), size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
-                            } else {
-                            Ico(Ic.Ghost, tint = c.textDim, size = 56.dp)
-                            Spacer(Modifier.height(22.dp))
-                            Txt("Incognito chats stay out of your recents and are deleted when you leave them.", Modifier.padding(horizontal = 40.dp), size = 18.sp, color = c.textDim, align = TextAlign.Center)
-                            }
+                            // anonymous chat: a ghost cloud, nothing is saved
+                            io.github.karasichek.cloudly.ui.components.GhostCloud(112.dp, eyesLook = state.text.isNotEmpty())
+                            Spacer(Modifier.height(26.dp))
+                            Txt("Anonymous chat", size = 24.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                            Spacer(Modifier.height(10.dp))
+                            Txt("Nothing is kept: it stays out of your history and memory, and it's deleted as soon as you leave.", Modifier.padding(horizontal = 40.dp), size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
                         } else {
-                            if (Oc.look.id.kimiLike) {
-                                io.github.karasichek.cloudly.ui.components.KimiHero(code, typing = state.text.isNotEmpty()) { nav.push(io.github.karasichek.cloudly.ui.Route.Providers) }
-                                androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
-                                    Column { Spacer(Modifier.height(22.dp)); io.github.karasichek.cloudly.ui.components.AskIdeas(code) { state.text = io.github.karasichek.cloudly.data.I18n.t(it).let { t -> if (it.endsWith(" ")) t + " " else t } } }
-                                }
-                            } else if (Oc.look.id in lookHomes) {
-                                LookHome(Oc.look.id, code) { state.text = io.github.karasichek.cloudly.data.I18n.t(it).let { t -> if (it.endsWith(" ")) t + " " else t } }
-                            } else if (Oc.desktop) {
-                                // desktop: a dim label without captions, project chips under the input
-                                io.github.karasichek.cloudly.ui.components.PixelWordmark(Modifier.padding(horizontal = 20.dp).graphicsLayer { alpha = 0.32f })
-                            } else {
-                                io.github.karasichek.cloudly.ui.components.PixelWordmark(Modifier.padding(horizontal = 20.dp))
-                                Spacer(Modifier.height(28.dp))
-                                ModeLine(code)
-                                Spacer(Modifier.height(20.dp))
-                                TipLine(code)
+                            io.github.karasichek.cloudly.ui.components.CloudHero(code, typing = state.text.isNotEmpty())
+                            androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
+                                Column { Spacer(Modifier.height(22.dp)); io.github.karasichek.cloudly.ui.components.AskIdeas(code) { state.text = io.github.karasichek.cloudly.data.I18n.t(it).let { t -> if (it.endsWith(" ")) t + " " else t } } }
                             }
                         }
                     }
@@ -188,7 +166,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
             if (code && Graph.prefs.composerChips) Box(Modifier.padding(bottom = 6.dp)) { ComposerChips(Graph.prefs.currentDir, git = !Graph.devices.isRemote) { picker = true } }
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
-                placeholder = if (code) "Describe a task" else if (Oc.look.id.kimiLike) "Ask anything" else "Chat with OpenCode…",
+                placeholder = if (code) "Describe a task" else "Ask anything",
                 onStop = {},
                 onVoice = if (code || ghost) null else ({ voiceHome = true }),
                 onSend = {
@@ -230,7 +208,6 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                     }
                 },
             )
-            if (Oc.desktop) DesktopChips(code, dirName, onProject = { picker = true }, onMemory = { nav.push(Route.Memory) })
         }
     }
     if (voiceHome) VoiceMode(null) { sid -> voiceHome = false; sid?.let { nav.openChatInstant(it) } }
@@ -242,14 +219,14 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         val layout = remember(text, maxTextPx) {
             measurer.measure(text, androidx.compose.ui.text.TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontFamily = bodyFont), constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxTextPx))
         }
-        val toW = if (Oc.terminal) screenW - 32.dp else with(density) { layout.size.width.toDp() } + 36.dp
+        val toW = with(density) { layout.size.width.toDp() } + 36.dp
         val toH = with(density) { layout.size.height.toDp() } + 24.dp
         val e = prog.value
         val fromW = with(density) { composerRect.width.toDp() }
         val fromH = 64.dp
         val fromX = with(density) { composerRect.left.toDp() }
         val fromY = with(density) { composerRect.top.toDp() }
-        val toX = if (Oc.terminal) 16.dp else screenW - 16.dp - toW
+        val toX = screenW - 16.dp - toW
         val toY = 168.dp
         fun lerpDp(a: androidx.compose.ui.unit.Dp, b: androidx.compose.ui.unit.Dp) = a + (b - a) * e
         Box(
@@ -265,23 +242,6 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     }
     }
     if (picker) ProjectPicker({ picker = false })
-}
-
-/** "Build · Model", like the mode line in terminal OpenCode. */
-@Composable
-private fun ModeLine(code: Boolean) {
-    val c = Oc.c
-    val prefs = Graph.prefs
-    val providers by Graph.catalog.providers.collectAsState()
-    val provider = providers.firstOrNull { it.id == prefs.providerId }
-    val model = provider?.models?.get(prefs.modelId)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 24.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt(if (code) prefs.agent.replaceFirstChar { it.uppercase() } else "Chat", size = 15.sp, color = c.link, family = Oc.mono)
-            Txt("  ·  ", size = 15.sp, color = c.textDim, family = Oc.mono)
-            Txt(model?.name?.ifBlank { null } ?: if (providers.isEmpty()) "…" else prefs.modelId.ifBlank { "no model" }, size = 15.sp, family = Oc.mono, maxLines = 1)
-        }
-    }
 }
 
 private val tips = listOf(
@@ -303,51 +263,3 @@ private val codeTips = listOf(
 internal fun tipList(code: Boolean): List<String> = if (code) codeTips else tips
 
 internal fun nextTipIndex(i: Int, size: Int): Int = if (size <= 0) 0 else (i + 1) % size
-
-@Composable
-private fun TipLine(code: Boolean) {
-    val c = Oc.c
-    val list = tipList(code)
-    var i by remember(code) { mutableStateOf(0) }
-    androidx.compose.runtime.LaunchedEffect(list) { while (true) { kotlinx.coroutines.delay(6000); i = nextTipIndex(i, list.size) } }
-    Row(Modifier.padding(horizontal = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        Box(Modifier.width(8.dp).height(8.dp).clip(CircleShape).background(c.warn))
-        Spacer(Modifier.width(10.dp))
-        Txt("Tip", size = 15.sp, color = c.warn, family = Oc.mono)
-        Spacer(Modifier.width(10.dp))
-        androidx.compose.animation.AnimatedContent(
-            i, label = "tip",
-            transitionSpec = { (fadeIn(androidx.compose.animation.core.tween(350)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(350)) { it / 3 }) togetherWith fadeOut(androidx.compose.animation.core.tween(200)) },
-        ) { k -> Txt(list[k], size = 15.sp, color = c.textDim, family = Oc.mono, maxLines = 2, lineHeight = 21.sp) }
-    }
-}
-
-
-/** The line under the input in the desktop look: project and Git (or memory for a regular chat). */
-@Composable
-private fun DesktopChips(code: Boolean, dirName: String, onProject: () -> Unit, onMemory: () -> Unit) {
-    val c = Oc.c
-    val git = remember(dirName) {
-        !Graph.devices.isRemote && runCatching { java.io.File(Graph.paths.host(Graph.prefs.currentDir), ".git").exists() }.getOrDefault(false)
-    }
-    @Composable fun chip(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, filled: Boolean, onClick: (() -> Unit)?) {
-        Row(
-            Modifier.clip(Oc.pill).then(if (filled) Modifier.background(c.surfaceHigh) else Modifier)
-                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(6.dp)); Txt(text, size = 13.sp, color = c.textDim, maxLines = 1)
-        }
-    }
-    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        if (code) {
-            chip(dirName, Ic.Folder, false, onProject)
-            Spacer(Modifier.width(8.dp))
-            chip(if (git) "Git" else "No Git", Ic.Code, true, null)
-        } else {
-            chip("Chat", Ic.Chat, false, null)
-            Spacer(Modifier.width(8.dp))
-            chip(if (Graph.prefs.memoryEnabled) "Memory on" else "Memory off", Ic.Server, true, onMemory)
-        }
-    }
-}

@@ -46,15 +46,14 @@ fun InterruptedCard(id: String) {
     val ctx = LocalContext.current
     val set by Graph.chats.interrupted.collectAsState()
     if (id !in set) return
-    val look = Oc.look.id
-    val shape = when (look) { "terminal" -> RectangleShape; "hairline" -> RoundedCornerShape(4.dp); "kimi", "cloud" -> RoundedCornerShape(28.dp); else -> RoundedCornerShape(16.dp) }
+    val shape = RoundedCornerShape(28.dp)
     Column(
-        Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(shape).background(if (look == "hairline" || look == "terminal") c.bg else c.surface)
+        Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(shape).background(c.surface)
             .border(1.dp, c.warn.copy(alpha = 0.5f), shape).padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Warning, tint = c.warn, size = 18.dp); Spacer(Modifier.width(10.dp))
-            Txt(if (look == "hairline") "TASK INTERRUPTED" else "The task was interrupted", size = if (look == "hairline") 12.sp else 16.sp, weight = FontWeight.Medium, family = if (look == "hairline" || look == "terminal") Oc.mono else null)
+            Txt("The task was interrupted", size = 16.sp, weight = FontWeight.Medium)
         }
         Spacer(Modifier.height(6.dp))
         Txt("The server stopped while OpenCode was working, so it didn't finish. Continue from where it stopped?", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
@@ -152,14 +151,8 @@ private fun answers(url: String): Boolean {
 fun CostHint(chat: Chat?, text: String, attachments: Int) {
     val hint = costHintText(chat, text, attachments) ?: return
     val c = Oc.c
-    val look = Oc.look.id
     val mod = Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 2.dp)
-    when (look) {
-        "hairline" -> Txt(io.github.karasichek.cloudly.data.I18n.t(hint).uppercase(), mod, size = 10.sp, color = c.textDim, family = Oc.label, align = androidx.compose.ui.text.style.TextAlign.End)
-        "terminal" -> Txt("~ " + io.github.karasichek.cloudly.data.I18n.t(hint).removePrefix("≈ "), mod, size = 12.sp, color = c.textDim, family = Oc.mono, align = androidx.compose.ui.text.style.TextAlign.End)
-        "notebook" -> androidx.compose.material3.Text(io.github.karasichek.cloudly.data.I18n.t(hint), mod, fontSize = 13.sp, color = c.textDim, fontFamily = Oc.reply, fontStyle = FontStyle.Italic, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-        else -> Txt(hint, mod, size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.End)
-    }
+    Txt(hint, mod, size = 12.sp, color = c.textDim, align = androidx.compose.ui.text.style.TextAlign.End)
 }
 
 /** The price of the message being typed ("≈ $0.02 · 1.3% of 5h"), or null when there's nothing to show. */

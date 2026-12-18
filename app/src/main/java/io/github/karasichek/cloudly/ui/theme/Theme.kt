@@ -1,8 +1,14 @@
 package io.github.karasichek.cloudly.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -10,6 +16,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,70 +54,6 @@ class OcColors(
     val userBubble: Color,
     val codeBg: Color,
     val scrim: Color,
-)
-
-// The palette is taken from screenshots of mobile Claude: warm near-black, graphite cards,
-// coral accent and blue indicators.
-val DarkColors = OcColors(
-    isDark = true,
-    bg = Color(0xFF141414), surface = Color(0xFF202020), surfaceHigh = Color(0xFF2B2B2A),
-    text = Color(0xFFF5F4EF), textDim = Color(0xFF9B9A94), border = Color(0xFF3C3B38),
-    accent = Color(0xFFD97757), link = Color(0xFF5EA0F2), toggleOn = Color(0xFF2B7BDC),
-    progressTrack = Color(0xFF0B2547), progressFill = Color(0xFF2F7DE1),
-    danger = Color(0xFFE5645C), ok = Color(0xFF5CB885), warn = Color(0xFFE0A030),
-    userBubble = Color(0xFF282827), codeBg = Color(0xFF1A1A19), scrim = Color(0x99000000),
-)
-
-val LightColors = OcColors(
-    isDark = false,
-    bg = Color(0xFFFAF9F5), surface = Color(0xFFF0EEE6), surfaceHigh = Color(0xFFE6E3D8),
-    text = Color(0xFF1F1E1D), textDim = Color(0xFF73726C), border = Color(0xFFD6D3C7),
-    accent = Color(0xFFC6613F), link = Color(0xFF1F6FD6), toggleOn = Color(0xFF2B7BDC),
-    progressTrack = Color(0xFFD6E4F7), progressFill = Color(0xFF2F7DE1),
-    danger = Color(0xFFC8433B), ok = Color(0xFF2E8B57), warn = Color(0xFFB87A10),
-    userBubble = Color(0xFFEAE7DC), codeBg = Color(0xFFEFEDE4), scrim = Color(0x66000000),
-)
-
-// OpenCode desktop: tokens taken from the app's stylesheets (dark #151515, text #ededed, accent #9dbefe, Inter).
-val DesktopDark = OcColors(
-    isDark = true,
-    bg = Color(0xFF151515), surface = Color(0xFF1C1C1C), surfaceHigh = Color(0xFF262626),
-    text = Color(0xFFEDEDED), textDim = Color(0xFF9B9B9B), border = Color(0xFF2C2C2C),
-    accent = Color(0xFF9DBEFE), link = Color(0xFF9DBEFE), toggleOn = Color(0xFF5B8DEF),
-    progressTrack = Color(0xFF091F52), progressFill = Color(0xFF9DBEFE),
-    danger = Color(0xFFFC533A), ok = Color(0xFF35C02D), warn = Color(0xFFF5B238),
-    userBubble = Color(0xFF222222), codeBg = Color(0xFF101010), scrim = Color(0x99000000),
-)
-
-val DesktopLight = OcColors(
-    isDark = false,
-    bg = Color(0xFFFCFCFC), surface = Color(0xFFF4F4F4), surfaceHigh = Color(0xFFEAEAEA),
-    text = Color(0xFF171717), textDim = Color(0xFF6F6F6F), border = Color(0xFFDADADA),
-    accent = Color(0xFF3D6FE8), link = Color(0xFF3D6FE8), toggleOn = Color(0xFF3D6FE8),
-    progressTrack = Color(0xFFECF3FF), progressFill = Color(0xFF3D6FE8),
-    danger = Color(0xFFD93A22), ok = Color(0xFF2A9D24), warn = Color(0xFFB87A10),
-    userBubble = Color(0xFFF0F0F0), codeBg = Color(0xFFF4F4F4), scrim = Color(0x66000000),
-)
-
-// OpenCode in the terminal: near-black, peach accent and a blue bar on the left, like the TUI.
-val TerminalDark = OcColors(
-    isDark = true,
-    bg = Color(0xFF0A0A0A), surface = Color(0xFF141414), surfaceHigh = Color(0xFF1E1E1E),
-    text = Color(0xFFEEEEEE), textDim = Color(0xFF808080), border = Color(0xFF3C3C3C),
-    accent = Color(0xFFFAB283), link = Color(0xFF5C9CF5), toggleOn = Color(0xFF5C9CF5),
-    progressTrack = Color(0xFF14243E), progressFill = Color(0xFF5C9CF5),
-    danger = Color(0xFFE06C75), ok = Color(0xFF7FD88F), warn = Color(0xFFF5A742),
-    userBubble = Color(0xFF141414), codeBg = Color(0xFF0F0F0F), scrim = Color(0x99000000),
-)
-
-val TerminalLight = OcColors(
-    isDark = false,
-    bg = Color(0xFFFFFFFF), surface = Color(0xFFF3F3F3), surfaceHigh = Color(0xFFF8F8F8),
-    text = Color(0xFF1A1A1A), textDim = Color(0xFF8A8A8A), border = Color(0xFFC8C8C8),
-    accent = Color(0xFFD68C27), link = Color(0xFF3B7DD8), toggleOn = Color(0xFF3B7DD8),
-    progressTrack = Color(0xFFDCE8F8), progressFill = Color(0xFF3B7DD8),
-    danger = Color(0xFFD1383D), ok = Color(0xFF3D9A57), warn = Color(0xFFB87A10),
-    userBubble = Color(0xFFF3F3F3), codeBg = Color(0xFFF3F3F3), scrim = Color(0x66000000),
 )
 
 /**
@@ -190,66 +135,39 @@ val Onest = FontFamily(onest(400), onest(500), onest(600), onest(700))
 internal fun cyrillic(base: FontFamily): FontFamily =
     if (I18n.ru && (base === GoogleSansFlex || base === FontFamily.Default)) Onest else base
 
-/** Serif for replies and headings in the Claude edition: Source Serif 4 (OFL), the closest to Claude's font. */
+/** Serif reply option: Source Serif 4 (OFL). */
 val SerifFamily = FontFamily(
     Font(R.font.source_serif_regular, FontWeight.Normal),
     Font(R.font.source_serif_semibold, FontWeight.Medium),
     Font(R.font.source_serif_semibold, FontWeight.SemiBold),
     Font(R.font.source_serif_semibold, FontWeight.Bold),
 )
-val SerifDisplay = FontFamily(Font(R.font.source_serif_display, FontWeight.Normal), Font(R.font.source_serif_semibold, FontWeight.SemiBold))
-
-val LocalOc = staticCompositionLocalOf { DarkColors }
+val LocalOc = staticCompositionLocalOf { Looks.cloud.dark }
 
 object Oc {
     val c: OcColors @Composable @ReadOnlyComposable get() = LocalOc.current
 
-    /** Headings are serif, like Claude; in "System" the system font. */
-    val edition: String @Composable @ReadOnlyComposable get() = Graph.prefs.edition
-    val terminal: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "terminal"
-    val desktop: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "desktop"
-
-    /** The current look (palettes, fonts, message style). */
-    val look: Look @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition)
-    /** cloudly in the new design (paper and ink); false in cloudly classic and in the other looks. */
-    val almost: Boolean @Composable @ReadOnlyComposable get() = Graph.prefs.edition == "cloud" && Graph.prefs.cloudStyle != "classic"
-    /** The Claude frame: every look except Terminal and Desktop. */
-    val claudeLike: Boolean @Composable @ReadOnlyComposable get() = Looks.of(Graph.prefs.edition).frame == "claude"
+    /** cloudly in the new design (paper and ink); false in cloudly classic. */
+    val almost: Boolean @Composable @ReadOnlyComposable get() = !Looks.classic
 
     val heading: FontFamily
-        @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
-            "terminal" -> FontFamily.Monospace
-            "desktop", "chatgpt", "kimi", "cloud" -> GoogleSansFlexHeavy
-            else -> if (Graph.prefs.fontStyle == "default") SerifDisplay else FontFamily.Default
-        })
+        @Composable @ReadOnlyComposable get() = cyrillic(GoogleSansFlexHeavy)
     val body: FontFamily
-        @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
-            "terminal" -> FontFamily.Monospace
-            "notebook" -> SerifFamily
-            "messenger" -> FontFamily.Default
-            else -> if (Graph.prefs.fontStyle == "default" || Graph.prefs.edition != "claude") GoogleSansFlex else FontFamily.Default
-        })
-    /** Reply font: the one picked in settings, else serif in Claude. */
+        @Composable @ReadOnlyComposable get() = cyrillic(GoogleSansFlex)
+    /** Reply font: the one picked in settings. */
     val reply: FontFamily
         @Composable @ReadOnlyComposable get() = when (Graph.prefs.replyFont) {
-            "sans" -> cyrillic(GoogleSansFlex)
             "serif" -> SerifFamily
             "mono" -> JetBrainsMono
-            else -> lookReply
+            else -> cyrillic(GoogleSansFlex)
         }
     /** Line spacing of replies from settings, as a factor. */
     val lineK: Float get() = when (Graph.prefs.lineSpacing) { "tight" -> 0.88f; "loose" -> 1.18f; else -> 1f }
-    private val lookReply: FontFamily
-        @Composable @ReadOnlyComposable get() = cyrillic(when (Graph.prefs.edition) {
-            "claude" -> if (Graph.prefs.fontStyle == "default") SerifFamily else FontFamily.Default
-            "notebook" -> SerifFamily
-            else -> body
-        })
     /** Small labels. */
     val label: FontFamily
         @Composable @ReadOnlyComposable get() = body
     val mono: FontFamily
-        @Composable @ReadOnlyComposable get() = if (Graph.prefs.edition == "terminal" || Graph.prefs.codeFont == "mono") FontFamily.Monospace else Oc.body
+        @Composable @ReadOnlyComposable get() = if (Graph.prefs.codeFont == "mono") FontFamily.Monospace else Oc.body
 
     /** M3 Expressive shape scale: none 0, XS 4, S 8, M 12, L 16, L-increased 20, XL 28, XL-increased 32, XXL 48. */
     fun snapRadius(dp: Float): Dp = when {
@@ -264,25 +182,13 @@ object Oc {
         else -> 48.dp
     }
 
-    /** Corner radius: soft for Claude, restrained for desktop, square for terminal; new looks use their own multiplier. */
+    /** Corner radius on the M3 Expressive scale. */
     @Composable @ReadOnlyComposable
-    fun round(r: Dp): Shape = when (Graph.prefs.edition) {
-        "terminal" -> RoundedCornerShape(0.dp)
-        "desktop" -> RoundedCornerShape(snapRadius((r.value * 0.4f).coerceIn(6f, 14f)))
-        else -> Looks.of(Graph.prefs.edition).let { l ->
-            val x = (r.value * l.radius).let { v -> l.radiusMax?.let { v.coerceAtMost(it) } ?: v }
-            // the capped looks (hairline, notebook) keep their own small radii; the rest snap to the scale
-            RoundedCornerShape(if (l.radiusMax != null) x.dp else snapRadius(x))
-        }
-    }
+    fun round(r: Dp): RoundedCornerShape = RoundedCornerShape(snapRadius(r.value))
 
-    /** Pills and round buttons: rectangles in terminal, rounded rectangles in desktop. */
+    /** Pills and round buttons. */
     val pill: Shape
-        @Composable @ReadOnlyComposable get() = when (Graph.prefs.edition) {
-            "terminal" -> RoundedCornerShape(0.dp)
-            "desktop" -> RoundedCornerShape(12.dp)
-            else -> Looks.of(Graph.prefs.edition).pill?.let { RoundedCornerShape(it.dp) } ?: CircleShape
-        }
+        @Composable @ReadOnlyComposable get() = CircleShape
 }
 
 /** The accents offered in settings: (#RRGGBB, name); "" is the look's own. */
@@ -293,29 +199,104 @@ private fun parseHex(s: String): Color? = s.removePrefix("#").toLongOrNull(16)?.
 /** AMOLED (dark only) and the chosen accent laid over the look's palette. */
 fun OcColors.tuned(amoled: Boolean, accentHex: String): OcColors {
     val black = amoled && isDark
-    val a = parseHex(accentHex)?.let { if (isDark) it else androidx.compose.ui.graphics.lerp(it, Color.Black, 0.18f) }
+    val a = parseHex(accentHex)?.let { if (isDark) it else lerp(it, Color.Black, 0.18f) }
+    val ink = a ?: accent
     return OcColors(
         isDark = isDark,
-        bg = if (black) Color.Black else bg,
-        surface = if (black) Color(0xFF0E0E10) else surface,
-        surfaceHigh = if (black) Color(0xFF18181B) else surfaceHigh,
+        bg = if (black) lerp(Color.Black, ink, 0.06f) else bg,
+        surface = if (black) lerp(Color.Black, ink, 0.09f) else surface,
+        surfaceHigh = if (black) lerp(Color.Black, ink, 0.13f) else surfaceHigh,
         text = text, textDim = textDim,
-        border = if (black) Color(0xFF26262A) else border,
+        border = if (black) lerp(Color(0xFF26262A), ink, 0.12f) else border,
         accent = a ?: accent, link = a ?: link, toggleOn = a ?: toggleOn,
         progressTrack = progressTrack, progressFill = a ?: progressFill,
         danger = danger, ok = ok, warn = warn,
-        userBubble = if (black) Color(0xFF16161A) else userBubble,
-        codeBg = if (black) Color(0xFF0A0A0C) else codeBg,
+        userBubble = if (black) lerp(Color.Black, ink, 0.11f) else userBubble,
+        codeBg = if (black) lerp(Color.Black, ink, 0.04f) else codeBg,
         scrim = scrim,
     )
 }
+
+/** A Material color scheme seeded from a look palette, for when dynamic color is off or unavailable. */
+fun lookScheme(c: OcColors): ColorScheme {
+    val primary = c.accent
+    val secondary = c.link
+    val tertiary = c.ok
+    val onPrimary = c.bg
+    val onError = if (c.danger.luminance() > 0.55f) Color(0xFF1B1B1B) else Color.White
+    return (if (c.isDark) darkColorScheme() else lightColorScheme()).copy(
+        primary = primary, onPrimary = onPrimary, primaryContainer = lerp(c.surfaceHigh, primary, 0.28f),
+        onPrimaryContainer = c.text, inversePrimary = primary,
+        secondary = secondary, onSecondary = onPrimary, secondaryContainer = lerp(c.surfaceHigh, secondary, 0.22f),
+        onSecondaryContainer = c.text,
+        tertiary = tertiary, onTertiary = onPrimary, tertiaryContainer = lerp(c.surfaceHigh, tertiary, 0.22f),
+        onTertiaryContainer = c.text,
+        background = c.bg, onBackground = c.text, surface = c.surface, onSurface = c.text,
+        surfaceVariant = c.surfaceHigh, onSurfaceVariant = c.textDim, surfaceTint = primary,
+        inverseSurface = c.text, inverseOnSurface = c.bg,
+        error = c.danger, onError = onError, errorContainer = lerp(c.surfaceHigh, c.danger, 0.25f),
+        onErrorContainer = c.text,
+        outline = c.border, outlineVariant = lerp(c.border, c.surface, 0.35f), scrim = c.scrim,
+        surfaceBright = c.surfaceHigh, surfaceDim = c.bg,
+        surfaceContainer = lerp(c.bg, c.surface, 0.5f), surfaceContainerHigh = c.surfaceHigh,
+        surfaceContainerHighest = c.userBubble, surfaceContainerLow = c.surface,
+        surfaceContainerLowest = c.bg,
+    )
+}
+
+/** The user's own accent laid over a scheme (dynamic wallpaper or look palette). */
+fun ColorScheme.withAccent(accentHex: String): ColorScheme {
+    val a = parseHex(accentHex) ?: return this
+    val ink = if (a.luminance() > 0.55f) Color(0xFF1C1B1F) else Color.White
+    return copy(
+        primary = a, onPrimary = ink,
+        primaryContainer = lerp(a, surface, 0.55f), onPrimaryContainer = onSurface,
+        secondary = a, onSecondary = ink, inversePrimary = a,
+        surfaceTint = a,
+    )
+}
+
+/**
+ * Material colors with a touch of the theme's primary in every surface, so the page is never plain
+ * black or white; AMOLED is a very deep tinted black rather than #000.
+ */
+fun tintedOcColors(scheme: ColorScheme, dark: Boolean, amoled: Boolean, fallback: OcColors): OcColors {
+    val p = scheme.primary
+    fun ink(base: Color, amount: Float) = if (amoled && dark) lerp(Color.Black, p, amount) else lerp(base, p, amount)
+    return OcColors(
+        isDark = dark,
+        bg = ink(scheme.background, 0.07f),
+        surface = ink(scheme.surfaceContainerLow, 0.06f),
+        surfaceHigh = ink(scheme.surfaceContainerHigh, 0.08f),
+        text = scheme.onSurface, textDim = scheme.onSurfaceVariant,
+        border = lerp(scheme.outlineVariant, p, 0.08f),
+        accent = p, link = p, toggleOn = p,
+        progressTrack = lerp(scheme.secondaryContainer, p, 0.05f), progressFill = p,
+        danger = scheme.error, ok = scheme.tertiary, warn = fallback.warn,
+        userBubble = ink(scheme.surfaceContainerHighest, 0.10f),
+        codeBg = ink(scheme.surfaceContainerLowest, 0.04f),
+        scrim = scheme.scrim.copy(alpha = if (dark) 0.72f else 0.4f),
+    )
+}
+
+@androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.S)
+private fun dynamicScheme(context: android.content.Context, dark: Boolean): ColorScheme =
+    if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
 
 @Composable
 fun OcTheme(content: @Composable () -> Unit) {
     val mode = Graph.prefs.colorMode
     val dark = when (mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
-    val look = Looks.of(Graph.prefs.edition)
-    val colors = (if (dark) look.dark else look.light).tuned(Graph.prefs.amoled, Graph.prefs.accentColor)
+    val look = Looks.current
+    val palette = if (dark) look.dark else look.light
+    val context = LocalContext.current
+    val seed = if (Graph.prefs.dynamicColor && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        dynamicScheme(context, dark)
+    } else {
+        lookScheme(palette)
+    }
+    val scheme = seed.withAccent(Graph.prefs.accentColor)
+    val colors = tintedOcColors(scheme, dark, Graph.prefs.amoled, palette)
     // Claude's fonts are noticeably smaller than my originals: a base factor of 0.88 taken from phone screenshots.
     val scale = when (Graph.prefs.textSize) { "smaller" -> 0.72f; "small" -> 0.8f; "large" -> 1f; "larger" -> 1.12f; "largest" -> 1.25f; else -> 0.88f }
     val ui = (Graph.prefs.uiScale.toFloatOrNull() ?: 100f) / 100f
@@ -326,18 +307,23 @@ fun OcTheme(content: @Composable () -> Unit) {
     // the whole layout, text too, is drawn as on an ordinary one, a little smaller (see [layoutDensity]).
     val stable = minOf(phoneBaseDensity(d.density), d.density)
     val base = layoutDensity(d.density, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
-    val scheme = if (dark) darkColorScheme(
-        background = colors.bg, surface = colors.surface, onSurface = colors.text, onBackground = colors.text,
-        primary = colors.link, surfaceContainer = colors.bg, surfaceContainerHigh = colors.surface,
-    ) else lightColorScheme(
-        background = colors.bg, surface = colors.surface, onSurface = colors.text, onBackground = colors.text,
-        primary = colors.link, surfaceContainer = colors.bg, surfaceContainerHigh = colors.surface,
+    val shapes = Shapes(
+        extraSmall = Oc.round(4.dp), small = Oc.round(8.dp), medium = Oc.round(12.dp),
+        large = Oc.round(16.dp), extraLarge = Oc.round(28.dp),
+        largeIncreased = Oc.round(20.dp), extraLargeIncreased = Oc.round(32.dp), extraExtraLarge = Oc.round(48.dp),
     )
+    val motion = if (rememberMotionEnabled()) MotionScheme.expressive() else MotionScheme.standard()
     CompositionLocalProvider(
         LocalOc provides colors,
         LocalDensity provides Density(base * ui, d.fontScale * scale * d.density / stable),
     ) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialExpressiveTheme(
+            colorScheme = scheme,
+            motionScheme = motion,
+            shapes = shapes,
+            typography = Typography(fontFamily = cyrillic(GoogleSansFlex)),
+            content = content,
+        )
     }
 }
 

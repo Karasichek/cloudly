@@ -10,12 +10,12 @@ import io.github.karasichek.cloudly.ui.theme.Oc
 import io.github.karasichek.cloudly.ui.theme.OcMotion
 import io.github.karasichek.cloudly.ui.theme.Onest
 import io.github.karasichek.cloudly.ui.theme.SerifFamily
-import io.github.karasichek.cloudly.ui.theme.claudeTop
 import io.github.karasichek.cloudly.ui.theme.cyrillic
-import io.github.karasichek.cloudly.ui.theme.kimiLike
+import io.github.karasichek.cloudly.ui.theme.lookScheme
+import io.github.karasichek.cloudly.ui.theme.tintedOcColors
 import io.github.karasichek.cloudly.ui.theme.tuned
+import io.github.karasichek.cloudly.ui.theme.withAccent
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,13 +34,39 @@ class UiThemeTest {
 
     @Test fun amoledIsDarkOnly() {
         val dark = Looks.cloud.dark.tuned(amoled = true, accentHex = "#4A7DFB")
-        assertEquals(Color.Black, dark.bg)
+        assertNotEquals(Color.Black, dark.bg)
         assertEquals(Color(0xFF4A7DFB), dark.accent)
         assertEquals(Looks.cloud.dark.text, dark.text)
 
         val light = Looks.cloud.light.tuned(amoled = true, accentHex = "#4A7DFB")
         assertNotEquals(Color.Black, light.bg)
         assertNotEquals(Color(0xFF4A7DFB), light.accent)
+    }
+
+    @Test fun materialSurfacesAreTintedNeverPureBlackOrWhite() {
+        val dark = tintedOcColors(lookScheme(Looks.cloud.dark), dark = true, amoled = false, fallback = Looks.cloud.dark)
+        assertNotEquals(Color.Black, dark.bg)
+        assertNotEquals(Color.White, dark.bg)
+        assertNotEquals(Looks.cloud.dark.bg, dark.bg)
+        assertNotEquals(Color.Black, dark.surface)
+
+        val amoled = tintedOcColors(lookScheme(Looks.cloud.dark), dark = true, amoled = true, fallback = Looks.cloud.dark)
+        assertNotEquals(Color.Black, amoled.bg)
+        assertNotEquals(Color.White, amoled.bg)
+        assertNotEquals(Color.Black, amoled.surface)
+
+        val light = tintedOcColors(lookScheme(Looks.cloud.light), dark = false, amoled = false, fallback = Looks.cloud.light)
+        assertNotEquals(Color.White, light.bg)
+        assertNotEquals(Color.Black, light.bg)
+        assertNotEquals(Looks.cloud.light.bg, light.bg)
+    }
+
+    @Test fun accentOverridesTheScheme() {
+        val base = lookScheme(Looks.cloud.dark)
+        val tuned = base.withAccent("#4A7DFB")
+        assertEquals(Color(0xFF4A7DFB), tuned.primary)
+        assertEquals(Color(0xFF4A7DFB), tuned.secondary)
+        assertEquals(base.primary, base.withAccent("not-a-color").primary)
     }
 
     @Test fun badAccentKeepsTheLooksOwn() {
@@ -51,13 +77,11 @@ class UiThemeTest {
         assertEquals(original.danger, bad.danger)
     }
 
-    @Test fun lookIdsAndGroupings() {
-        assertEquals("cloud", Looks.of("no-such-look").id)
-        assertEquals("cloud", Looks.of("kimi").id)
-        assertTrue("cloud".kimiLike)
-        assertTrue("kimi".kimiLike)
-        assertFalse("claude".kimiLike)
-        assertTrue(Looks.cloud.dark.claudeTop != Looks.cloud.light.claudeTop)
+    @Test fun onlyTheTwoCloudDesignsRemain() {
+        assertEquals("cloud", Looks.cloud.id)
+        assertEquals("cloud", Looks.cloudClassic.id)
+        assertNotEquals(Looks.cloud.dark.bg, Looks.cloud.light.bg)
+        assertNotEquals(Looks.cloudClassic.dark.bg, Looks.cloud.dark.bg)
     }
 
     @Test fun spatialSpringsOvershootAndEffectsDoNot() {

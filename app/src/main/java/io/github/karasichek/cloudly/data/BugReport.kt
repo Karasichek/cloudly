@@ -22,7 +22,7 @@ object BugReport {
         val info = listOf(
             "App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
             "Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-            "Interface: ${Graph.prefs.edition}",
+            "Interface: cloudly (${Graph.prefs.cloudStyle})",
             "Server: ${if (Graph.devices.isRemote) "remote" else stateName(rt)}",
         ).joinToString("\n")
         val sb = StringBuilder()
