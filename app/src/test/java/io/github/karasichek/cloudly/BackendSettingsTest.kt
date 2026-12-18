@@ -4,6 +4,7 @@ import android.app.Application
 import io.github.karasichek.cloudly.data.Persona
 import io.github.karasichek.cloudly.data.Prefs
 import io.github.karasichek.cloudly.data.ThemeShare
+import io.github.karasichek.cloudly.ui.screens.showSignInOffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -23,6 +24,14 @@ class BackendSettingsTest {
     @Before fun wire() {
         prefs = Prefs(RuntimeEnvironment.getApplication())
         Graph.prefs = prefs
+    }
+
+    @Test fun signInOfferHidesOnceAProviderIsAdded() {
+        assertTrue(showSignInOffer("", 0))
+        assertFalse(showSignInOffer("", 1))
+        assertFalse(showSignInOffer("", 3))
+        assertFalse(showSignInOffer("github", 0))
+        assertFalse(showSignInOffer("key", 1))
     }
 
     @Test fun themeRoundTripKeepsAppearanceAndDropsEdition() {

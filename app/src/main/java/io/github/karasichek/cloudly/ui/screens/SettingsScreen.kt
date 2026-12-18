@@ -80,6 +80,9 @@ fun ChoiceDialog(title: String, options: List<Triple<String, String, ImageVector
     }
 }
 
+/** The sign-in card is only for a phone with no provider added yet. */
+internal fun showSignInOffer(signedIn: String, providerCount: Int) = signedIn.isBlank() && providerCount == 0
+
 @Composable
 fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
     val c = Oc.c
@@ -151,7 +154,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 }
                 Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronRight, tint = c.textDim, size = 22.dp)
             }
-            if (prefs.signedIn.isBlank()) {
+            if (showSignInOffer(prefs.signedIn, providers.size)) {
                 Column(Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(20.dp)).border(1.dp, c.border, Oc.round(20.dp)).padding(24.dp)) {
                     Txt("Sign in for more", size = 21.sp)
                     Txt("Free models share a limit per internet connection. Sign in with GitHub or Google for a free allowance of your own.", size = 17.sp, color = c.textDim, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
