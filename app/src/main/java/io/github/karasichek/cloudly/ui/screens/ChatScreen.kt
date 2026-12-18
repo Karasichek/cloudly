@@ -534,12 +534,21 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                 }
             }
             io.github.karasichek.cloudly.ui.components.InterruptedCard(id)
-            if (myQuestion == null && myPerm == null) io.github.karasichek.cloudly.ui.components.PreviewChips(chat, id, nav)
             if (myQuestion == null && myPerm == null) io.github.karasichek.cloudly.ui.components.HelperClouds(id)
-            // folder · branch of a code chat, a tap opens Git (Settings → Layout)
+            // folder · branch of a code chat, a tap opens Git (Settings → Layout); the preview sits to their right, above the plan
             val dir = chat.directory
-            if (myQuestion == null && myPerm == null && Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.cloudly.data.CHAT_DIR)
-                ComposerChips(dir, git = !Graph.devices.isRemote) { showGit = true }
+            if (myQuestion == null && myPerm == null) Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val showDir = Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.cloudly.data.CHAT_DIR
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (showDir) ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier.padding(top = 4.dp)) { showGit = true }
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    io.github.karasichek.cloudly.ui.components.PreviewChips(chat, id, nav)
+                }
+            }
             // the agent's plan, right over the input while it works
             // the plan was written after the last message of yours: it is this reply's, done or not
             val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
@@ -857,12 +866,12 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
 
 /** Above the input in a code chat: the folder and, in a git repo, its branch. A tap opens the Git panel. */
 @Composable
-internal fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
+internal fun ComposerChips(dir: String, git: Boolean, modifier: Modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), onGit: () -> Unit) {
     val c = Oc.c
     val branch by androidx.compose.runtime.produceState<String?>(null, dir, git) {
         value = if (git) runCatching { io.github.karasichek.cloudly.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
     }
-    Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, Modifier.weight(1f, fill = false), onGit)
         branch?.let { Chip(Ic.Branch, it, Modifier.weight(1f, fill = false), onGit) }
     }

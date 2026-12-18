@@ -115,7 +115,7 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
         enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(io.github.karasichek.cloudly.ui.theme.Mo.SMALL, easing = io.github.karasichek.cloudly.ui.theme.Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(io.github.karasichek.cloudly.ui.theme.Mo.SMALL, easing = io.github.karasichek.cloudly.ui.theme.Mo.Out)),
         exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(io.github.karasichek.cloudly.ui.theme.Mo.TAP, easing = io.github.karasichek.cloudly.ui.theme.Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(io.github.karasichek.cloudly.ui.theme.Mo.SMALL, easing = io.github.karasichek.cloudly.ui.theme.Mo.Out)),
     ) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             shown.forEach { (label, url) ->
                 Row(
                     Modifier.clip(CircleShape).background(c.bg).border(1.dp, c.border, CircleShape),
