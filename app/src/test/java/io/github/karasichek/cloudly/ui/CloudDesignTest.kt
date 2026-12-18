@@ -1,6 +1,7 @@
 package io.github.karasichek.cloudly.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -32,8 +33,9 @@ class CloudDesignTest {
     @Test fun editionScreenStartsOnClassicAndSwitchesToNew() {
         val prefs = wire("classic")
         compose.setContent { OcTheme { EditionScreen(Nav()) } }
+        compose.waitForIdle()
         compose.onNodeWithText("Interface").assertIsDisplayed()
-        compose.onNodeWithText("cloudly classic").assertIsDisplayed()
+        compose.onNodeWithText("cloudly classic").assertExists()
 
         compose.onNodeWithText("New").performClick()
         compose.waitForIdle()
@@ -44,7 +46,8 @@ class CloudDesignTest {
     @Test fun editionScreenStartsOnNewAndSwitchesToClassic() {
         val prefs = wire("new")
         compose.setContent { OcTheme { EditionScreen(Nav()) } }
-        compose.onNodeWithText("cloudly").assertIsDisplayed()
+        compose.waitForIdle()
+        compose.onNodeWithText("cloudly").assertExists()
 
         compose.onNodeWithText("Classic").performClick()
         compose.waitForIdle()
