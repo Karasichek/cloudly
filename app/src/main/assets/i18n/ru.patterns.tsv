@@ -176,3 +176,13 @@ Plus (\d+) more files in (.+)	И ещё файлов в $2: $1
 Delete /(.+)\?	Удалить /$1?
 Create a skill: (.+)	Создать навык: $1
 at (\d{1,2}:\d{2}(?: [AP]M)?)	в $1
+Clear undo history \((.+)\)	Очистить историю отмены ($1)
+Open image (.+)	Открыть изображение $1
+Show hidden models \((\d+)\)	Показать скрытые модели ($1)
+Show in the model menu: tick the ones your key can use \((\d+) of (\d+)\)	Показать в меню моделей: отметь те, которые доступны с твоим ключом ($1 из $2)
+Total (.+) · mobile (.+) · Wi-Fi (.+)	Всего $1 · мобильный $2 · Wi-Fi $3
+Could not download Gilroy: (.+)	Не получилось скачать Gilroy: $1
+Event stream HTTP (\d+)	Поток событий HTTP $1
+Invalid response: (.+)	Некорректный ответ: $1
+Path is outside the guest: (.+)	Путь вне гостевой системы: $1
+Subtask: (.+)	Подзадача: $1

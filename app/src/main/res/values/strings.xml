@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">cloudly</string>
+    <string name="ask_cloudly">Ask cloudly</string>
 </resources>

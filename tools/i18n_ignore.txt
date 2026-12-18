@@ -47,3 +47,21 @@ Nothing saved yet.\n
 re:^# Memory index
 # logs of a failed backup, shown as they are
 tar failed: 
+
+# agent prompt, log lines, internal ids, commands, release version and opencode error keys
+file:io/github/karasichek/cloudly/data/Persona.kt
+file:io/github/karasichek/cloudly/runtime/DotEnv.kt
+file:io/github/karasichek/cloudly/ui/theme/AppIcons.kt
+Installing tools failed (exit $tools)
+tools: exit $tools
+Attached to the server already running on port ${prefs.serverPort}
+cleanup: exit $rc
+re:^io\.github\.karasichek\.cloudly\.(START|STOP|WAKE)$
+Karasichek/cloudly
+curl -fsSL https://raw.githubusercontent.com/Karasichek/cloudly/main/tools/connect-qr.sh | sh
+all fibers interrupted
+fibers interrupted
+$ python app.py
+re:^\d+\.\d+\.\d+ rc-\d+$
+# cancellation sentinel, the text is restored, never shown
+Deep research cancelled
