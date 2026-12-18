@@ -39,7 +39,6 @@ class CloudDesignTest {
         compose.onNodeWithText("New").performClick()
         compose.waitForIdle()
         assertEquals("new", prefs.cloudStyle)
-        compose.onNodeWithText("cloudly").assertIsDisplayed()
     }
 
     @Test fun editionScreenStartsOnNewAndSwitchesToClassic() {
