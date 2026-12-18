@@ -96,11 +96,11 @@ fun TabBar(nav: Nav, floating: Boolean = false) {
             }
         }
     }
-    // floating: a pill like the input, a little see-through, the chat showing round it; standing: a band
+    // floating: a pill like the input; standing: a band
     if (floating) Surface(
         modifier = Modifier.navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 8.dp).fillMaxWidth().height(FLOAT_TABS - 8.dp),
         shape = Oc.round(28.dp),
-        color = androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f).copy(alpha = 0.95f),
+        color = androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f),
         border = BorderStroke(1.dp, c.border),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {

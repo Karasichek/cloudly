@@ -142,7 +142,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth()
                     .graphicsLayer { translationY = fly.value * size.height * 14f; alpha = 1f - fly.value * 0.3f }
                     .clip(barShape)
-                    .background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, barShape)
+                    .background(c.surfaceHigh).border(1.dp, c.border, barShape)
                     .padding(horizontal = 18.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

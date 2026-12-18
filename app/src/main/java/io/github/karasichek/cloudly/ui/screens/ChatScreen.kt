@@ -477,7 +477,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             // the same round button as the usage ring next to it, so the two sit as a pair
                             Spacer(Modifier.width(8.dp))
                             Box(
-                                Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape).tap { menu = true },
+                                Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap { menu = true },
                                 contentAlignment = Alignment.Center,
                             ) { Ico(Ic.More, size = 22.dp) }
                             if (menu) ChatMenu(
@@ -803,7 +803,7 @@ private const val CHAT_TEXT = 1.1f
 
 private class MenuItem(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val danger: Boolean = false, val lead: Boolean = false, val act: () -> Unit)
 
-/** The chat's menu: a card floating under the three dots, the chat showing just a little through it. */
+/** The chat's menu: a card floating under the three dots. */
 @Composable
 private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
     val c = Oc.c
@@ -822,7 +822,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
-                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface.copy(alpha = 0.94f))
+                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface)
                     .border(1.dp, c.border, shape).padding(vertical = 8.dp),
             ) {
                 items.forEach { item ->
@@ -872,7 +872,7 @@ internal fun ComposerChips(dir: String, git: Boolean, onGit: () -> Unit) {
 private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Row(
-        modifier.clip(Oc.pill).background(c.surface.copy(alpha = 0.9f)).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier.clip(Oc.pill).background(c.surface).border(1.dp, c.border, Oc.pill).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))

@@ -60,7 +60,7 @@ class AssistActivity : ComponentActivity() {
                         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                             .navigationBarsPadding().imePadding().padding(horizontal = 8.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(28.dp))
-                            .background(c.surface.copy(alpha = 0.96f))
+                            .background(c.surface)
                     ) {
                         ComposerHost(
                             state = state,

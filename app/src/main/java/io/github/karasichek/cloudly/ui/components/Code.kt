@@ -127,7 +127,7 @@ private fun CodeMore(code: String, lang: String, file: String?) {
         if (open) Popup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(0, 110), onDismissRequest = { open = false },
             properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
             val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.width(220.dp).clip(shape).background(c.surface.copy(alpha = 0.94f)).border(1.dp, c.border, shape).padding(vertical = 6.dp)) {
+            Column(Modifier.width(220.dp).clip(shape).background(c.surface).border(1.dp, c.border, shape).padding(vertical = 6.dp)) {
                 @Composable fun item(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, act: () -> Unit) = Row(
                     Modifier.fillMaxWidth().tap(scale = 1f) { open = false; act() }.padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,

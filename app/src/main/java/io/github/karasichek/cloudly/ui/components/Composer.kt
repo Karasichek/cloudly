@@ -259,7 +259,7 @@ fun ComposerHost(
             // winter: a drift lying on the bar's top edge (outside its clip)
             .then(if (dashed) Modifier else Modifier.snowLid(inputRadius.dp))
             .clip(cloudShape)
-            .background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f).let { if (floating) it.copy(alpha = it.alpha * 0.95f) else it })
+            .background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f))
             .then(if (dashed) Modifier.dashedBorder(c.textDim, 28.dp) else Modifier.border(1.dp, cloudEdge, cloudShape))
             // winter: frost runs round the edge while the agent works
             .frostEdge(busy && !dashed, inputRadius.dp),

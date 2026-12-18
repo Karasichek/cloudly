@@ -229,7 +229,7 @@ private fun MegaHud(id: String, chat: Chat, run: MegaSearch.Run, modifier: Modif
     }
 }
 
-private val CARD_BG = Color(0xE6F3F4F6)
+private val CARD_BG = Color(0xFFF3F4F6)
 private val CARD_TEXT = Color(0xFF121418)
 private val CARD_DIM = Color(0xFF5B616A)
 private val CARD_LINE = Color(0x1F121418)
@@ -299,7 +299,7 @@ fun MegaPauseButton(id: String) {
     val run = MegaSearch.runs[id] ?: return
     val paused = run.phase == MegaSearch.Phase.Paused
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape)
+        Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape)
             .tap { if (paused) MegaSearch.resumeSearch(id) else MegaSearch.pause(id) },
         contentAlignment = Alignment.Center,
     ) {

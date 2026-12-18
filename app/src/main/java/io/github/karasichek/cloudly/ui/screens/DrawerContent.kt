@@ -119,7 +119,7 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
         ) {
             // history search at the bottom and a round new chat button
             if (prefs.drawerSearch) Row(
-                Modifier.weight(1f).height(52.dp).clip(CircleShape).background(c.surfaceHigh.copy(alpha = 0.7f)).border(1.dp, c.border, CircleShape)
+                Modifier.weight(1f).height(52.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape)
                     .tap(scale = 0.98f) { SearchHandoff.pending = true; go(Route.Recents) }.padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) { Ico(Ic.Search, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(12.dp)); Txt("Search", size = 17.sp, color = c.textDim) }

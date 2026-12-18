@@ -105,7 +105,7 @@ fun Modifier.longPressAnchored(onLong: () -> Unit): Modifier = composed {
 }
 
 /**
- * A card floating next to what opened it, like the chat's ⋯ menu: the chat shows a little through it.
+ * A card floating next to what opened it, like the chat's ⋯ menu.
  * Opens below the anchor, or above when there's no room below; [alignEnd] lines it up with the anchor's right edge.
  * With [anchorParent] the card is pinned to the layout that holds it (the composer) and follows it when the
  * keyboard, an attachment or a toast moves that layout, instead of a point remembered at the tap.
@@ -152,7 +152,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             Surface(
                 modifier = Modifier.width(260.dp),
                 shape = shape,
-                color = c.surface.copy(alpha = 0.94f),
+                color = c.surface,
                 border = BorderStroke(1.dp, c.border),
             ) {
                 Column(Modifier.padding(vertical = 8.dp)) {
@@ -252,7 +252,7 @@ fun FloatSheet(
                     }
                     .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
                 shape = shape,
-                color = if (almost) c.surface else c.surface.copy(alpha = 0.96f),
+                color = c.surface,
                 border = BorderStroke(1.dp, c.border),
             ) {
                 Column(Modifier.fillMaxWidth().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}) {
