@@ -209,7 +209,7 @@ fun SettingsScreen(nav: Nav, onMenu: () -> Unit) {
                 SettingsRow("Plugins", subtitle = "Telegram, Discord and other bots", icon = Ic.Bot, onClick = { nav.push(Route.Integrations) })
                 SettingsRow("MCPs", subtitle = "Connectors · extra tools", icon = Ic.Puzzle, onClick = { nav.push(Route.Connectors) })
                 SettingsRow("GitHub", subtitle = if (io.github.karasichek.cloudly.data.GitHub.signedIn) "@" + prefs.githubLogin else "Let OpenCode work with your repos", icon = Ic.GitHub, onClick = { nav.push(Route.GitHub) })
-                SettingsRow("Deep research", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
+                SettingsRow("Deep research", subtitle = if (prefs.megaArmed) "Beta · searches the web for a long time" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
             }
             SectionLabel("Assistant")
             SettingsGroup {
@@ -404,7 +404,7 @@ fun CapabilitiesScreen(nav: Nav) {
                 SettingsRow("Custom instructions", subtitle = io.github.karasichek.cloudly.data.Instructions.active()?.name ?: io.github.karasichek.cloudly.data.I18n.t("Off"), icon = Ic.Edit, onClick = { nav.push(Route.Instructions) })
                 SettingsRow("Agents", subtitle = prefs.agent.replaceFirstChar { it.uppercase() }, icon = Ic.Bot, onClick = { nav.push(Route.Agents) })
                 SettingsRow("Team", subtitle = when (prefs.teamMode) { "manual" -> "Your team · ${io.github.karasichek.cloudly.data.Team.members.size} helpers"; "auto" -> "Automatic · up to ${io.github.karasichek.cloudly.data.Team.max} helpers"; else -> "Off" }, icon = Ic.Users, onClick = { nav.push(Route.Team) })
-                SettingsRow("Mega search", subtitle = if (prefs.megaEnabled) "Beta · in the model menu" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
+                SettingsRow("Mega search", subtitle = if (prefs.megaArmed) "Beta · searches the web for a long time" else "Beta · off", icon = Ic.Globe, onClick = { nav.push(Route.MegaSettings) })
                 SettingsRow("Skills", subtitle = "${io.github.karasichek.cloudly.data.Skills.local().size} skills · type / in a chat", icon = Ic.Scroll, onClick = { nav.push(Route.Skills) })
             }
             // cloudly: the empty space under the list gets a small cloud with a hint

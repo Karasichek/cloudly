@@ -50,7 +50,7 @@ object MegaSearch {
     /** The solar system plays in full once per app start, then only the flight to Earth. */
     var introsPlayed = 0
 
-    val on get() = prefs.megaEnabled && prefs.megaArmed
+    val on get() = prefs.megaArmed
 
     // ---------- which chats are Mega searches ----------
 

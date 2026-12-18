@@ -139,9 +139,8 @@ class Prefs(ctx: Context) {
     var sounds by bool("sounds", true)                 // taps and finished replies make a sound
     var costHint by bool("cost_hint", true)            // price hint under the input
 
-    // Mega search (beta), see MegaSearch
-    var megaEnabled by bool("mega_enabled", false)     // shows it in the model menu
-    var megaArmed by bool("mega_armed", false)         // picked in the menu: the next message starts one
+    // Deep research (beta), see MegaSearch
+    var megaArmed by bool("mega_armed", false)         // the mode: new chats start a deep research run
     var megaModel by str("mega_model", "")             // provider/model; "" = the chat's model
     var megaTime by str("mega_time", "30")             // minutes, 0 = no limit
     var megaSites by str("mega_sites", "40")

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -25,51 +24,35 @@ import androidx.compose.ui.unit.sp
 import io.github.karasichek.cloudly.Graph
 import io.github.karasichek.cloudly.data.Levels
 import io.github.karasichek.cloudly.ui.theme.Oc
-import kotlinx.coroutines.launch
 
 /**
- * The reasoning level list, the same in every look: a heading, one row per level with its strength in bars
- * and a line on what it is for, and at the end the tester, which asks the model at each level and keeps
- * the ones that answer. [mark] draws the selected mark in the look's own way.
+ * The reasoning level list, the same in every look: a heading and one row per level the model's data
+ * gives, with its strength in bars and a line on what it is for. [mark] draws the selected mark in the
+ * look's own way.
  */
 @Composable
 fun EffortMenu(onPicked: () -> Unit, pad: Dp = 24.dp, mark: @Composable () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
-    val scope = rememberCoroutineScope()
     val providers by Graph.catalog.providers.collectAsState()
     val pid = prefs.providerId
     val mid = prefs.modelId
     val m = providers.firstOrNull { it.id == pid }?.models?.get(mid)
-    val testing = Levels.running == "$pid/$mid"
     Column(Modifier.fillMaxWidth()) {
         Txt("How long the model thinks before it answers", Modifier.padding(horizontal = pad, vertical = 10.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp)
-        LevelRow("Auto", "Let the model decide", null, prefs.variant.isBlank(), null, pad, mark) { prefs.variant = ""; io.github.karasichek.cloudly.data.ChatModels.picked(); onPicked() }
-        val names = Levels.ordered(m)
-        // while the test runs, every tried level shows, the ones it has just added too
-        val shown = if (testing) (names + Levels.TESTED).distinct().sortedBy { n -> Levels.ALL.indexOfFirst { it.id == n } } else names
-        shown.forEach { n ->
+        LevelRow("Auto", "Let the model decide", null, prefs.variant.isBlank(), pad, mark) { prefs.variant = ""; io.github.karasichek.cloudly.data.ChatModels.picked(); onPicked() }
+        Levels.ordered(m).forEach { n ->
             val lv = Levels.of(n)
-            LevelRow(lv.title, lv.sub.ifBlank { null }, lv.bars, prefs.variant == n, Levels.result(pid, mid, n), pad, mark) {
-                if (!testing) { prefs.variant = n; io.github.karasichek.cloudly.data.ChatModels.picked(); onPicked() }
+            LevelRow(lv.title, lv.sub.ifBlank { null }, lv.bars, prefs.variant == n, pad, mark) {
+                prefs.variant = n; io.github.karasichek.cloudly.data.ChatModels.picked(); onPicked()
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().tap(scale = 1f, enabled = !testing && m != null) { scope.launch { Levels.test(pid, mid) } }.padding(horizontal = pad, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Txt(if (testing) "Testing levels…" else "Test levels", size = 17.sp, weight = FontWeight.Medium, color = c.link, maxLines = 1)
-                Txt("Asks the model once at each level and keeps the ones it answers", Modifier.padding(top = 3.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp)
-            }
-            if (testing) { Spacer(Modifier.width(12.dp)); Spinner(20.dp) }
         }
     }
 }
 
 @Composable
 private fun LevelRow(
-    title: String, sub: String?, bars: Int?, selected: Boolean, result: Levels.Result?, pad: Dp,
+    title: String, sub: String?, bars: Int?, selected: Boolean, pad: Dp,
     mark: @Composable () -> Unit, onClick: () -> Unit,
 ) {
     val c = Oc.c
@@ -79,13 +62,6 @@ private fun LevelRow(
         Column(Modifier.weight(1f)) {
             Txt(title, size = 18.sp, weight = FontWeight.Medium, color = if (selected) c.link else c.text, maxLines = 1)
             if (sub != null) Txt(sub, Modifier.padding(top = 3.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp, maxLines = 2)
-            if (result is Levels.Result.Failed) Txt(result.why, Modifier.padding(top = 3.dp), size = 13.sp, color = c.danger, lineHeight = 17.sp, maxLines = 2, raw = true)
-        }
-        when (result) {
-            is Levels.Result.Running -> { Spacer(Modifier.width(12.dp)); Spinner(18.dp) }
-            is Levels.Result.Works -> { Spacer(Modifier.width(12.dp)); Txt("Works", size = 13.sp, color = c.ok, maxLines = 1) }
-            is Levels.Result.Failed -> { Spacer(Modifier.width(12.dp)); Txt("Refused", size = 13.sp, color = c.danger, maxLines = 1) }
-            null -> Unit
         }
         if (selected) { Spacer(Modifier.width(12.dp)); mark() }
     }

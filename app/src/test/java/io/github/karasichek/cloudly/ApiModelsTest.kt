@@ -7,6 +7,7 @@ import io.github.karasichek.cloudly.api.Session
 import io.github.karasichek.cloudly.api.obj
 import io.github.karasichek.cloudly.api.parseMessages
 import io.github.karasichek.cloudly.api.str
+import io.github.karasichek.cloudly.data.Levels
 import io.github.karasichek.cloudly.runtime.TarExtractor
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonObject
@@ -54,6 +55,14 @@ class ApiModelsTest {
         assertTrue(oc.models.containsKey("big-pickle"))
         assertTrue(oc.models["mimo-v2.6-flash-free"]!!.supportsImages)
         assertEquals("big-pickle", r.default["opencode"])
+    }
+
+    @Test fun reasoningLevelsComeFromOpenCodeModelData() {
+        val r = OcJson.decodeFromString(ProvidersResponse.serializer(), res("providers.json"))
+        val oc = r.providers.first { it.id == "opencode" }
+        assertEquals(listOf("low", "medium", "high", "xhigh", "max"), Levels.ordered(oc.models["beam-free"]))
+        assertEquals(listOf("low", "high", "max"), Levels.ordered(oc.models["deepseek-v4.1-flash-free"]))
+        assertEquals(emptyList<String>(), Levels.ordered(oc.models["mimo-v2.6-flash-free"]))
     }
 
     @Test fun agents() {

@@ -350,7 +350,7 @@ fun MegaConsentHost(nav: Nav) {
     )
 }
 
-/** Settings → Mega search: the switch that puts it into the model menu, the limits and what it may do. */
+/** Settings → Deep research: the model, the limits and what it may do. The mode itself is in the Mode menu. */
 @Composable
 fun MegaSettingsScreen(nav: Nav) {
     val c = Oc.c
@@ -364,7 +364,7 @@ fun MegaSettingsScreen(nav: Nav) {
                 Modifier.padding(horizontal = 20.dp).padding(bottom = 14.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp,
             )
             SettingsGroup {
-                SettingsRow("Show in the model menu", subtitle = "Pick it there before you send", icon = Ic.Globe, trailing = { OcSwitch(p.megaEnabled) { p.megaEnabled = it; if (!it) p.megaArmed = false } })
+                SettingsRow("Deep research", subtitle = "Searches the web for a long time, up to your limits", icon = Ic.Globe, trailing = { OcSwitch(p.megaArmed) { p.megaArmed = it } })
             }
             SectionLabel("Model")
             SettingsGroup {

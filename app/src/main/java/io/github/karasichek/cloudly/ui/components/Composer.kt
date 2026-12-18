@@ -636,7 +636,6 @@ private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color, rad
 
 internal fun pickModel(providerId: String, m: io.github.karasichek.cloudly.api.ModelInfo) {
     val prefs = Graph.prefs
-    prefs.megaArmed = false
     prefs.providerId = providerId; prefs.modelId = m.id
     if (prefs.variant !in m.variantNames) prefs.variant = ""
     io.github.karasichek.cloudly.data.ChatModels.picked()

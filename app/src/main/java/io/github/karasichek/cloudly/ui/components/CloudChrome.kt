@@ -103,7 +103,7 @@ fun CloudModelPill(onClick: () -> Unit) {
         border = BorderStroke(1.dp, c.border),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (prefs.megaEnabled && prefs.megaArmed) {
+            if (prefs.megaArmed) {
                 Txt("Deep research", size = 17.sp, maxLines = 1)
                 Spacer(Modifier.width(7.dp))
                 Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
@@ -214,8 +214,7 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                             Column(Modifier.heightIn(max = 600.dp).graphicsLayer { alpha = dim }.verticalScroll(rememberScrollState())) {
                                 if (featured.isEmpty()) Txt("No connected providers yet.", Modifier.padding(24.dp), color = c.textDim)
                                 featured.forEach { (pid, m) ->
-                                    val sel = !prefs.megaArmed && prefs.providerId == pid && prefs.modelId == m.id
-                                    PanelRow(m.name.ifBlank { m.id }, describe(m), sel) {
+                                    PanelRow(m.name.ifBlank { m.id }, describe(m), prefs.providerId == pid && prefs.modelId == m.id) {
                                         pickModel(pid, m)
                                         onDismiss()
                                     }
@@ -223,11 +222,7 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                                 // saved setups: one tap switches model, agent and permission mode together
                                 io.github.karasichek.cloudly.data.Profiles.all().takeIf { it.isNotEmpty() }?.let { list ->
                                     PanelDivider()
-                                    list.forEach { pr -> PanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), !prefs.megaArmed && io.github.karasichek.cloudly.data.Profiles.isCurrent(pr)) { prefs.megaArmed = false; io.github.karasichek.cloudly.data.Profiles.apply(pr); onDismiss() } } // i18n-ignore
-                                }
-                                if (prefs.megaEnabled) {
-                                    PanelDivider()
-                                    PanelRow("Deep research  beta", "Searches the web for a long time, up to your limits", prefs.megaArmed) { prefs.megaArmed = true; onDismiss() }
+                                    list.forEach { pr -> PanelRow(pr.name, "Profile: " + listOf(pr.agent, pr.perm).filter { it.isNotBlank() }.joinToString(", "), io.github.karasichek.cloudly.data.Profiles.isCurrent(pr)) { io.github.karasichek.cloudly.data.Profiles.apply(pr); onDismiss() } } // i18n-ignore
                                 }
                                 PanelDivider()
                                 PanelNavRow("More models", null) { page = "all" }
@@ -268,8 +263,19 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                                     Column(Modifier.heightIn(max = if (effort) 460.dp else 300.dp).verticalScroll(rememberScrollState())) {
                                         if (effort) {
                                             EffortMenu(onPicked = { drop = null }, pad = 28.dp) { if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
-                                        } else agentList.forEach { (name, desc) ->
-                                            PanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
+                                        } else {
+                                            agentList.forEach { (name, desc) ->
+                                                PanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
+                                            }
+                                            PanelDivider()
+                                            Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Column(Modifier.weight(1f)) {
+                                                    Txt("Deep research", size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
+                                                    Txt("Searches the web for a long time, up to your limits", Modifier.padding(top = 4.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp, maxLines = 2)
+                                                }
+                                                Spacer(Modifier.width(12.dp))
+                                                OcSwitch(prefs.megaArmed) { prefs.megaArmed = it }
+                                            }
                                         }
                                     }
                                 }
