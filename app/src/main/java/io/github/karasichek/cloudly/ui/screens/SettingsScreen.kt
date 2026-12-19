@@ -366,6 +366,7 @@ fun ThemesScreen(nav: Nav) {
     }
     if (dialog == "ttsVoice") VoicePickerDialog(onLanguage = { dialog = "voice" }) { dialog = null }
     when (dialog) {
+        "accent" -> ChoiceDialog("Accent color", io.github.karasichek.cloudly.ui.theme.ACCENTS.map { (hex, name) -> Triple(hex, name, null) }, prefs.accentColor, { prefs.accentColor = it }) { dialog = null }
         "voice" -> ChoiceDialog("Speech language", io.github.karasichek.cloudly.data.Speech.languages.map { Triple(it.first, it.second, null) }, prefs.speechLang, { prefs.speechLang = it }) { dialog = "ttsVoice" }
         "notify" -> OcDialog("Notifications", { dialog = null }) {
             Column {
