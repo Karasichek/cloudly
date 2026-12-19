@@ -12,6 +12,7 @@ import io.github.karasichek.cloudly.data.Git
 import io.github.karasichek.cloudly.data.Limits
 import io.github.karasichek.cloudly.data.MegaGeo
 import io.github.karasichek.cloudly.data.MemoryIO
+import io.github.karasichek.cloudly.data.MemGraph
 import io.github.karasichek.cloudly.data.Rewind
 import io.github.karasichek.cloudly.data.Review
 import io.github.karasichek.cloudly.data.Skills
@@ -168,10 +169,9 @@ class DataLayerTest {
     }
 
     @Test fun memoryImportMergesProseAndKeepsUnicodeNames() {
-        val root = File(System.getProperty("java.io.tmpdir"), "oc-import-${System.nanoTime()}")
-        val src = File(root, "src").apply { mkdirs() }
-        val dest = File(root, "dest").apply { mkdirs() }
-        try {
+        withTempDir("oc-import-") { root ->
+            val src = File(root, "src").apply { mkdirs() }
+            val dest = File(root, "dest").apply { mkdirs() }
             File(dest, "about-me.md").writeText("# About me\n\nLives in Berlin\n- likes tea\n")
             File(src, "about-me.md").writeText("# About me\n\nLives in Berlin\n- likes tea\nSpeaks German\n- drinks coffee\n")
             File(src, "Друзья.md").writeText("# Friends\n- Anna\n")
@@ -181,13 +181,12 @@ class DataLayerTest {
             assertTrue(merged.contains("- drinks coffee"))
             assertEquals(1, merged.lines().count { it == "- likes tea" })
             assertTrue(File(dest, "друзья.md").isFile)
-        } finally { root.deleteRecursively() }
+        }
     }
 
     @Test fun unzipRejectsParentPathEntries() {
-        val root = File(System.getProperty("java.io.tmpdir"), "oc-zip-${System.nanoTime()}")
-        val target = File(root, "to").apply { mkdirs() }
-        try {
+        withTempDir("oc-zip-") { root ->
+            val target = File(root, "to").apply { mkdirs() }
             val bytes = ByteArrayOutputStream().use { bos ->
                 ZipOutputStream(bos).use { z ->
                     z.putNextEntry(ZipEntry("../escape.md")); z.write("bad".toByteArray()); z.closeEntry()
@@ -198,7 +197,21 @@ class DataLayerTest {
             MemoryIO.unzip(bytes.inputStream(), target)
             assertFalse(File(root, "escape.md").exists())
             assertTrue(File(target, "ok.md").isFile)
-        } finally { root.deleteRecursively() }
+        }
+    }
+
+    @Test fun memoryGraphReadsShelvesFactsAndLinks() {
+        withTempDir("oc-mem-") { dir ->
+            File(dir, "about-me.md").writeText("- likes strong coffee\n- speaks german\n")
+            File(dir, "projects.md").writeText("- builds cloudly for android\n- [[about me]]\n")
+            val g = MemGraph.read(dir, null, mutableSetOf(), true)
+            assertEquals(7, g.nodes.size)
+            assertEquals(4, g.nodes.count { it.kind == 2 })
+            val linkFact = g.nodes.indexOfFirst { it.label == "[[about me]]" }
+            assertTrue(linkFact > 0)
+            assertTrue(g.links.contains(linkFact to 1))
+            assertTrue(g.step() > 0f)
+        }
     }
 
     @Test fun timelineDurationsArePlain() {

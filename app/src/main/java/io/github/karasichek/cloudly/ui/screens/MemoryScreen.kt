@@ -92,7 +92,7 @@ fun MemoryScreen(nav: Nav) {
     var confirmClear by remember { mutableStateOf(false) }
     // the graph comes first; the shelves, settings and the rest are one tap away
     var more by remember { mutableStateOf(false) }
-    var picked by remember { mutableStateOf<io.github.karasichek.cloudly.ui.components.MemNode?>(null) }
+    var picked by remember { mutableStateOf<io.github.karasichek.cloudly.data.MemNode?>(null) }
     val shelves = remember(rev) { Memory.shelves() }
     val facts = remember(rev) { shelves.associateWith { Memory.facts(it) } }
     val total = facts.values.sumOf { it.size }

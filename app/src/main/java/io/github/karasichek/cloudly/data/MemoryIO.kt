@@ -1,6 +1,5 @@
 package io.github.karasichek.cloudly.data
 
-import io.github.karasichek.cloudly.ui.components.MemGraph
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
