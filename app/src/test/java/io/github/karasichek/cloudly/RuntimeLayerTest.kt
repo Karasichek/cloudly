@@ -27,22 +27,18 @@ class RuntimeLayerTest {
     }
 
     @Test fun bootstrapCreatesEveryGuestDir() {
-        val root = Files.createTempDirectory("oc-bootstrap").toFile()
-        try {
+        withTempDir("oc-bootstrap") { root ->
             createGuestDirs(root)
             BOOTSTRAP_DIRS.forEach { assertTrue("missing $it", File(root, it.trimStart('/')).isDirectory) }
             // the data layer writes to these paths: lazy mkdirs must not be their only source
             listOf(CHAT_DIR, MEMORY_DIR, Attachments.UPLOADS, Skills.DIR).forEach {
                 assertTrue("$it is not bootstrapped", it in BOOTSTRAP_DIRS)
             }
-        } finally {
-            root.deleteRecursively()
         }
     }
 
     @Test fun sizeCountsRegularFilesWithoutFollowingLinks() {
-        val dir = Files.createTempDirectory("oc-storage").toFile()
-        try {
+        withTempDir("oc-storage") { dir ->
             val nested = File(dir, "nested")
             assertTrue(nested.mkdirs())
             File(nested, "data.txt").writeText("12345")
@@ -51,36 +47,31 @@ class RuntimeLayerTest {
             assertEquals(0L, Storage.size(File(dir, "missing")))
             assertTrue(Storage.APT_SLIM.contains("Keep-Downloaded-Packages"))
             assertTrue(Storage.APT_SLIM.contains("GzipIndexes"))
-        } finally {
-            dir.deleteRecursively()
         }
     }
 
     @Test fun digestOfDownloadedBytesIsStable() {
-        val dir = Files.createTempDirectory("oc-download").toFile()
-        try {
+        withTempDir("oc-download") { dir ->
             val f = File(dir, "payload.bin")
             f.writeBytes("abc".toByteArray())
             assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", Downloader.sha256Of(f))
-        } finally {
-            dir.deleteRecursively()
         }
     }
 
     @Test fun guestPathsCannotEscapeTheirRoot() {
-        val dir = Files.createTempDirectory("oc-guest").toFile()
-        try {
+        withTempDir("oc-guest") { dir ->
             val inside = File(dir, "work/index.html").apply { parentFile?.mkdirs(); writeText("ok") }
             assertEquals(inside.canonicalPath, resolveGuestPath(dir, "/work/index.html")?.canonicalPath)
             assertNull(resolveGuestPath(dir, "/work/../../secret"))
             assertNull(resolveGuestPath(dir, "/../secret"))
             assertNull(resolveGuestPath(dir, "work/index.html"))
             val outside = Files.createTempFile("oc-outside", ".txt").toFile()
-            Files.createSymbolicLink(File(dir, "link").toPath(), outside.toPath())
-            assertNull(resolveGuestPath(dir, "/link"))
-            outside.delete()
-        } finally {
-            dir.deleteRecursively()
+            try {
+                Files.createSymbolicLink(File(dir, "link").toPath(), outside.toPath())
+                assertNull(resolveGuestPath(dir, "/link"))
+            } finally {
+                outside.delete()
+            }
         }
     }
 

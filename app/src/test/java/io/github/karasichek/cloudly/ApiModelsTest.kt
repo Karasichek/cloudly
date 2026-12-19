@@ -97,12 +97,12 @@ class ApiModelsTest {
         raw.write(hdr("d/a.txt", body.size, '0')); raw.write(body); raw.write(ByteArray(512 - body.size))
         raw.write(ByteArray(1024))
         val gz = ByteArrayOutputStream().also { o -> GZIPOutputStream(o).use { it.write(raw.toByteArray()) } }
-        val dir = File(System.getProperty("java.io.tmpdir"), "tar-test-${System.nanoTime()}").apply { mkdirs() }
-        val tgz = File(dir, "t.tar.gz").apply { writeBytes(gz.toByteArray()) }
-        val out = File(dir, "out")
-        val r = TarExtractor.extract(tgz, out)
-        assertEquals(1, r.files)
-        assertEquals("hello", File(out, "d/a.txt").readText())
-        dir.deleteRecursively()
+        withTempDir("tar-test-") { dir ->
+            val tgz = File(dir, "t.tar.gz").apply { writeBytes(gz.toByteArray()) }
+            val out = File(dir, "out")
+            val r = TarExtractor.extract(tgz, out)
+            assertEquals(1, r.files)
+            assertEquals("hello", File(out, "d/a.txt").readText())
+        }
     }
 }
