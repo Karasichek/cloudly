@@ -933,10 +933,11 @@ internal fun CloudIntro(t: Float, exit: Float = 0f) {
         val yNow = yStart + (yHome - yStart) * e
         val mAlpha = if (e > 0.8f) 1f - (e - 0.8f) / 0.2f else 1f
         if (mAlpha > 0f) {
-            val layer = androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height)
-            drawContext.canvas.saveLayer(layer, androidx.compose.ui.graphics.Paint().apply { alpha = mAlpha })
+            // a full-screen layer every frame stutters the splash; only fade through one, draw straight otherwise
+            val fade = mAlpha < 1f
+            if (fade) drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(0f, 0f, size.width, size.height), androidx.compose.ui.graphics.Paint().apply { alpha = mAlpha })
             drawIconCloud((size.width - wNow) / 2, yNow, wNow, if (e > 0f) CloudMood.Idle else mood, eyeDx, blink, if (c.isDark) c.bg else INK, outline = if (c.isDark) null else INK)
-            drawContext.canvas.restore()
+            if (fade) drawContext.canvas.restore()
         }
 
         val word = "cloudly"

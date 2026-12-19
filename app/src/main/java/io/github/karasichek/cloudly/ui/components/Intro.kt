@@ -117,9 +117,11 @@ private fun AlmostIntro(t: Float, exit: Float) {
                 val mood = if (t > 0.8f) CloudMood.Happy else CloudMood.Idle
                 val a = seg(t, 0f, 0.16f)
                 if (a > 0f) {
-                    drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(-w, -size.height, w * 2, size.height * 2), androidx.compose.ui.graphics.Paint().apply { alpha = a })
+                    // the layer is only needed while the cloud fades in; at full alpha it costs a frame buffer for nothing
+                    val fade = a < 1f
+                    if (fade) drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(-w, -size.height, w * 2, size.height * 2), androidx.compose.ui.graphics.Paint().apply { alpha = a })
                     drawIconCloud(0f, y, w, mood, eyeDx, blink, if (c.isDark) c.bg else INK, outline = if (c.isDark) null else INK)
-                    drawContext.canvas.restore()
+                    if (fade) drawContext.canvas.restore()
                 }
             }
             Spacer(Modifier.height(28.dp))
