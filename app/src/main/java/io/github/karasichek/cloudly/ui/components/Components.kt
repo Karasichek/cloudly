@@ -424,6 +424,7 @@ fun OcDialog(
     onConfirm: (() -> Unit)? = null,
     dismissText: String = "Cancel",
     danger: Boolean = false,
+    confirmEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val c = Oc.c
@@ -434,8 +435,8 @@ fun OcDialog(
         title = { Txt(title, size = 20.sp, weight = FontWeight.Medium) },
         text = content,
         confirmButton = {
-            if (onConfirm != null) Box(Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable(role = Role.Button, onClick = onConfirm).padding(horizontal = 14.dp, vertical = 10.dp)) {
-                Txt(confirmText, size = 16.sp, color = if (danger) c.danger else c.link, weight = FontWeight.Medium)
+            if (onConfirm != null) Box(Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable(enabled = confirmEnabled, role = Role.Button, onClick = onConfirm).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Txt(confirmText, size = 16.sp, color = if (!confirmEnabled) c.textDim else if (danger) c.danger else c.link, weight = FontWeight.Medium)
             }
         },
         dismissButton = {

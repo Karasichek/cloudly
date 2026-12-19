@@ -54,11 +54,13 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import io.github.karasichek.cloudly.Graph
 import io.github.karasichek.cloudly.data.Chat
+import io.github.karasichek.cloudly.data.I18n
 import io.github.karasichek.cloudly.data.MegaSearch
 import io.github.karasichek.cloudly.ui.Nav
 import io.github.karasichek.cloudly.ui.Route
 import io.github.karasichek.cloudly.ui.components.Ico
 import io.github.karasichek.cloudly.ui.components.IconBtn
+import io.github.karasichek.cloudly.ui.components.OcDialog
 import io.github.karasichek.cloudly.ui.components.OcSwitch
 import io.github.karasichek.cloudly.ui.components.SectionLabel
 import io.github.karasichek.cloudly.ui.components.SettingsGroup
@@ -317,37 +319,38 @@ fun MegaConsentHost(nav: Nav) {
     val c = Oc.c
     val prefs = Graph.prefs
     var ok by remember(d) { mutableStateOf(false) }
-    val time = prefs.megaTime.toLongOrNull()?.takeIf { it > 0 }?.let { "$it min" } ?: "no time limit"
-    val tokens = prefs.megaTokens.toLongOrNull()?.takeIf { it > 0 }?.let { "${it}k tokens" } ?: "no token budget"
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = { d.complete(false) },
-        containerColor = c.surface,
-        shape = Oc.round(28.dp),
-        title = { Txt("Before the first Deep research", size = 20.sp, weight = FontWeight.Medium) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(
-                    "The model opens websites on its own, without asking about each one.",
-                    io.github.karasichek.cloudly.data.I18n.t("Pages can contain text written to trick the model.") + " " + io.github.karasichek.cloudly.data.I18n.t(if (prefs.megaActions == "read") "It only reads pages unless you allow more in settings." else "You allowed it to do more than read pages."),
-                    "A long search uses a lot of tokens. Your limits now: ${io.github.karasichek.cloudly.data.I18n.t(time)}, ${prefs.megaSites} sites, ${io.github.karasichek.cloudly.data.I18n.t(tokens)}.",
-                    "You can pause or stop at any moment and keep what it found.",
-                ).forEach { Row { Txt("•", size = 15.sp, color = c.textDim); Spacer(Modifier.width(8.dp)); Txt(it, size = 15.sp, color = c.text, lineHeight = 21.sp) } }
-                Row(Modifier.padding(top = 6.dp).clip(Oc.round(8.dp)).tap(scale = 1f) { ok = !ok }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Checkbox(ok, { ok = it })
-                    Txt("I understand", size = 16.sp)
-                }
-                Txt("Change limits", Modifier.clip(Oc.round(8.dp)).tap(scale = 1f) { d.complete(false); nav.push(Route.MegaSettings) }.padding(vertical = 4.dp), size = 14.sp, color = c.link)
-            }
-        },
-        confirmButton = {
-            Box(Modifier.clip(Oc.pill).tap(enabled = ok) { d.complete(true) }.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                Txt("Start search", size = 16.sp, color = if (ok) c.link else c.textDim, weight = FontWeight.Medium)
-            }
-        },
-        dismissButton = {
-            Box(Modifier.clip(Oc.pill).tap { d.complete(false) }.padding(horizontal = 14.dp, vertical = 10.dp)) { Txt("Cancel", size = 16.sp, color = c.textDim) }
-        },
+    val time = prefs.megaTime.toLongOrNull()?.takeIf { it > 0 }?.let { I18n.t("$it min") } ?: I18n.t("no time limit")
+    val tokens = prefs.megaTokens.toLongOrNull()?.takeIf { it > 0 }?.let { I18n.t("${it}k tokens") } ?: I18n.t("no token budget")
+    val items = listOf(
+        I18n.t("The model opens websites on its own, without asking about each one."),
+        I18n.t("Pages can contain text written to trick the model."),
+        I18n.t(if (prefs.megaActions == "read") "It only reads pages unless you allow more in settings." else "You allowed it to do more than read pages."),
+        I18n.t("A long search uses a lot of tokens. Your limits now: $time, ${prefs.megaSites} sites, $tokens."),
+        I18n.t("You can pause or stop at any moment and keep what it found."),
     )
+    OcDialog(
+        title = "Before the first Deep research",
+        onDismiss = { d.complete(false) },
+        confirmText = "Start search",
+        confirmEnabled = ok,
+        onConfirm = { d.complete(true) },
+        dismissText = "Cancel",
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items.forEach { item ->
+                Row {
+                    Txt("•", size = 15.sp, color = c.textDim)
+                    Spacer(Modifier.width(8.dp))
+                    Txt(item, size = 15.sp, color = c.text, lineHeight = 21.sp)
+                }
+            }
+            Row(Modifier.padding(top = 6.dp).clip(Oc.round(8.dp)).tap(scale = 1f) { ok = !ok }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.material3.Checkbox(ok, { ok = it })
+                Txt("I understand", size = 16.sp)
+            }
+            Txt("Change limits", Modifier.clip(Oc.round(8.dp)).tap(scale = 1f) { d.complete(false); nav.push(Route.MegaSettings) }.padding(vertical = 4.dp), size = 14.sp, color = c.link)
+        }
+    }
 }
 
 /** Settings → Deep research: the model, the limits and what it may do. The mode itself is in the Mode menu. */
