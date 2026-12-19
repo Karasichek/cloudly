@@ -11,11 +11,13 @@ set -e
 PORT="${PORT:-4096}"
 NAME="${NAME:-$(hostname 2>/dev/null || echo Computer)}"
 
-# cloudly talks to an OpenCode 1.x server (like the one in the phone container). If another
-# branch (2.x) is installed here, or no OpenCode at all, download 1.19.4 once into the cache.
+# cloudly talks to an OpenCode 1.19.4 server (like the one in the phone container). If that exact
+# version isn't installed here, download it once into the cache and verify the archive.
+# Keep OC_V and OC_SHA in sync with RuntimeController.kt (OC_VERSION / OC_SHA).
 OC_V=1.19.4
+OC_SHA=8568230ccd847dc93e95b9f6894379077d3e014a16b48040743573e77c23e85f
 OC=""
-if command -v opencode >/dev/null 2>&1 && opencode --version 2>/dev/null | grep -Eq '(^|[^0-9])1\.'; then
+if command -v opencode >/dev/null 2>&1 && opencode --version 2>/dev/null | grep -Eq '(^|[^0-9])1\.19\.4([^0-9]|$)'; then
   OC=opencode
 else
   CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/cloudly"
@@ -27,17 +29,33 @@ else
     Darwin-x86_64) ASSET=opencode-darwin-x64.zip ;;
     *) echo "No OpenCode $OC_V build for $(uname -s) $(uname -m)."; exit 1 ;;
   esac
-  if [ ! -x "$DIR/opencode" ]; then
+  if [ ! -x "$DIR/opencode" ] || [ "$(cat "$DIR/.sha256" 2>/dev/null || true)" != "$OC_SHA" ]; then
     echo "Downloading OpenCode $OC_V for cloudly (once, ~75 MB)…"
     mkdir -p "$DIR"
     TMP="$DIR/$ASSET.part"
+    rm -f "$TMP"
     curl -fL --progress-bar -o "$TMP" "https://github.com/anomalyco/opencode/releases/download/v$OC_V/$ASSET"
+    if command -v sha256sum >/dev/null 2>&1; then
+      GOT=$(sha256sum "$TMP" | awk '{print $1}')
+    elif command -v shasum >/dev/null 2>&1; then
+      GOT=$(shasum -a 256 "$TMP" | awk '{print $1}')
+    else
+      echo "Need sha256sum or shasum to verify the OpenCode download." >&2
+      rm -f "$TMP"
+      exit 1
+    fi
+    if [ "$GOT" != "$OC_SHA" ]; then
+      echo "OpenCode $OC_V checksum mismatch: got $GOT, expected $OC_SHA." >&2
+      rm -f "$TMP"
+      exit 1
+    fi
     case "$ASSET" in
       *.zip) (cd "$DIR" && unzip -oq "$TMP") ;;
       *) tar -xzf "$TMP" -C "$DIR" ;;
     esac
     rm -f "$TMP"
     chmod +x "$DIR/opencode"
+    printf '%s\n' "$OC_SHA" > "$DIR/.sha256"
   fi
   OC="$DIR/opencode"
   # separate chats and database: don't interfere with the installed OpenCode of another version
