@@ -1,6 +1,5 @@
 package io.github.karasichek.cloudly.ui
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -8,21 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
-import io.github.karasichek.cloudly.Graph
-import io.github.karasichek.cloudly.api.EventHub
-import io.github.karasichek.cloudly.api.OpenCodeApi
-import io.github.karasichek.cloudly.data.Catalog
-import io.github.karasichek.cloudly.data.ChatHub
-import io.github.karasichek.cloudly.data.Devices
-import io.github.karasichek.cloudly.data.Prefs
-import io.github.karasichek.cloudly.data.UsageTracker
-import io.github.karasichek.cloudly.runtime.RuntimeController
-import io.github.karasichek.cloudly.runtime.RuntimePaths
 import io.github.karasichek.cloudly.ui.components.ComposerState
 import io.github.karasichek.cloudly.ui.screens.ComposerChips
 import io.github.karasichek.cloudly.ui.screens.HomeTopBar
@@ -48,19 +34,8 @@ class TopBarShotsTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun wire() {
-        val a = compose.activity.application
-        Graph.app = a
-        a.applicationInfo.nativeLibraryDir = a.filesDir.absolutePath
-        Graph.prefs = Prefs(a).apply { colorMode = "dark"; modelId = "DeepSeek V3.2 Exp Thinking Free"; providerId = "opencode" }
-        Graph.paths = RuntimePaths(a)
-        Graph.devices = Devices(Graph.prefs)
-        Graph.api = OpenCodeApi(Graph.prefs)
-        Graph.runtime = RuntimeController(a, Graph.paths, Graph.prefs, Graph.api)
-        Graph.events = EventHub(Graph.api, Graph.runtime)
-        Graph.chats = ChatHub(Graph.api, Graph.events, Graph.prefs)
-        Graph.usage = UsageTracker(a, Graph.api, Graph.prefs, Graph.events)
-        Graph.catalog = Catalog(Graph.api, Graph.prefs, Graph.events)
+    private fun wire() = wireShots(compose.activity) {
+        colorMode = "dark"; modelId = "DeepSeek V3.2 Exp Thinking Free"; providerId = "opencode"
     }
 
     private fun shot(name: String) {
@@ -76,8 +51,7 @@ class TopBarShotsTest {
             }
         }
         compose.waitForIdle()
-        val dir = File("build/shots").apply { mkdirs() }
-        File(dir, "$name.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot(compose, File("build/shots"), name)
     }
 
     @Test @Config(qualifiers = "w360dp-h780dp-xxhdpi")

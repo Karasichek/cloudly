@@ -1,6 +1,5 @@
 package io.github.karasichek.cloudly.ui
 
-import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -8,21 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
-import io.github.karasichek.cloudly.Graph
-import io.github.karasichek.cloudly.api.EventHub
-import io.github.karasichek.cloudly.api.OpenCodeApi
-import io.github.karasichek.cloudly.data.Catalog
-import io.github.karasichek.cloudly.data.ChatHub
-import io.github.karasichek.cloudly.data.Devices
-import io.github.karasichek.cloudly.data.Prefs
-import io.github.karasichek.cloudly.data.UsageTracker
-import io.github.karasichek.cloudly.runtime.RuntimeController
-import io.github.karasichek.cloudly.runtime.RuntimePaths
 import io.github.karasichek.cloudly.ui.components.ComposerHost
 import io.github.karasichek.cloudly.ui.components.ComposerState
 import io.github.karasichek.cloudly.ui.theme.Oc
@@ -46,19 +32,8 @@ class ComposerShotsTest {
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private fun wire() {
-        val a = compose.activity.application
-        Graph.app = a
-        a.applicationInfo.nativeLibraryDir = a.filesDir.absolutePath
-        Graph.prefs = Prefs(a).apply { colorMode = "dark"; modelId = "Sonnet 5.5"; providerId = "anthropic"; variant = "medium"; uiScale = "110" }
-        Graph.paths = RuntimePaths(a)
-        Graph.devices = Devices(Graph.prefs)
-        Graph.api = OpenCodeApi(Graph.prefs)
-        Graph.runtime = RuntimeController(a, Graph.paths, Graph.prefs, Graph.api)
-        Graph.events = EventHub(Graph.api, Graph.runtime)
-        Graph.chats = ChatHub(Graph.api, Graph.events, Graph.prefs)
-        Graph.usage = UsageTracker(a, Graph.api, Graph.prefs, Graph.events)
-        Graph.catalog = Catalog(Graph.api, Graph.prefs, Graph.events)
+    private fun wire() = wireShots(compose.activity) {
+        colorMode = "dark"; modelId = "Sonnet 5.5"; providerId = "anthropic"; variant = "medium"; uiScale = "110"
     }
 
     private fun shot(name: String, text: String) {
@@ -74,8 +49,7 @@ class ComposerShotsTest {
             }
         }
         compose.waitForIdle()
-        val dir = File("build/shots").apply { mkdirs() }
-        File(dir, "$name.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot(compose, File("build/shots"), name)
     }
 
     @Test fun idle() = shot("composer-idle", "")
@@ -86,8 +60,7 @@ class ComposerShotsTest {
         compose.setContent { OcTheme { io.github.karasichek.cloudly.ui.screens.SetupScreen(io.github.karasichek.cloudly.runtime.RuntimeState.Installing("Unpacking Ubuntu", 0.42f)) } }
         compose.mainClock.autoAdvance = false
         compose.mainClock.advanceTimeBy(1500)
-        File("build/shots").mkdirs()
-        File("build/shots/setup.png").outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        saveShot(compose, File("build/shots"), "setup")
     }
 
     /** The opening, a frame every 16ms (60 Hz), as the Claude app's was taken apart from a screen recording. */
@@ -106,10 +79,10 @@ class ComposerShotsTest {
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         state.input = androidx.compose.ui.text.input.TextFieldValue("Hello")
-        val dir = File("build/shots").apply { mkdirs() }
+        val dir = File("build/shots")
         for (i in 0..12) {
             compose.mainClock.advanceTimeByFrame()
-            File(dir, "frame-%02d.png".format(i)).outputStream().use { compose.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+            saveShot(compose, dir, "frame-%02d".format(i))
         }
     }
 
