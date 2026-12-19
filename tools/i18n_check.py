@@ -110,7 +110,7 @@ def samples(s):
     """The literal with sample values in place of templates: a number first, then a name."""
     # ${if (n == 1) "message" else "messages"} reads as the last choice
     s = re.sub(r'\$\{if \([^{}]*?\) "([^"]*)" else "([^"]*)"\}', lambda m: m.group(2).replace("$", "\\$"), s)
-    parts = re.split(r"(\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_][A-Za-z0-9_.]*)", s)
+    parts = re.split(r"(\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_][A-Za-z0-9_]*)", s)
     if len(parts) == 1:
         return [unescape(s)]
     return ["".join(unescape(p) if k % 2 == 0 else v for k, p in enumerate(parts)) for v in ("7", "Name", "7.5")]
@@ -122,7 +122,7 @@ def has_template(s):
 
 def prose(s):
     """Does this look like something a person reads? Ids, keys, paths, code and formats don't."""
-    t = re.sub(r"\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_][A-Za-z0-9_.]*", "", s).strip()
+    t = re.sub(r"\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_][A-Za-z0-9_]*", "", s).strip()
     if len(t) < 2 or not re.search(r"[A-Za-z]{2}", t):
         return False
     if re.search(r"[А-Яа-яЁё]", t):
@@ -266,7 +266,7 @@ def main():
                     break
             # texts glued with + are checked piece by piece; a template whose pieces are keys is fine too
             if not ok and has_template(s):
-                pieces = [x.strip(" :·,.") for x in re.split(r"\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_][A-Za-z0-9_.]*", s)]
+                pieces = [x.strip(" :·,.") for x in re.split(r"\$\{(?:[^{}]|\{[^{}]*\})*\}|\$[A-Za-z_][A-Za-z0-9_]*", s)]
                 ok = all((not x) or (not prose(x)) or unescape(x) in d for x in pieces) and any(pieces)
             if not ok:
                 miss.setdefault(s, []).append(f"{f}:{ln}")
