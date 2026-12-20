@@ -30,7 +30,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
-import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 
 /**
@@ -73,8 +72,10 @@ class RuntimeController(
         const val OC_SHA = "8568230ccd847dc93e95b9f6894379077d3e014a16b48040743573e77c23e85f"
         const val OC_BIN = "/usr/local/bin/opencode"
         fun ocUrl(v: String) = "https://github.com/anomalyco/opencode/releases/download/v$v/opencode-linux-arm64.tar.gz"
+        /** Only what the guest needs to run OpenCode and its Git features; optional dev tools are installed on demand. */
+        const val BOOTSTRAP_PKGS = "bash git ca-certificates tar gzip curl zip busybox-static" // i18n-ignore
         /** After apt: drop package archives and indexes, plus npm/bun download caches. */
-        const val APT_CLEAN = "apt-get clean; rm -rf /var/lib/apt/lists/* /root/.npm/_cacache /root/.bun/install/cache"
+        const val APT_CLEAN = "apt-get clean; rm -rf /var/lib/apt/lists/* /root/.npm/_cacache /root/.bun/install/cache" // i18n-ignore
     }
 
     val state = MutableStateFlow<RuntimeState>(
@@ -482,17 +483,10 @@ class RuntimeController(
         p.exitValue()
     }
 
-    /** The small bootstrap from tools/bootstrap.sh: shell, git, Node LTS + npm, archive tools, Lua. */
+    /** The small bootstrap from tools/bootstrap.sh: bash, git for the Git panel and undo, TLS roots, curl, zip, BusyBox, archives. */
     suspend fun installBootstrap(onLine: (String) -> Unit): Int {
-        val tz = TimeZone.getDefault().id
-        val script = "apt-get update && apt-get install -y --no-install-recommends " +
-            "dash git curl ca-certificates lua5.4 busybox-static nodejs npm tar zip gzip && " +
-            "mkdir -p /usr/local/bin && ln -sf /usr/bin/lua5.4 /usr/local/bin/lua && " +
-            // `date` reads /etc/localtime: give the guest the phone's zone.
-            "if [ ! -d /usr/share/zoneinfo ]; then apt-get install -y --no-install-recommends tzdata; fi; " +
-            "if [ -r /usr/share/zoneinfo/$tz ]; then cp /usr/share/zoneinfo/$tz /etc/localtime && echo $tz > /etc/timezone; fi; " +
-            "true"
-        return runGuest(listOf("/bin/bash", "-lc", script), extraEnv = mapOf("TZ" to tz), onLine = onLine)
+        val script = "apt-get update && apt-get install -y --no-install-recommends $BOOTSTRAP_PKGS"
+        return runGuest(listOf("/bin/bash", "-lc", script), onLine = onLine)
     }
 
     /**

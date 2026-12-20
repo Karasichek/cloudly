@@ -7,6 +7,7 @@ import io.github.karasichek.cloudly.data.Skills
 import io.github.karasichek.cloudly.data.redactLogLine
 import io.github.karasichek.cloudly.runtime.BOOTSTRAP_DIRS
 import io.github.karasichek.cloudly.runtime.Downloader
+import io.github.karasichek.cloudly.runtime.RuntimeController
 import io.github.karasichek.cloudly.runtime.Storage
 import io.github.karasichek.cloudly.runtime.StorageUse
 import io.github.karasichek.cloudly.runtime.createGuestDirs
@@ -46,8 +47,21 @@ class RuntimeLayerTest {
             assertEquals(5L, Storage.size(dir))
             assertEquals(0L, Storage.size(File(dir, "missing")))
             assertTrue(Storage.APT_SLIM.contains("Keep-Downloaded-Packages"))
+            assertTrue(Storage.APT_SLIM.contains("Install-Recommends \"false\""))
+            assertTrue(Storage.APT_SLIM.contains("Install-Suggests \"false\""))
             assertTrue(Storage.APT_SLIM.contains("GzipIndexes"))
         }
+    }
+
+    @Test fun bootstrapKeepsOnlyRuntimePackages() {
+        val pkgs = RuntimeController.BOOTSTRAP_PKGS.split(" ")
+        listOf("bash", "git", "ca-certificates", "tar", "gzip", "curl", "zip", "busybox-static").forEach {
+            assertTrue("missing $it", it in pkgs)
+        }
+        listOf("nodejs", "npm", "lua5.4", "tzdata").forEach {
+            assertTrue("unexpected $it", it !in pkgs)
+        }
+        assertTrue(RuntimeController.APT_CLEAN.contains("/var/lib/apt/lists/*"))
     }
 
     @Test fun digestOfDownloadedBytesIsStable() {
