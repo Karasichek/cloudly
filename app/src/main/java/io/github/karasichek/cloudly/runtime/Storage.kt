@@ -23,6 +23,8 @@ object Storage {
     /** apt inside Ubuntu: no .deb kept after installing, package lists stay gzipped (about a fifth of the size). */
     const val APT_SLIM = "APT::Keep-Downloaded-Packages \"false\";\n" +
         "Binary::apt::APT::Keep-Downloaded-Packages \"false\";\n" +
+        "APT::Install-Recommends \"false\";\n" +
+        "APT::Install-Suggests \"false\";\n" +
         "Acquire::GzipIndexes \"true\";\n" +
         "Acquire::CompressionTypes::Order:: \"gz\";\n" +
         "DPkg::Post-Invoke { \"rm -f /var/cache/apt/archives/*.deb /var/cache/apt/archives/partial/*.deb /var/cache/apt/*.bin || true\"; };\n"

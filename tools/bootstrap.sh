@@ -1,14 +1,10 @@
 #!/bin/sh
 # Minimal bootstrap for cloudly's Ubuntu (also works on any Ubuntu 22.04+ / 24.04).
-# Installs: dash, git, curl, lua5.4, busybox (static), Node.js LTS and npm from the
-# distro repo, plus the archive tools (tar, zip, gzip) the agent reaches for first.
-#
-# Node.js: there is no "nodejs-lts" package in Ubuntu — the repo ships the LTS line
-# (18.x on 24.04), which is much lighter than NodeSource's current build and needs no
-# extra repo or PPA.
+# Installs OpenCode's runtime tools: bash, git, TLS roots (ca-certificates), curl, BusyBox,
+# tar, zip and gzip. Node.js, npm and Lua are optional and installed on demand.
 #
 # The guest timezone is set from TZ (the app passes the phone's zone; otherwise
-# /etc/timezone is kept, else UTC), so `date` shows local time.
+# /etc/timezone is kept, else UTC), so `date` shows local time where zoneinfo exists.
 #
 # Afterwards the APT indexes and package archives are removed (they are the biggest
 # part of a fresh Ubuntu), and apt is told not to fetch translations or recommends.
@@ -17,7 +13,7 @@
 #   sh tools/bootstrap.sh
 #   curl -fsSL https://raw.githubusercontent.com/Karasichek/cloudly/main/tools/bootstrap.sh | sh
 #   TZ=Asia/Yekaterinburg sh tools/bootstrap.sh
-#   PKGS="git lua5.4" sh tools/bootstrap.sh      # override the whole list
+#   PKGS="git ripgrep" sh tools/bootstrap.sh      # override the whole list
 set -eu
 
 SUDO=""
@@ -48,18 +44,17 @@ resolve() {
   esac
 }
 
-WANT="${PKGS:-dash git nodejs-lts npm lua54 curl busybox tar zip gzip}"
+WANT="${PKGS:-bash git curl busybox tar zip gzip}"
 
 PKGS=""
 for w in $WANT; do
   PKGS="$PKGS $(resolve "$w")"
 done
-# TLS roots, otherwise git/curl over https fail inside a fresh rootfs.
-PKGS="$PKGS ca-certificates"
-# Some minimal images ship no zoneinfo; `date` needs it for local time.
-if [ ! -d /usr/share/zoneinfo ]; then
-  PKGS="$PKGS tzdata"
-fi
+# TLS roots, otherwise git and curl over https fail inside a fresh rootfs.
+case " $PKGS " in
+  *" ca-certificates "*) ;;
+  *) PKGS="$PKGS ca-certificates" ;;
+esac
 
 # Inside proot apt cannot drop privileges to the _apt user.
 APT="apt-get -o APT::Sandbox::User=root"
@@ -77,18 +72,8 @@ echo "==> apt-get update"
 $SUDO $APT update -qq
 
 echo "==> installing:$PKGS"
-# busybox-static is one self-contained binary; fall back to the normal package if it is unavailable.
-if ! $SUDO $APT install -y --no-install-recommends $PKGS; then
-  echo "!! retrying with the non-static busybox"
-  FALLBACK=""
-  for p in $PKGS; do
-    if [ "$p" = busybox-static ]; then p=busybox; fi
-    FALLBACK="$FALLBACK $p"
-  done
-  $SUDO $APT install -y --no-install-recommends $FALLBACK
-fi
+$SUDO $APT install -y --no-install-recommends $PKGS
 
-# The package only ships lua5.4; people type `lua`.
 if [ -x /usr/bin/lua5.4 ] && ! command -v lua >/dev/null 2>&1; then
   $SUDO mkdir -p /usr/local/bin
   $SUDO ln -sf /usr/bin/lua5.4 /usr/local/bin/lua
@@ -105,13 +90,13 @@ fi
 
 echo "==> installed"
 ver() { dpkg-query -W -f='${Version}' "$1" 2>/dev/null || true; }
-for p in dash git curl lua5.4 nodejs npm tar zip gzip busybox-static busybox; do
+for p in $PKGS; do
   v=$(ver "$p")
-  if [ -n "$v" ]; then printf '  %-14s %s\n' "$p" "$v"; fi
+  if [ -n "$v" ]; then printf '  %-16s %s\n' "$p" "$v"; fi
 done
 
 echo "==> check"
-{ node --version && npm --version && tar --version | head -n 1 && date && lua5.4 -v && busybox | head -n 1; } 2>&1 | sed 's/^/  /' || true
+{ bash --version | head -n 1 && git --version && curl --version | head -n 1 && busybox | head -n 1 && tar --version | head -n 1 && zip -v | head -n 2 && gzip --version | head -n 1 && date; } 2>&1 | sed 's/^/  /' || true
 
 # Reclaim the space APT just used: indexes and archives are the biggest part of a fresh rootfs.
 if [ "${KEEP_APT_LISTS:-0}" != 1 ]; then
