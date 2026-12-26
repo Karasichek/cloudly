@@ -284,6 +284,7 @@ private fun Pong() {
             val lv = when (Graph.prefs.pongLevel) { "easy" -> 0.5f; "hard" -> 1.3f; else -> 1f }
             val maxStep = ((0.7f + rally * 0.03f).coerceAtMost(1.15f) * lv) * dt
             cloud += (target - cloud).coerceIn(-maxStep, maxStep)
+            val prevBy = by
             bx += vx * dt; by += vy * dt
             if (bx < 0) { bx = 0f; vx = -vx }
             if (bx > w - ball) { bx = w - ball; vx = -vx }
@@ -291,17 +292,26 @@ private fun Pong() {
             val cloudBottom = topGap + ch
             val padTop = h - bottomGap
             val padW = w * 0.26f
-            // off the mascot (the bottom of the cloud)
-            if (vy < 0 && by <= cloudBottom && by > cloudBottom - ball * 2 && bx + ball > cloud * w - cw / 2 && bx < cloud * w + cw / 2) {
-                by = cloudBottom; vy = -vy * 1.05f; vx += ((bx + ball / 2) / w - cloud) * w * 2.2f; rally++
-                mood = CloudMood.Happy
+            // off the mascot (the bottom of the cloud). sweep the crossing so a fast ball can't tunnel through
+            if (vy < 0) {
+                val prevTop = prevBy
+                val top = by
+                if (prevTop >= cloudBottom && top <= cloudBottom && bx + ball > cloud * w - cw / 2 && bx < cloud * w + cw / 2) {
+                    by = cloudBottom; vy = -vy * 1.05f; vx += ((bx + ball / 2) / w - cloud) * w * 2.2f; rally++
+                    mood = CloudMood.Happy
+                }
             }
-            // off the player's paddle
-            if (vy > 0 && by + ball >= padTop && by + ball < padTop + padH * 2 && bx + ball > me * w - padW / 2 && bx < me * w + padW / 2) {
-                by = padTop - ball; vy = -vy * 1.06f; vx += ((bx + ball / 2) / w - me) * w * 2.6f; rally++
-                haptic(); mood = CloudMood.Surprised
+            // off the player's paddle. sweep the crossing so a fast ball can't tunnel through
+            if (vy > 0) {
+                val prevBottom = prevBy + ball
+                val bottom = by + ball
+                if (prevBottom <= padTop && bottom >= padTop && bx + ball > me * w - padW / 2 && bx < me * w + padW / 2) {
+                    by = padTop - ball; vy = -vy * 1.06f; vx += ((bx + ball / 2) / w - me) * w * 2.6f; rally++
+                    haptic(); mood = CloudMood.Surprised
+                }
             }
             vx = vx.coerceIn(-w * 1.4f, w * 1.4f)
+            vy = vy.coerceIn(-h * 2.2f, h * 2.2f)
             // point
             if (by > h || by < -ball * 2) {
                 val cloudScored = by > h
