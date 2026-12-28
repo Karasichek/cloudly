@@ -34,7 +34,8 @@ fun WorkDot(working: Boolean, size: Dp = 9.dp, modifier: Modifier = Modifier) {
     val c = Oc.c
     if (!working) return Box(modifier.size(size).clip(CircleShape).background(c.accent))
     val t = rememberInfiniteTransition(label = "work-dot")
-    val a by t.animateFloat(0.18f, 0.85f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
+    val a by if (io.github.karasichek.cloudly.ui.theme.rememberMotionEnabled()) t.animateFloat(0.18f, 0.85f, infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Reverse), label = "breath")
+    else androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0.85f) }
     Box(modifier.size(size).alpha(a).clip(CircleShape).background(c.accent).border(2.dp, c.bg, CircleShape))
 }
 

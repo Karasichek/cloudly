@@ -74,7 +74,8 @@ fun PixelWordmark(modifier: Modifier = Modifier, animate: Boolean = true, eggs: 
     val enter = remember { Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(Unit) { if (animate) enter.animateTo(1f, tween(1100, easing = LinearEasing)) }
     val t = rememberInfiniteTransition(label = "sweep")
-    val sweep by t.animateFloat(-0.25f, 1.25f, infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Restart), label = "x")
+    val sweep by if (io.github.karasichek.cloudly.ui.theme.rememberMotionEnabled()) t.animateFloat(-0.25f, 1.25f, infiniteRepeatable(tween(5200, easing = LinearEasing), RepeatMode.Restart), label = "x")
+    else remember { androidx.compose.runtime.mutableFloatStateOf(-0.25f) }
 
     val dim = c.textDim
     val bright = c.text

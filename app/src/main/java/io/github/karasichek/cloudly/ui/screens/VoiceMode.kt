@@ -258,7 +258,8 @@ private fun RoundBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, fill
 private fun VoiceRing(talk: Talk, level: Float, modifier: Modifier) {
     val c = Oc.c
     val t = rememberInfiniteTransition(label = "ring")
-    val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "ph")
+    val ph by if (io.github.karasichek.cloudly.ui.theme.rememberMotionEnabled()) t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "ph")
+    else remember { mutableFloatStateOf(0f) }
     val lv by animateFloatAsState(level, tween(Mo.TAP, easing = Mo.Out), label = "lv")
     val accent = c.link
     Canvas(modifier) {

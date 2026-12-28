@@ -326,8 +326,10 @@ private fun PanelRow(title: String, sub: String?, selected: Boolean, onClick: ()
 @Composable
 private fun Moon(modifier: Modifier) {
     val c = Oc.c
-    // spins very slowly: one turn every 12 seconds
-    val spin by androidx.compose.animation.core.rememberInfiniteTransition(label = "moon").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(12000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin")
+    val motion = io.github.karasichek.cloudly.ui.theme.rememberMotionEnabled()
+    // spins very slowly: one turn every 12 seconds; a still frame when motion is off
+    val spin by if (motion) androidx.compose.animation.core.rememberInfiniteTransition(label = "moon").animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(tween(12000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin")
+    else androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     Canvas(modifier.graphicsLayer { rotationZ = spin }) {
         val r = size.minDimension / 2
         drawCircle(Color(0xFF3A3A3A), r)
@@ -343,12 +345,13 @@ private fun Moon(modifier: Modifier) {
  */
 @Composable
 private fun Flake(modifier: Modifier) {
-    // a full turn one way, a breath, then a full turn back, easing in and out like a hand turning it
-    val turn by androidx.compose.animation.core.rememberInfiniteTransition(label = "flake").animateFloat(
+    val motion = io.github.karasichek.cloudly.ui.theme.rememberMotionEnabled()
+    // a full turn one way, a breath, then a full turn back, easing in and out like a hand turning it; still when motion is off
+    val turn by if (motion) androidx.compose.animation.core.rememberInfiniteTransition(label = "flake").animateFloat(
         0f, (Math.PI * 2).toFloat(),
         androidx.compose.animation.core.infiniteRepeatable(tween(3600, delayMillis = 700, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse),
         label = "turn",
-    )
+    ) else androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     Canvas(modifier) {
         val r = size.minDimension / 2
         val o = center
