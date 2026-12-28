@@ -83,7 +83,7 @@ object OutFiles {
         // not something for the user: only handouts and what is in the outbox get a card
         listOf(tickRe, lineRe).forEach { re -> re.findAll(text).forEach { m ->
             val p = m.groupValues[1].trimEnd('.', ',', ';', ':')
-            if (p.startsWith("$OUTBOX/") || p.substringAfterLast('/').substringAfterLast('.', "").lowercase() in handout) paths.add(p)
+            if (p.startsWith("$OUTBOX/") || (p.startsWith(io.github.karasichek.cloudly.data.CHAT_DIR + "/") && "/outbox/" in p) || p.substringAfterLast('/').substringAfterLast('.', "").lowercase() in handout) paths.add(p)
         } }
         return paths.mapNotNull { host(it) }.distinctBy { it.path }.take(8)
     }

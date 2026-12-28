@@ -36,7 +36,8 @@ object Attachments {
      * A prompt part for an attachment. Models only take what they can (images, sometimes PDF);
      * the rest (audio, video, archives, any files) goes onto the environment's disk and the agent is told where.
      */
-    fun toParts(ctx: Context, a: Attachment): List<JsonObject> {
+    /** [uploads] is where a file that can't go into the message is saved: the chat's own folder for a regular chat. */
+    fun toParts(ctx: Context, a: Attachment, uploads: String = UPLOADS): List<JsonObject> {
         val m = io.github.karasichek.cloudly.Graph.catalog.model(io.github.karasichek.cloudly.Graph.prefs.providerId, io.github.karasichek.cloudly.Graph.prefs.modelId)
         val images = takesImages(m?.capabilities?.input?.image)
         // an image for a model that can't see it: on this phone it still goes to disk for the agent, but on
@@ -60,7 +61,7 @@ object Attachments {
             if (!isTextLike(a.mime, a.name) || bytes.size > 256_000) throw java.io.IOException("Only images and text files can be sent to a remote device")
             return listOf(synthetic("<attached-file name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\nContents of ${a.name}:\n```\n${String(bytes)}\n```"))
         }
-        val guest = saveUpload(a.name, bytes) ?: return emptyList()
+        val guest = saveUpload(a.name, bytes, uploads) ?: return emptyList()
         return listOf(uploaded(guest, a.name, a.mime, bytes.size))
     }
 
@@ -69,14 +70,14 @@ object Attachments {
             "The user attached the file $name ($mime, ${human(size.toLong())}). It is saved at $guest — open it with your tools when needed.",
     )
 
-    private fun saveUpload(name: String, bytes: ByteArray): String? {
+    private fun saveUpload(name: String, bytes: ByteArray, uploads: String = UPLOADS): String? {
         if (io.github.karasichek.cloudly.Graph.devices.isRemote) return null
-        val dir = io.github.karasichek.cloudly.Graph.paths.host(UPLOADS).apply { mkdirs() }
+        val dir = io.github.karasichek.cloudly.Graph.paths.host(uploads).apply { mkdirs() }
         var f = java.io.File(dir, safeName(name))
         var i = 2
         while (f.exists()) { f = java.io.File(dir, safeName(name).let { n -> n.substringBeforeLast('.', n) + "-$i" + (if ('.' in n) "." + n.substringAfterLast('.') else "") }); i++ }
         f.writeBytes(bytes)
-        return "$UPLOADS/${f.name}"
+        return "$uploads/${f.name}"
     }
 
     private fun prepared(ctx: Context, a: Attachment): Triple<ByteArray, String, String> {

@@ -180,6 +180,25 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
 
     fun forget(id: String) { chats.remove(id) }
 
+    /**
+     * A regular chat's own folder, /root/chats/<id>: its uploads and the files the agent makes for it, so chats
+     * no longer share one uploads and one outbox folder (issue #30). Null for code sessions, which work in
+     * their project, and for a remote computer, whose disk the phone can't arrange.
+     */
+    fun workspace(id: String): String? {
+        if (Graph.devices.isRemote) return null
+        val s = session(id) ?: return null
+        if (!isChat(s)) return null
+        return "$CHAT_DIR/$id".also { Graph.paths.host("$it/outbox").mkdirs() }
+    }
+
+    /** The chat's folder goes with the chat. */
+    private fun dropWorkspace(id: String, dir: String?) {
+        if (Graph.devices.isRemote || dir?.trimEnd('/') != CHAT_DIR || id.isBlank() || '/' in id) return
+        // without following links: an agent may have linked a project folder in there
+        runCatching { deleteTree(Graph.paths.host("$CHAT_DIR/$id")) }
+    }
+
     suspend fun refreshSessions() {
         try {
             // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
@@ -239,6 +258,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     suspend fun dropIncognito(id: String) {
         val dir = session(id)?.directory
         runCatching { api.deleteSession(id, dir) }
+        dropWorkspace(id, dir)
         prefs.incognitoIds = (incognitoSet() - id).joinToString(",")
         chats.remove(id)
         all.update { it - id }
@@ -265,7 +285,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             delay(4200)
             if (undo.value === u) undo.value = null
             if (undone) return@launch
-            ids.forEach { id -> runCatching { api.deleteSession(id, dirs[id]) }; forget(id) }
+            ids.forEach { id -> runCatching { api.deleteSession(id, dirs[id]) }; dropWorkspace(id, dirs[id]); forget(id) }
             leaving -= ids.toSet()
             refreshSessions()
         }
@@ -443,7 +463,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         // fresh memory goes into the instructions before the request (the agent may have changed it in the last reply)
         if (prefs.memoryEnabled && !Graph.devices.isRemote) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Memory.sync() }
         try {
-            val attParts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { atts.flatMap { Attachments.toParts(ctx, it) } }
+            // a regular chat keeps its files in a folder of its own: what was sent in, what the agent made
+            val space = workspace(sessionId)
+            val attParts = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { atts.flatMap { Attachments.toParts(ctx, it, space?.let { "$it/uploads" } ?: Attachments.UPLOADS) } }
             val parts = buildJsonArray {
                 if (text.isNotBlank() || (keepParts.isEmpty() && attParts.isEmpty())) add(buildJsonObject { put("type", "text"); put("text", text) })
                 keepParts.forEach { add(it) }
@@ -468,7 +490,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                     Persona.instruction().takeUnless { Instructions.replacesPersona() },
                     Instructions.block(),
                     io.github.karasichek.cloudly.runtime.Toolbox.instruction(),
-                    team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, WEB_PRIVACY_INSTRUCTION, Plot.INSTRUCTION,
+                    team, anon, memory, mega?.system, space?.let(::workspaceInstruction), PLAN_INSTRUCTION, ASK_INSTRUCTION, WEB_PRIVACY_INSTRUCTION, Plot.INSTRUCTION,
                     io.github.karasichek.cloudly.ui.components.Charts.INSTRUCTION,
                 ).joinToString("\n\n").ifBlank { null },
             )
@@ -688,6 +710,17 @@ internal suspend fun stopTurn(abort: suspend () -> Unit, running: suspend () -> 
         delay(step); waited += step
         if (waited % (step * 10) == 0L) runCatching { abort() }
     }
+}
+
+private fun workspaceInstruction(dir: String) = "This chat has its own folder, $dir: files the user sent are in $dir/uploads. " + // i18n-ignore
+    "Work there (cd $dir first) and save files you make for the user in $dir/outbox, then put their absolute paths in your reply. " + // i18n-ignore
+    "Don't use the shared /root/outbox for this chat." // i18n-ignore
+
+/** Deletes a folder tree, leaving symlinks alone: the chat folder may link a project of the user's. */
+private fun deleteTree(f: java.io.File) {
+    if (runCatching { java.nio.file.Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)) { f.delete(); return }
+    if (f.isDirectory) f.listFiles()?.forEach(::deleteTree)
+    f.delete()
 }
 
 /** Chats kept ready besides the ones in use. */
