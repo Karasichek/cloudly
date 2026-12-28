@@ -71,6 +71,26 @@ class ServerService : Service() {
         return START_STICKY
     }
 
+    private var closing: Job? = null
+
+    /**
+     * Swiped away from the recent apps: the server used to stay until Force Stop and drain the battery (issue #56).
+     * What is running is finished first; twenty quiet seconds, since a cut-off task goes on by itself after a moment.
+     */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        if (!Graph.prefs.stopOnSwipe || closing?.isActive == true) return
+        closing = scope.launch {
+            var quiet = 0
+            while (quiet < 4) {
+                kotlinx.coroutines.delay(5_000)
+                if (Graph.chats.foreground || !Graph.prefs.stopOnSwipe) return@launch
+                quiet = if (Graph.runtime.needed()) 0 else quiet + 1
+            }
+            Graph.runtime.rest()
+        }
+    }
+
     override fun onDestroy() {
         Graph.runtime.requestStop()
         scope.cancel()

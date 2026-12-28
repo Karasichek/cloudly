@@ -2,7 +2,9 @@ package io.github.karasichek.cloudly.runtime
 
 import io.github.karasichek.cloudly.Graph
 import io.github.karasichek.cloudly.data.I18n
+import io.github.karasichek.cloudly.data.Integrations
 import io.github.karasichek.cloudly.data.Limits
+import io.github.karasichek.cloudly.data.Scheduler
 import io.github.karasichek.cloudly.data.Vault
 import android.app.Application
 import android.content.Intent
@@ -293,6 +295,7 @@ class RuntimeController(
             }
             state.value = RuntimeState.Starting
             runCatching { killStray() }
+            freePort()
             val cmd = proot.build(
                 listOf(OC_BIN, "serve", "--hostname", "127.0.0.1", "--port", prefs.serverPort),
                 cwd = "/root/work",
@@ -358,7 +361,8 @@ class RuntimeController(
             } finally {
                 p.destroy()
                 if (p.isAlive) { runCatching { p.waitFor(3, TimeUnit.SECONDS) }; if (p.isAlive) p.destroyForcibly() }
-                process = null
+                // a new run may have started its own by now
+                if (process === p) process = null
                 // Let the reader drain the final lines before cancelling, so limit detection sees the real tail.
                 runCatching { kotlinx.coroutines.withTimeoutOrNull(2_000) { reader.join() } }
                 reader.cancel()
@@ -384,23 +388,30 @@ class RuntimeController(
         state.value = RuntimeState.Stopped
     }
 
+    private val strays by lazy { Strays(android.os.Process.myPid(), android.os.Process.myUid(), app.packageName) }
+
     /**
-     * An `opencode serve` left from an earlier run: proot went away but the server inside it lived on, so the
-     * chats still answered while the app said the server was stopped (and a new one could not take the port).
-     * It runs under our own user, so it is found in /proc by its arguments and killed.
+     * Clears away what an earlier run left (see [Strays]) and waits until it is really gone: a server started a moment
+     * too early found its port still taken.
      */
     private fun killStray() {
-        val me = android.os.Process.myPid()
-        val port = prefs.serverPort
-        File("/proc").listFiles()?.forEach { d ->
-            val pid = d.name.toIntOrNull() ?: return@forEach
-            if (pid == me) return@forEach
-            val args = runCatching { File(d, "cmdline").readText().split('\u0000') }.getOrNull() ?: return@forEach
-            if ("serve" in args && "--hostname" in args && args.windowed(2).any { it[0] == "--port" && it[1] == port }) {
-                logLine("Stopping a server left from before (pid $pid)") // i18n-ignore
-                android.os.Process.sendSignal(pid, 9)
+        repeat(20) { i ->
+            val left = strays.find(prefs.serverPort)
+            if (left.isEmpty()) return
+            left.forEach {
+                if (i == 0) logLine("Stopping what was left from before (pid ${it.pid}, ${it.args[0].substringAfterLast('/')})") // i18n-ignore
+                android.os.Process.sendSignal(it.pid, 9)
             }
+            Thread.sleep(100)
         }
+    }
+
+    /** The port is still taken after the cleanup: some other app has it, so the server moves to the next free one. */
+    private suspend fun freePort() {
+        val want = prefs.serverPort.toIntOrNull() ?: return
+        repeat(10) { if (Strays.free(want)) return; delay(200) }
+        val port = Strays.pick(want)
+        if (port != want) { logLine("Port $want is taken by another app, using $port"); prefs.serverPort = port.toString() } // i18n-ignore
     }
 
     /** CPU ticks the local `opencode serve` process has burned so far. */
@@ -460,6 +471,7 @@ class RuntimeController(
         if (!paths.localSupported || resetting) return
         if (s is RuntimeState.NotInstalled || s is RuntimeState.Installing || s is RuntimeState.InstallFailed) return
         userStopped = false
+        resting = false
         ContextCompat.startForegroundService(app, Intent(app, ServerService::class.java).setAction(ServerService.ACTION_START))
     }
 
@@ -475,6 +487,28 @@ class RuntimeController(
         if (state.value !is RuntimeState.NotInstalled) state.value = RuntimeState.Stopped
         Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (userStopped && process == null) runCatching { killStray() } }
     }
+
+    /** The server went to rest by itself: coming back to the app starts it, whatever "Start with the app" says. */
+    @Volatile var resting = false
+        private set
+
+    /** Something still needs the server with the app closed: work in a chat, a connector, a task by the clock, a command. */
+    fun needed(): Boolean = Graph.chats.statuses.value.isNotEmpty() || Graph.chats.stalled.value.isNotEmpty() || guests.get() > 0 ||
+        Integrations.running.values.any { it.isAlive } ||
+        Scheduler.tasks.value.any { it.enabled }
+
+    /** The app was swiped away and nothing is left to do: the server stops until it is opened again. */
+    fun rest() {
+        logLine("Nothing to do and the app is closed, stopping the server") // i18n-ignore
+        resting = true
+        requestStop()
+        app.stopService(Intent(app, ServerService::class.java))
+        state.value = RuntimeState.Stopped
+        Graph.scope.launch(Dispatchers.IO) { delay(3_000); if (process == null && state.value is RuntimeState.Stopped) runCatching { killStray() } }
+    }
+
+    /** Commands of the app's own running inside Ubuntu (a backup, a download, the Terminal screen). */
+    private val guests = java.util.concurrent.atomic.AtomicInteger()
 
     /** Stop and start again from the app scope: leaving the screen that asked must not cancel the start. */
     fun restartServer() {
@@ -500,8 +534,9 @@ class RuntimeController(
         val pb = ProcessBuilder(proot.build(argv, cwd, extraEnv)).redirectErrorStream(true)
         pb.environment().putAll(proot.env())
         val p = pb.start()
+        guests.incrementAndGet()
         val rd = launch { runCatching { p.inputStream.bufferedReader().forEachLine { onLine(it); logLine(it) } } }
-        val done = try { runInterruptible { p.waitFor(timeoutSec, TimeUnit.SECONDS) } } finally { if (p.isAlive) p.destroyForcibly() }
+        val done = try { runInterruptible { p.waitFor(timeoutSec, TimeUnit.SECONDS) } } finally { guests.decrementAndGet(); if (p.isAlive) p.destroyForcibly() }
         if (!done) { rd.cancel(); return@withContext -1 }
         rd.join()
         p.exitValue()

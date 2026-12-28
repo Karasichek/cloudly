@@ -314,7 +314,7 @@ private fun Shell(rt: RuntimeState) {
     // The server starts by itself when the app opens.
     var autostarted by remember { mutableStateOf(false) }
     LaunchedEffect(rt) {
-        if (!autostarted && rt is RuntimeState.Stopped && Graph.prefs.autoStartServer && !Graph.runtime.userStopped) { autostarted = true; Graph.runtime.startServer() }
+        if (!autostarted && rt is RuntimeState.Stopped && (Graph.prefs.autoStartServer || Graph.runtime.resting) && !Graph.runtime.userStopped) { autostarted = true; Graph.runtime.startServer() }
     }
     LaunchedEffect(rt is RuntimeState.Running) {
         if (rt is RuntimeState.Running) { Graph.catalog.refresh(); Graph.chats.refreshSessions() }

@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Android may have killed the server in the background: start it again unless it was stopped by hand.
         val s = Graph.runtime.state.value
-        if (Graph.prefs.autoStartServer && !Graph.runtime.userStopped && (s is io.github.karasichek.cloudly.runtime.RuntimeState.Crashed || s is io.github.karasichek.cloudly.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
+        if ((Graph.prefs.autoStartServer || Graph.runtime.resting) && !Graph.runtime.userStopped && (s is io.github.karasichek.cloudly.runtime.RuntimeState.Crashed || s is io.github.karasichek.cloudly.runtime.RuntimeState.Stopped)) Graph.runtime.startServer()
         else if (!Graph.devices.isRemote) Graph.runtime.checkNow()
         // back from the background: the model list is asked again, so a server that restarted meanwhile shows its models
         if (s is io.github.karasichek.cloudly.runtime.RuntimeState.Running || Graph.devices.isRemote) Graph.scope.launch { runCatching { Graph.catalog.refresh() } }

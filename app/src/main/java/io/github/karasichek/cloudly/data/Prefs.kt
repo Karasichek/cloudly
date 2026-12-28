@@ -247,6 +247,7 @@ class Prefs(ctx: Context) {
     // Server
     var serverPort by str("server_port", if (io.github.karasichek.cloudly.BuildConfig.DEBUG) "4196" else "4096")
     var keepAwake by bool("keep_awake", true)
+    var stopOnSwipe by bool("stop_on_swipe", true)        // swiped away with nothing running: the server stops
     /** OpenCode's undo history (snapshots of the project before each edit); off saves gigabytes, edits can't be undone then. */
     var undoHistory by bool("undo_history", true)
     /** When dev tools and compilers were last installed or updated: "Update" runs at most once a day. */
