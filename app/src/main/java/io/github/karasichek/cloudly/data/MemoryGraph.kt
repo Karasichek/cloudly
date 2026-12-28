@@ -28,8 +28,10 @@ class MemNode(val id: String, val label: String, val kind: Int, val file: File?)
 }
 
 class MemGraph(val nodes: List<MemNode>, val links: List<Pair<Int, Int>>) {
-    private val near = Array(nodes.size) { mutableListOf<Int>() }.also { a -> links.forEach { (i, j) -> a[i] += j; a[j] += i } }
-    fun neighbours(i: Int): List<Int> = near[i]
+    private val near = Array(nodes.size) { mutableListOf<Int>() }.also { a -> links.forEach { (i, j) ->
+        if (i in nodes.indices && j in nodes.indices) { a[i] += j; a[j] += i }
+    } }
+    fun neighbours(i: Int): List<Int> = near.getOrNull(i).orEmpty()
 
     /** One step of the layout; returns how much it moved, so the loop can rest once it's still. */
     /** 1 = moving freely, 0 = frozen. A drag or a new fact warms it up again. */
