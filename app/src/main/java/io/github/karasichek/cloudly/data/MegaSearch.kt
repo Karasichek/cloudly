@@ -140,6 +140,8 @@ object MegaSearch {
     /** Rules added after the chat's own (the last ones win): the web is open, the rest as the settings say. */
     private fun rules(): List<JsonObject> = buildList {
         add(rule("webfetch", "allow")); add(rule("websearch", "allow"))
+        // the blanket allow above comes after the chat's rules, so the social-page ask is repeated here (before the deny rules)
+        WebPrivacy.askRules().forEach { (permission, pattern) -> add(rule(permission, "ask", pattern)) }
         when (prefs.megaActions) {
             "read" -> { add(rule("bash", "deny")); if (!prefs.megaSaveFile) add(rule("edit", "deny")) }
             "download" -> add(rule("bash", "deny"))

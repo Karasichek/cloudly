@@ -35,6 +35,8 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     val drafts = mutableMapOf<String, String>()
     fun draft(id: String, text: String) { drafts[id] = text }
     val permissions = MutableStateFlow<List<PermissionReq>>(emptyList())
+    /** Social links the user sent in each chat: these the agent may open straight away. */
+    private val sentLinks = HashMap<String, MutableSet<String>>()
     val questions = MutableStateFlow<List<QuestionReq>>(emptyList())
     val loaded = MutableStateFlow(false)
     /** Why sessions are retrying: free-tier limit, provider error and so on. */
@@ -193,7 +195,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                 runCatching { api.statuses(d).forEach { (k, v) -> v.str("type")?.takeIf { it != "idle" }?.let { t -> st[k] = t } } }
             }
             fetching = false
-            val (auto, manual) = perms.partition { autoAllows(it.permission) }
+            val (auto, manual) = perms.partition { autoAllows(it) }
             // the REST snapshots are older than events that arrived while we waited: keep those, merge the rest by id
             permissions.update { cur -> (cur + manual.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
             auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once") } } }
@@ -298,7 +300,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             "permission.asked" -> {
                 val r = parsePermission(p)
                 // the mode already allows this: answer ourselves, don't bother the user (old sessions, agent rules)
-                if (autoAllows(r.permission)) {
+                if (autoAllows(r)) {
                     val dir = e.directory ?: session(r.sessionID)?.directory
                     Graph.scope.launch { runCatching { api.replyPermission(r.id, dir, "once") }.onFailure { permissions.update { l -> l.filterNot { it.id == r.id } + r } } }
                 } else permissions.update { l -> l.filterNot { it.id == r.id } + r }
@@ -340,6 +342,12 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         else -> permission == "todowrite" || permission == "todoread"
     }
 
+    /**
+     * A permission request the app answers by itself: the mode allows it, except social personal pages,
+     * which ask even in "Auto".
+     */
+    fun autoAllows(r: PermissionReq) = autoAllows(r.permission) && !WebPrivacy.blocks(r.patterns, sentLinks[r.sessionID].orEmpty())
+
     /** Permission rules for a session by the selected mode. "Auto" is an explicit "allow all": without it OpenCode asks about bash. */
     fun permissionRules(mode: String = prefs.permissionMode, sessionId: String? = null): JsonArray? {
         val base = when (mode) {
@@ -359,7 +367,9 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         } else emptyList()
         // the agent's plan (the Progress card) and its questions are never asked about, whatever the mode
         val plan = listOf(rule("todowrite", "allow"), rule("todoread", "allow"), rule("question", "allow"))
-        val all = base + plan + mem + team
+        // social personal pages ask even in "Auto"; publications and links the user sent are let through by autoAllows
+        val web = if (mode == "auto") WebPrivacy.askRules().map { (permission, pattern) -> rule(permission, "ask", pattern) } else emptyList()
+        val all = base + plan + mem + team + web
         return if (all.isEmpty()) null else buildJsonArray { all.forEach { add(it) } }
     }
 
@@ -392,6 +402,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         // keep "Restore" until the new message really goes through: a failed send leaves the server reverted
         val wasUndone = Rewind.undone[sessionId] == true
         val typed = text
+        if (!internal) WebPrivacy.userLinks(text).takeIf { it.isNotEmpty() }?.let { sentLinks.getOrPut(sessionId) { mutableSetOf() }.addAll(it) }
         stalled.update { it - sessionId }
         lastError.remove(sessionId)
         // a Mega search: the risk notice on the first one, its instructions and web rules on every message
@@ -444,7 +455,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
                     Persona.instruction().takeUnless { Instructions.replacesPersona() },
                     Instructions.block(),
                     io.github.karasichek.cloudly.runtime.Toolbox.instruction(),
-                    team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, Plot.INSTRUCTION,
+                    team, anon, memory, mega?.system, PLAN_INSTRUCTION, ASK_INSTRUCTION, WEB_PRIVACY_INSTRUCTION, Plot.INSTRUCTION,
                     io.github.karasichek.cloudly.ui.components.Charts.INSTRUCTION,
                 ).joinToString("\n\n").ifBlank { null },
             )
@@ -623,6 +634,13 @@ internal const val ASK_INSTRUCTION = "When the request leaves a real choice open
     "options in the user's language, the one you'd pick first with \"(Recommended)\" after its label; the user can also type " + // i18n-ignore
     "their own answer. Ask everything you need in one go, then carry on. Don't ask about what you can find out yourself, " + // i18n-ignore
     "about small details, or for permission to continue." // i18n-ignore
+
+/** Social networks: ask before someone's personal page; a publication or a link the user sent is fine. */
+internal const val WEB_PRIVACY_INSTRUCTION = "Social networks and messengers (vk.com, vk.ru, x.com, twitter.com, t.me, instagram.com, facebook.com and others): " + // i18n-ignore
+    "never open someone's personal page, profile, channel, chat or feed on your own. You may open a concrete publication " + // i18n-ignore
+    "(a post, video or photo link) and a link the user sent in this chat. If you need a personal page, stop and ask the user " + // i18n-ignore
+    "first with the question tool, saying whose page and why; do not go around this with caches, mirrors, archives, proxies " + // i18n-ignore
+    "or search engines." // i18n-ignore
 
 /** The user sees the todo list as a "Progress" card over their input, so the agent keeps one for real work. */
 internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep a plan with the todowrite tool: write the steps " + // i18n-ignore

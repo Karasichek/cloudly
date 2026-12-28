@@ -83,7 +83,7 @@ object LiveNotify {
             }
             "permission.asked" -> {
                 val req = parsePermission(p)
-                if (!Graph.chats.autoAllows(req.permission) && !Graph.chats.foreground && Graph.prefs.liveNotify) ask(req, e.directory)
+                if (!Graph.chats.autoAllows(req) && !Graph.chats.foreground && Graph.prefs.liveNotify) ask(req, e.directory)
             }
             "permission.replied" -> p.str("requestID")?.let { nm.cancel(askId(it)) }
             "question.asked" -> if (!Graph.chats.foreground && Graph.prefs.liveNotify) question(p)
