@@ -46,7 +46,7 @@ fun PlotBlock(src: String, modifier: Modifier = Modifier) {
     val (y0, y1) = remember(spec) { if (spec.y0 != null && spec.y1 != null) spec.y0 to spec.y1 else Plot.autoY(spec) }
     val measurer = rememberTextMeasurer()
     val colors = listOf(c.accent) + CURVES
-    val labelStyle = TextStyle(color = c.textDim, fontSize = 10.sp)
+    val labelStyle = TextStyle(color = c.textDim, fontSize = 11.sp)
     Column(modifier.fillMaxWidth().widthIn(max = 640.dp).clip(Oc.round(12.dp)).background(c.surface).border(1.dp, c.border, Oc.round(12.dp)).padding(12.dp)) {
         spec.title?.let { Txt(it, Modifier.padding(start = 4.dp, bottom = 6.dp), size = 14.sp, weight = androidx.compose.ui.text.font.FontWeight.Medium, raw = true) }
         Canvas(Modifier.fillMaxWidth().aspectRatio(1.45f)) {
