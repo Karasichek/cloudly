@@ -518,7 +518,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** Undoes the agent's work from [m] on: those messages go and the files it changed come back as they were. */
     suspend fun undoFrom(sessionId: String, m: ChatMessage) {
         val dir = session(sessionId)?.directory
-        runCatching { api.abort(sessionId, dir) }
+        abortAndWait(sessionId, dir)
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
         Rewind.undone[sessionId] = true
@@ -531,9 +531,21 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         chats[sessionId]?.load()
     }
 
+    /** The server refuses to go back while the turn still runs, and it ends a moment after the stop. */
+    private suspend fun abortAndWait(id: String, dir: String?) {
+        // our own stop: neither a failure nor a finished task
+        val now = System.currentTimeMillis()
+        cutForSend[id] = now; stoppedAt[id] = now
+        // the server is asked, not the app's own list: that one may have missed the start of the turn, and going back
+        // while the turn runs deletes the message it is writing to; it then dies on a database error (#48)
+        val quiet = try { stopTurn({ api.abort(id, dir) }, { api.statuses(dir)[id]?.str("type")?.let { it != "idle" } == true }) } finally { stoppedAt.remove(id, now) }
+        if (!quiet) error(I18n.t("The last reply is still stopping. Try again in a moment."))
+        kotlinx.coroutines.withTimeoutOrNull(3_000) { statuses.first { it[id] == null } }
+    }
+
     suspend fun edit(ctx: Context, sessionId: String, m: ChatMessage, text: String, atts: List<Attachment>) {
         val dir = session(sessionId)?.directory
-        runCatching { api.abort(sessionId, dir) }
+        abortAndWait(sessionId, dir)
         api.revert(sessionId, dir, m.id)
         chats[sessionId]?.truncateFrom(m.id)
         val keep = m.parts.filter { it.type == "file" }.map { p ->
@@ -648,6 +660,22 @@ internal const val PLAN_INSTRUCTION = "For a task with three or more steps, keep
     "without stopping to ask for permission, unless you truly need something from the user. Keep exactly one step in_progress " + // i18n-ignore
     "and mark each completed with todowrite as soon as it is done, before moving to the next. Don't talk about the list or " + // i18n-ignore
     "where it is shown. Skip the plan for questions, chat and one-step work." // i18n-ignore
+
+/**
+ * Stops a turn and waits until the server itself says it is over; false when it still runs after [limit] ms.
+ * Asked for once more midway: a stop that comes before the turn got going can pass it by.
+ */
+internal suspend fun stopTurn(abort: suspend () -> Unit, running: suspend () -> Boolean, limit: Long = 20_000, step: Long = 300): Boolean {
+    runCatching { abort() }
+    var waited = 0L
+    while (true) {
+        // no answer is not "over"
+        if (runCatching { running() }.getOrDefault(true).not()) return true
+        if (waited >= limit) return false
+        delay(step); waited += step
+        if (waited % (step * 10) == 0L) runCatching { abort() }
+    }
+}
 
 /** "Now: Sunday, 15 November 2026, 15:42 (Europe/Warsaw)", for the agent. */
 internal fun nowLine(): String {
