@@ -109,7 +109,7 @@ fun ProjectPicker(onDismiss: () -> Unit) {
     val projects = remember(create) { knownProjects() }
     OcSheet(onDismiss, "Project", skipHalf = false) {
         LazyColumn(Modifier.padding(bottom = 24.dp)) {
-            items(projects) { (dir, n) ->
+            items(projects, key = { it.first }) { (dir, n) ->
                 ChoiceRow(dir.removePrefix("/root/").ifBlank { "/" }, Graph.prefs.currentDir == dir, { Graph.prefs.currentDir = dir; onDismiss() }, icon = Ic.Folder, subtitle = "$n sessions")
             }
             item { ChoiceRow("New project…", false, { create = true }, icon = Ic.Plus) }

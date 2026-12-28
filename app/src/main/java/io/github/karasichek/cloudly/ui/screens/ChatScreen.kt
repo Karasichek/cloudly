@@ -686,7 +686,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
         if (list == null) Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) { Spinner(28.dp) }
         else if (list.isEmpty() && touched.isEmpty()) Txt("No file changes in this session yet.", color = c.textDim, modifier = Modifier.padding(24.dp))
         else if (list.isEmpty()) LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(touched) { f ->
+            items(touched, key = { it }) { f ->
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Oc.round(16.dp)).background(c.surface)
                         .clickable { onDismiss(); io.github.karasichek.cloudly.ui.components.FileView.open(io.github.karasichek.cloudly.ui.components.ViewSrc.Remote(f, directory)) }
@@ -698,7 +698,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
             }
         }
         else LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(list) { f ->
+            items(list, key = { it.str("file") ?: it.toString() }) { f ->
                 var open by remember { mutableStateOf(false) }
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {

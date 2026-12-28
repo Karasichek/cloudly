@@ -51,7 +51,7 @@ fun TimelineSheet(chat: Chat, onDismiss: () -> Unit) {
         )
         if (steps.isEmpty()) Txt("Nothing has happened in this chat yet.", Modifier.padding(24.dp), size = 15.sp, color = c.textDim)
         LazyColumn(Modifier.heightIn(max = 620.dp).padding(top = 8.dp, bottom = 24.dp)) {
-            items(steps) { s ->
+            items(steps, key = { "${it.at}|${it.kind}|${it.who}|${it.what}" }) { s ->
                 val dot = when (s.kind) {
                     Timeline.Kind.You -> c.text
                     Timeline.Kind.Reply -> c.accent
