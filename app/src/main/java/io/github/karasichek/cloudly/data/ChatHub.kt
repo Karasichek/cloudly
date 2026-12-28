@@ -81,7 +81,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
         else msg.removePrefix("Error: ").lineSequence().first().trim().take(240) // i18n-ignore
     val toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
-    private val chats = HashMap<String, Chat>()
+    private val chats = LinkedHashMap<String, Chat>()
     /** An "idle" that arrives while REST snapshots are in flight must not come back as busy from them. */
     private var fetching = false
     private val idleDuringFetch = HashSet<String>()
@@ -147,7 +147,11 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
             events.generation.collect { g ->
                 if (g > 0) {
                     refreshSessions()
-                    chats.values.forEach { c -> launch { c.load() } }
+                    // only what is looked at or working: every chat opened since the start was read again after each
+                    // reconnect, which kept a slow phone's server busy, so the stream dropped again (#50)
+                    val (live, idle) = chats.keys.toList().partition { inUse(it) }
+                    idle.forEach { chats.remove(it) }
+                    live.forEach { id -> chats[id]?.let { c -> launch { c.load() } } }
                 }
             }
         }
@@ -161,9 +165,18 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     /** Child sessions of [id]: helpers the main agent started with the task tool. */
     fun children(id: String): List<Session> = all.value.values.filter { it.parentID == id }.sortedBy { it.time.created }
 
-    fun chat(id: String): Chat = chats.getOrPut(id) {
-        Chat(id, api).also { it.directory = session(id)?.directory }
+    fun chat(id: String): Chat {
+        chats[id]?.let { return it }
+        // chats left behind go, the longest-open first: each keeps its pictures, and a day of them ran the app out of
+        // memory (#51). Opening one again reads it from the server, as the first time
+        val extra = chats.keys.filter { !inUse(it) }
+        extra.take((extra.size - KEEP_CHATS + 1).coerceAtLeast(0)).forEach { chats.remove(it) }
+        return Chat(id, api).also { it.directory = session(id)?.directory; chats[id] = it }
     }
+
+    /** On a screen, answering, waiting for you, or being put right by the app: such a chat must keep its messages. */
+    private fun inUse(id: String): Boolean = (viewers[id] ?: 0) > 0 || viewing == id || session(id)?.parentID?.let { p -> p.isNotBlank() && ((viewers[p] ?: 0) > 0 || viewing == p) } == true || statuses.value.containsKey(id) || stalled.value.containsKey(id) ||
+        permissions.value.any { it.sessionID == id } || questions.value.any { it.sessionID == id } || chats[id]?.messages?.any { it.id.startsWith("zzzz-local-") } == true
 
     fun forget(id: String) { chats.remove(id) }
 
@@ -676,6 +689,9 @@ internal suspend fun stopTurn(abort: suspend () -> Unit, running: suspend () -> 
         if (waited % (step * 10) == 0L) runCatching { abort() }
     }
 }
+
+/** Chats kept ready besides the ones in use. */
+private const val KEEP_CHATS = 4
 
 /** "Now: Sunday, 15 November 2026, 15:42 (Europe/Warsaw)", for the agent. */
 internal fun nowLine(): String {
