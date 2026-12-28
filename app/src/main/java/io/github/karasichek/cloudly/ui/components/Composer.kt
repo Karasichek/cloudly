@@ -10,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawBehind
@@ -149,8 +148,9 @@ fun ComposerHost(
     val providers by catalog.providers.collectAsState()
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
-    val imeUp = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    val imeUp = io.github.karasichek.cloudly.ui.theme.rememberImeUp()
     var plusAfterIme by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
 
     // a photo for a model that can't see it is caught here, before the draft goes: the send itself would fail
     fun addAttachment(a: Attachment) {
@@ -185,7 +185,9 @@ fun ComposerHost(
     }
 
     fun openPlus() {
-        keyboard?.hide()
+        // clearFocus stops the input session and that already hides the keyboard (Compose sends hide + restart);
+        // hide() before it was a second hide and the keyboard bounced back up
+        if (!focused) keyboard?.hide()
         focusManager.clearFocus(force = true)
         plusAfterIme = true
     }
@@ -207,7 +209,6 @@ fun ComposerHost(
     fun takeDictation() { val t = dict.finish(); if (t.isNotBlank()) state.text = if (state.text.isBlank()) t else state.text.trimEnd() + " " + t }
     // the model sits in the top bar
     val readyCol: Color? = null
-    var focused by remember { mutableStateOf(false) }
     // cloudly: a hairline that darkens a little while you type, no glow
     // cloudly: the keyboard going away (back, swipe) ends typing, so a short draft folds back into one line
     androidx.compose.runtime.LaunchedEffect(imeUp, plusAfterIme) {

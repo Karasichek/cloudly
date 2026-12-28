@@ -2,7 +2,6 @@ package io.github.karasichek.cloudly.ui.components
 
 import io.github.karasichek.cloudly.ui.theme.Mo
 
-import androidx.compose.foundation.layout.ime
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
@@ -138,12 +137,11 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             }
         }
     }
-    // with the keyboard up the menu must not take focus: a focusable popup closes the keyboard, the + under the
-    // finger drops away and the menu is left hanging where it was. Then Back is caught here instead.
-    val ime = io.github.karasichek.cloudly.ui.theme.rememberImeUp()
-    val keepKeyboard = remember { ime }
-    if (keepKeyboard) androidx.activity.compose.BackHandler { close() }
-    Popup(popupPositionProvider = place, onDismissRequest = close, properties = PopupProperties(focusable = !keepKeyboard, dismissOnClickOutside = true)) {
+    // never focusable: a focusable popup takes window focus from the app, and the system then pulls the keyboard
+    // (it starts to rise, gets cut off and the menu is left hanging); outside taps still dismiss (ACTION_OUTSIDE)
+    // and Back is caught here instead.
+    androidx.activity.compose.BackHandler { close() }
+    Popup(popupPositionProvider = place, onDismissRequest = close, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
         AnimatedVisibility(
             shown,
             enter = fadeIn(tween(Mo.TAP, easing = Mo.Out)) + scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (above) 1f else 0f)),
