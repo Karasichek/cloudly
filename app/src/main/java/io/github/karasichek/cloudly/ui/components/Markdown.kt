@@ -163,9 +163,10 @@ private fun AnnotatedString.Builder.inline(s: String, c: OcColors, mono: FontFam
                 val end = s.indexOf('`', i + 1)
                 if (end > i) {
                     flush()
-                    // drawn as a blue word in a rounded frame by MdText; thin spaces give the frame room
+                    // drawn as a blue word in a rounded frame by MdText; no-break spaces give the frame room without
+                    // letting the padding wrap onto its own line (#59)
                     withStyle(SpanStyle(fontFamily = mono, color = c.accent, fontSize = 0.9f.em())) {
-                        pushStringAnnotation(CODE, ""); append("\u2066\u2009" + s.substring(i + 1, end) + "\u2009\u2069"); pop()
+                        pushStringAnnotation(CODE, ""); append("\u2066\u00A0" + s.substring(i + 1, end) + "\u00A0\u2069"); pop()
                     }
                     i = end + 1; continue
                 }
@@ -244,8 +245,12 @@ private fun MdText(
             for (line in l.getLineForOffset(a.start)..l.getLineForOffset(a.end - 1)) {
                 val s = maxOf(a.start, l.getLineStart(line)); val e = minOf(a.end, l.getLineEnd(line, visibleEnd = true))
                 if (e <= s) continue
+                // a slice that holds only padding (no code characters) would draw a 2px frame: a stray vertical bar (#59)
+                val src = l.layoutInput.text
+                if ((s until e).none { i -> src[i].let { it != '\u00A0' && it != '\u2009' && it != '\u2060' && it != '\u2066' && it != '\u2069' } }) continue
                 val x0 = l.getHorizontalPosition(s, usePrimaryDirection = true)
                 val x1 = if (e >= l.getLineEnd(line, visibleEnd = true)) l.getLineRight(line) else l.getHorizontalPosition(e, usePrimaryDirection = true)
+                if (kotlin.math.abs(x1 - x0) < 2.dp.toPx()) continue
                 val mid = l.getLineBaseline(line) - fontSize.toPx() * 0.33f
                 val tl = androidx.compose.ui.geometry.Offset(minOf(x0, x1), mid - h / 2)
                 val sz = androidx.compose.ui.geometry.Size(kotlin.math.abs(x1 - x0), h)
