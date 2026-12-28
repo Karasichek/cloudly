@@ -93,6 +93,18 @@ object Attachments {
 
     const val UPLOADS = "/root/uploads"
 
+    /**
+     * A file link only this phone can open (content://) must never reach the server: it takes the link in, keeps it in
+     * the chat, and from then on refuses every message there (#54). Such a file goes as a note with its name.
+     */
+    fun sendable(p: JsonObject): JsonObject {
+        fun s(k: String) = (p[k] as? kotlinx.serialization.json.JsonPrimitive)?.content
+        if (s("type") != "file") return p
+        val url = s("url").orEmpty()
+        if (listOf("data:", "http://", "https://", "file://").any { url.startsWith(it, ignoreCase = true) }) return p
+        return synthetic("[The file ${s("filename") ?: "file"} could not be sent with this message.]") // i18n-ignore
+    }
+
     fun synthetic(text: String) = buildJsonObject { put("type", "text"); put("text", text); put("synthetic", true) }
 
     private fun safeName(n: String) = n.replace(Regex("[/\\\\:*?\"<>|]"), "_").ifBlank { "file" }

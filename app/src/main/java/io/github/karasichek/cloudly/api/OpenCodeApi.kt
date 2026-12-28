@@ -235,7 +235,7 @@ class OpenCodeApi(private val prefs: Prefs) {
             if (!agent.isNullOrBlank()) put("agent", agent)
             if (!variant.isNullOrBlank()) put("variant", variant)
             if (!system.isNullOrBlank()) put("system", system)
-            put("parts", parts)
+            put("parts", JsonArray(parts.map { (it as? JsonObject)?.let(io.github.karasichek.cloudly.data.Attachments::sendable) ?: it }))
         }
         call("POST", "/session/$id/prompt_async", dir(directory), body)
     }
