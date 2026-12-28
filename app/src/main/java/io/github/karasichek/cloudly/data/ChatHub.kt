@@ -53,7 +53,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private val continued = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
     /** The provider dropped the reply midway (a reseller's "stream interrupted"), not a failure of the request. */
-    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") } // i18n-ignore
+    fun isCutOff(msg: String) = msg.lowercase().let { it.contains("stream_interrupted") || it.contains("stream interrupted") || it.contains("поток прерван") || it.contains("ending with a model turn") } // i18n-ignore
 
     /**
      * Picks the task up where the cut-off reply stopped, by sending "continue" the way a person would: the steps
