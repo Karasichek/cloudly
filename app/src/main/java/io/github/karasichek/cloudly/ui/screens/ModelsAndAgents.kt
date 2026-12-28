@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -151,7 +152,7 @@ fun AgentsScreen(nav: Nav) {
                         a.name.replaceFirstChar { it.uppercase() }, subtitle = a.description, icon = Ic.Bot,
                         trailing = {
                             if (Graph.prefs.agent == a.name) Chip("Active", color = c.link)
-                            Txt("Edit", Modifier.clip(Oc.pill).clickable { editing = a.name }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
+                            Txt("Edit", Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable { editing = a.name }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
                         },
                         onClick = {
                             Graph.prefs.agent = a.name

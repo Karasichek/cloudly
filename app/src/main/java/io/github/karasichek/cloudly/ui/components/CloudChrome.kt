@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -548,7 +549,7 @@ fun AskIdeas(code: Boolean, onPick: (String) -> Unit) {
     val ideas = remember(code) { (if (code) CODE_IDEAS else CHAT_IDEAS).shuffled().take(3) }
     Column(Modifier.padding(horizontal = 32.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ideas.forEach { t ->
-            Box(Modifier.clip(RoundedCornerShape(16.dp)).background(c.surfaceHigh).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(16.dp)).minimumInteractiveComponentSize().background(c.surfaceHigh).tap(scale = 0.97f) { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Txt(t, size = 15.sp, color = c.textDim, maxLines = 1)
             }
         }

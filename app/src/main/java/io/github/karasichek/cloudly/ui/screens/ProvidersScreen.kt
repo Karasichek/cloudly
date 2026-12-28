@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -98,7 +99,7 @@ fun ProvidersScreen(nav: Nav) {
                         SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { io.github.karasichek.cloudly.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, onClick = { addTo = p.id to p.name.ifBlank { p.id } }, trailing = {
                             if (p.id == "opencode-go") Chip("Go", color = c.bg, bg = c.text)
                             // a quiet text button: the red is saved for the confirmation
-                            Txt("Disconnect", Modifier.clip(Oc.pill).clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
+                            Txt("Disconnect", Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
                         })
                     }
                 }

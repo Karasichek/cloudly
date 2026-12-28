@@ -26,6 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -290,7 +291,7 @@ private fun CardButton(text: String, on: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Box(
         Modifier.clip(shape).then(if (on) Modifier.background(CARD_TEXT) else Modifier.border(1.dp, CARD_LINE, shape))
-            .tap(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
+            .minimumInteractiveComponentSize().tap(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp),
     ) { Txt(text, size = 13.sp, color = if (on) Color(0xFFF3F4F6) else CARD_TEXT, weight = FontWeight.Medium) }
 }
 
