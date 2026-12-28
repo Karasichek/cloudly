@@ -68,7 +68,7 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
     }
 
     private suspend fun stream(onOpen: () -> Unit) {
-        val call = api.streamHttp.newCall(api.request("/global/event").header("Accept", "text/event-stream").build()) // i18n-ignore
+        val call = (if (Graph.devices.isRemote) api.streamHttp else api.localStreamHttp).newCall(api.request("/global/event").header("Accept", "text/event-stream").build()) // i18n-ignore
         val handle = currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
         try {
             call.execute().use { r ->
