@@ -334,11 +334,23 @@ class RuntimeController(
                 // Watchdog: the process is alive but not answering (hung), so restart it instead of waiting forever.
                 val dog = launch {
                     var bad = 0
+                    var busySince = 0L
+                    val since = System.currentTimeMillis()
                     while (isActive && p.isAlive) {
+                        val cpu = cpuTicks()
                         delay(15_000)
                         val ok = runCatching { kotlinx.coroutines.withTimeout(12_000) { localHealthVersion(patient = true) != null } }.getOrDefault(false)
-                        bad = if (ok) 0 else bad + 1
-                        if (bad >= 3) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
+                        // not answering but computing: it is chewing on something big (compacting a long chat, a huge file),
+                        // and a restart would throw that away and start it over; ten minutes of that is a hang after all
+                        val working = !ok && cpuTicks() - cpu > 100
+                        busySince = if (!working) 0L else if (busySince == 0L) System.currentTimeMillis() else busySince
+                        val patience = working && System.currentTimeMillis() - busySince < 600_000
+                        if (patience && bad == 0) logLine("Server is busy, waiting for it") // i18n-ignore
+                        bad = if (ok) 0 else if (patience) maxOf(bad, 1) else bad + 1
+                        // never answered since this start: a weak phone can take minutes over its first request (reading from
+                        // storage, little CPU), and killing it there started the same wait over and over (#43)
+                        val loading = state.value !is RuntimeState.Running && System.currentTimeMillis() - since < 360_000
+                        if (bad >= 4 && !loading) { logLine("Server stopped answering — restarting"); kill(p); break } // i18n-ignore
                     }
                 }
                 runInterruptible { p.waitFor() }
@@ -389,6 +401,18 @@ class RuntimeController(
                 android.os.Process.sendSignal(pid, 9)
             }
         }
+    }
+
+    /** CPU ticks the local `opencode serve` process has burned so far. */
+    private fun cpuTicks(): Long {
+        val port = prefs.serverPort
+        return File("/proc").listFiles()?.sumOf { d ->
+            if (d.name.toIntOrNull() == null) return@sumOf 0L
+            val args = runCatching { File(d, "cmdline").readText().split('\u0000') }.getOrNull() ?: return@sumOf 0L
+            if ("serve" !in args || args.windowed(2).none { it[0] == "--port" && it[1] == port }) return@sumOf 0L
+            // after the name in brackets: state is field 3, utime and stime are 14 and 15
+            runCatching { File(d, "stat").readText().substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() } }.getOrDefault(0L)
+        } ?: 0L
     }
 
     /** A hung proot may ignore the polite signal, and waiting for it would keep the server down for good. */
