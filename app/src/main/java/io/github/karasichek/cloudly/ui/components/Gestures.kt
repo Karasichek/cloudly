@@ -41,7 +41,7 @@ fun Modifier.tap(
         if (pressed) spring(Spring.DampingRatioNoBouncy, Spring.StiffnessHigh) else androidx.compose.animation.core.tween(io.github.karasichek.cloudly.ui.theme.Mo.TAP, easing = io.github.karasichek.cloudly.ui.theme.Mo.Out),
         label = "press",
     )
-    val a by animateFloatAsState(if (pressed && enabled) 0.72f else 1f, androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out), label = "pressAlpha")
+    val a by animateFloatAsState(if (pressed && enabled) 0.9f else 1f, androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out), label = "pressAlpha")
     val haptic = LocalHapticFeedback.current
     this
         .graphicsLayer { scaleX = s; scaleY = s; alpha = a }
