@@ -398,7 +398,7 @@ private fun PanelNavRow(title: String, value: String?, onClick: () -> Unit) {
 private fun PanelDivider() = Box(Modifier.padding(horizontal = 28.dp, vertical = 6.dp).fillMaxWidth().height(1.dp).background(Oc.c.text.copy(alpha = 0.1f)))
 
 @Composable
-fun CloudHero(code: Boolean, typing: Boolean = false) {
+fun CloudHero(code: Boolean, typing: Boolean = false, hint: Boolean = false) {
     val c = Oc.c
     val name = Graph.prefs.userName.trim().substringBefore(' ')
     Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -410,6 +410,11 @@ fun CloudHero(code: Boolean, typing: Boolean = false) {
             hello, raw = true,
             size = 26.sp, weight = FontWeight.Bold, spacing = (-0.3).sp, align = TextAlign.Center, lineHeight = 34.sp,
         )
+        // once: the greeting says nothing about the product, so the first launch adds one line (#52)
+        if (hint) {
+            Spacer(Modifier.height(10.dp))
+            Txt("A coding agent in your pocket: OpenCode runs on the phone or connects to your computer.", Modifier.padding(horizontal = 12.dp), size = 15.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 21.sp)
+        }
         Spacer(Modifier.height(18.dp))
     }
 }

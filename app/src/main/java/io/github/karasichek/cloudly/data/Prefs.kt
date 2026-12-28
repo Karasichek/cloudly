@@ -232,6 +232,7 @@ class Prefs(ctx: Context) {
     var seenVersion by str("seen_version", "")         // the version whose "what's new" was shown
     var onboarded by bool("onboarded", false)          // first launch done
     var welcomeOffered by bool("welcome_offered", false) // a phone without a local server was given the welcome once
+    var welcomeHintShown by bool("welcome_hint_shown", false) // the one-line "what this app is" under the greeting was seen
     var scheduledJson by str("scheduled", "[]")
     var activeDevice by str("active_device", "")
 

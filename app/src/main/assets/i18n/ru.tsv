@@ -175,7 +175,7 @@ Help	Помощь
 Helpers	Помощники
 Helpers at once	Помощников за раз
 Hey, friend.	Привет, друг.
-Hey, listen!	Эй, послушай!
+Hey, listen.	Эй, послушай.
 Hey! Stop it!	Эй! Хватит!
 Hi	Привет
 Hi again!	Снова привет!
@@ -229,7 +229,7 @@ Large	Крупный
 Last 14 days	Последние 14 дней
 Later	Позже
 Launch animation	Анимация запуска
-Let's-a go!	Поехали!
+Let's-a go.	Поехали.
 Let's build something	Давай что-нибудь сделаем
 Let's make it work on yours.	Давай заставим работать и у тебя.
 Let's talk	Давай поговорим
@@ -1270,7 +1270,7 @@ Have you tried turning it off	Пробовал выключить?
 and on again?	и снова включить?
 Do a barrel roll,	Сделай бочку,
 then tell me what to do.	затем скажи, что делать.
-Snake? Snake?!	Змейка? Змейка?!
+Snake? Snake?	Змейка? Змейка?
 Sky's clear, {name}.	Небо ясное, {name}.
 Partly cloudy,	Местами облачно,
 fully ready.	полностью готов.
@@ -1281,7 +1281,6 @@ First rule of cloudly:	Первое правило cloudly:
 you always talk about your task.	ты всегда говоришь о своей задаче.
 Is this the real life?	Это реальная жизнь?
 Is this just a prompt?	Это просто промпт?
-Hi, {name}!	Привет, {name}!
 I came, I saw,	Пришёл, увидел,
 Some are just reading the docs.	Некоторые просто читают документацию.
 Up, up and away,	Вверх, вверх и ввысь,
@@ -1537,6 +1536,7 @@ Android refused to create the file	Android отказал в создании ф
 Answers, progress on the lock screen and Allow / Deny buttons	Ответы, прогресс на экране блокировки и кнопки «Разрешить» / «Запретить»
 Artifacts collects the files OpenCode wrote for you.	Artifacts собирает файлы, которые OpenCode написал для тебя.
 Ask anything	Спроси что угодно
+A coding agent in your pocket: OpenCode runs on the phone or connects to your computer.	Карманный агент: OpenCode работает на телефоне или подключается к компьютеру.
 Attach file	Прикрепить файл
 Attach image	Прикрепить изображение
 Attach photo	Прикрепить фото

@@ -90,7 +90,8 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
     var picker by remember { mutableStateOf(false) }
     var ghost by remember { mutableStateOf(false) }
     var shown by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { shown = true }
+    val greetHint = remember { !Graph.prefs.welcomeHintShown }
+    androidx.compose.runtime.LaunchedEffect(Unit) { shown = true; Graph.prefs.welcomeHintShown = true }
     val activeDevice by Graph.devices.activeId.collectAsState()
     val connected by Graph.events.connected.collectAsState()
     var dirRev by remember { mutableStateOf(0) }
@@ -144,7 +145,7 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
                             Spacer(Modifier.height(10.dp))
                             Txt("Nothing is kept: it stays out of your history and memory, and it's deleted as soon as you leave.", Modifier.padding(horizontal = 40.dp), size = 16.sp, color = c.textDim, align = TextAlign.Center, lineHeight = 23.sp)
                         } else {
-                            io.github.karasichek.cloudly.ui.components.CloudHero(code, typing = state.text.isNotEmpty())
+                            io.github.karasichek.cloudly.ui.components.CloudHero(code, typing = state.text.isNotEmpty(), hint = greetHint)
                             androidx.compose.animation.AnimatedVisibility(state.text.isEmpty(), enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(140)), exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
                                 Column { Spacer(Modifier.height(22.dp)); io.github.karasichek.cloudly.ui.components.AskIdeas(code) { state.text = io.github.karasichek.cloudly.data.I18n.t(it).let { t -> if (it.endsWith(" ")) t + " " else t } } }
                             }
