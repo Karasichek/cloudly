@@ -60,7 +60,7 @@ object Storage {
     }
 
     /** Deletes OpenCode's undo history (its project snapshots). The server must be stopped: it writes there. */
-    fun clearSnapshots(paths: RuntimePaths) { paths.host(SNAPSHOTS).deleteRecursively() }
+    fun clearSnapshots(paths: RuntimePaths) { deleteTree(paths.host(SNAPSHOTS)) }
 
     /**
      * Deletes the previous OpenCode, apt's downloaded packages and lists (the next install fetches them
@@ -75,9 +75,16 @@ object Storage {
         paths.host("/var/lib/apt/lists").listFiles()?.forEach { if (it.isFile && it.name != "lock") it.delete() }
         paths.host("/var/lib/apt/lists/partial").listFiles()?.forEach { it.delete() }
         paths.host("/root/.oc-smoke").deleteRecursively()
-        paths.downloads.listFiles()?.forEach { it.deleteRecursively() }
-        CACHES.forEach { paths.host(it).deleteRecursively() }
-        io.github.karasichek.cloudly.Graph.app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
+        paths.downloads.listFiles()?.forEach(::deleteTree)
+        CACHES.forEach { deleteTree(paths.host(it)) }
+        io.github.karasichek.cloudly.Graph.app.cacheDir.listFiles()?.forEach(::deleteTree)
+    }
+
+    /** Deletes a folder tree, leaving symlinks alone: the rootfs and the chat folders may link the user's files. */
+    fun deleteTree(f: File) {
+        if (runCatching { Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)) { f.delete(); return }
+        if (f.isDirectory) f.listFiles()?.forEach(::deleteTree)
+        f.delete()
     }
 
     /** Bytes under [f] without following links: the rootfs is full of them, and proot's hard links are links too. */

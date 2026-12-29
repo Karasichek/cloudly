@@ -53,6 +53,21 @@ class RuntimeLayerTest {
         }
     }
 
+    @Test fun deleteTreeLeavesLinkedDirsAlone() {
+        withTempDir("oc-delete") { dir ->
+            val keep = File(dir, "keep")
+            assertTrue(keep.mkdirs())
+            File(keep, "data.txt").writeText("x")
+            val chat = File(dir, "chat")
+            assertTrue(File(chat, "uploads").mkdirs())
+            File(chat, "uploads/a.txt").writeText("a")
+            Files.createSymbolicLink(File(chat, "linked").toPath(), keep.toPath())
+            Storage.deleteTree(chat)
+            assertTrue(!chat.exists())
+            assertTrue(File(keep, "data.txt").exists())
+        }
+    }
+
     @Test fun bootstrapKeepsOnlyRuntimePackages() {
         val pkgs = RuntimeController.BOOTSTRAP_PKGS.split(" ")
         listOf("bash", "git", "ca-certificates", "tar", "gzip", "curl", "zip", "busybox-static").forEach {

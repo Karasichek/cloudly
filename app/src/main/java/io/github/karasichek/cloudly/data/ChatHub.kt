@@ -13,6 +13,7 @@ import io.github.karasichek.cloudly.api.obj
 import io.github.karasichek.cloudly.api.parsePermission
 import io.github.karasichek.cloudly.api.parseQuestion
 import io.github.karasichek.cloudly.api.str
+import io.github.karasichek.cloudly.runtime.Storage
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
@@ -196,7 +197,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     private fun dropWorkspace(id: String, dir: String?) {
         if (Graph.devices.isRemote || dir?.trimEnd('/') != CHAT_DIR || id.isBlank() || '/' in id) return
         // without following links: an agent may have linked a project folder in there
-        runCatching { deleteTree(Graph.paths.host("$CHAT_DIR/$id")) }
+        runCatching { Storage.deleteTree(Graph.paths.host("$CHAT_DIR/$id")) }
     }
 
     suspend fun refreshSessions() {
@@ -715,13 +716,6 @@ internal suspend fun stopTurn(abort: suspend () -> Unit, running: suspend () -> 
 private fun workspaceInstruction(dir: String) = "This chat has its own folder, $dir: files the user sent are in $dir/uploads. " + // i18n-ignore
     "Work there (cd $dir first) and save files you make for the user in $dir/outbox, then put their absolute paths in your reply. " + // i18n-ignore
     "Don't use the shared /root/outbox for this chat." // i18n-ignore
-
-/** Deletes a folder tree, leaving symlinks alone: the chat folder may link a project of the user's. */
-private fun deleteTree(f: java.io.File) {
-    if (runCatching { java.nio.file.Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)) { f.delete(); return }
-    if (f.isDirectory) f.listFiles()?.forEach(::deleteTree)
-    f.delete()
-}
 
 /** Chats kept ready besides the ones in use. */
 private const val KEEP_CHATS = 4
