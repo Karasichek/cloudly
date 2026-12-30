@@ -1,5 +1,5 @@
 #!/bin/sh
-# Minimal bootstrap for cloudly's Ubuntu (also works on any Ubuntu 22.04+ / 24.04).
+# Minimal bootstrap for sprout's Ubuntu (also works on any Ubuntu 22.04+ / 24.04).
 # Installs OpenCode's runtime tools: bash, git, TLS roots (ca-certificates), curl, BusyBox,
 # tar, zip and gzip. Node.js, npm and Lua are optional and installed on demand.
 #
@@ -11,7 +11,7 @@
 # Pass KEEP_APT_LISTS=1 to keep the indexes; `cleanup-env` does the same later.
 #
 #   sh tools/bootstrap.sh
-#   curl -fsSL https://raw.githubusercontent.com/Karasichek/cloudly/main/tools/bootstrap.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Karasichek/sprout/main/tools/bootstrap.sh | sh
 #   TZ=Asia/Yekaterinburg sh tools/bootstrap.sh
 #   PKGS="git ripgrep" sh tools/bootstrap.sh      # override the whole list
 set -eu
@@ -66,7 +66,7 @@ printf '%s\n' \
   'APT::Install-Recommends "false";' \
   'APT::Install-Suggests "false";' \
   'APT::Keep-Downloaded-Packages "false";' \
-  | $SUDO tee /etc/apt/apt.conf.d/99cloudly-lean >/dev/null
+  | $SUDO tee /etc/apt/apt.conf.d/99sprout-lean >/dev/null
 
 echo "==> apt-get update"
 $SUDO $APT update -qq

@@ -1,13 +1,13 @@
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img alt="cloudly mobile — OpenCode on Android" src="docs/banner-light.svg" width="100%">
+  <img alt="sprout mobile — OpenCode on Android" src="docs/banner-light.svg" width="100%">
 </picture>
 <h3>Свободный OpenCode-сервер прямо на телефоне.</h3>
 <p>Запускай OpenCode локально на Android (без root и ПК) или подключайся к серверу на компьютере.</p>
 <p>
-<a href="https://github.com/Karasichek/cloudly/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="Latest release" src="docs/badges/release-light.svg" height="32"></picture></a>
-<a href="https://github.com/Karasichek/cloudly/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="Downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
+<a href="https://github.com/Karasichek/sprout/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/release-dark.svg"><img alt="Latest release" src="docs/badges/release-light.svg" height="32"></picture></a>
+<a href="https://github.com/Karasichek/sprout/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/downloads-dark.svg"><img alt="Downloads" src="docs/badges/downloads-light.svg" height="32"></picture></a>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/android-dark.svg"><img alt="Android 8 or newer" src="docs/badges/android-light.svg" height="32"></picture>
 <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/badges/license-dark.svg"><img alt="MIT license" src="docs/badges/license-light.svg" height="32"></picture></a>
 </p>
@@ -18,12 +18,12 @@
 </p>
 </div>
 
-**cloudly** — неофициальный Android-клиент и хост для [OpenCode](https://opencode.ai/). На 64-битном телефоне он поднимает Ubuntu 24.04 в [proot](https://github.com/termux/proot) и запускает `opencode serve` локально. Можно и как удалённый клиент к OpenCode на компьютере.
+**sprout** — неофициальный Android-клиент и хост для [OpenCode](https://opencode.ai/). На 64-битном телефоне он поднимает Ubuntu 24.04 в [proot](https://github.com/termux/proot) и запускает `opencode serve` локально. Можно и как удалённый клиент к OpenCode на компьютере.
 
-> ⚠️ **Release candidate:** проект в активной разработке. Баги и идеи — в [Issues](https://github.com/Karasichek/cloudly/issues).
+> ⚠️ **Release candidate:** проект в активной разработке. Баги и идеи — в [Issues](https://github.com/Karasichek/sprout/issues).
 
 <p align="center">
-  <img src="docs/screenshots/readme-demo.gif" width="340" alt="cloudly — демо: главный экран, ответ с графиком, провайдеры, навыки, локальный сервер">
+  <img src="docs/screenshots/readme-demo.gif" width="340" alt="sprout — демо: главный экран, ответ с графиком, провайдеры, навыки, локальный сервер">
 </p>
 
 ## ✨ Возможности
@@ -35,7 +35,7 @@
 - 🧠 **Память и usage** — память в Markdown, токены/стоимость/лимиты провайдера (где доступно).
 - 🗂️ **Проекты и превью** — организация работы и просмотр локальных файлов проекта.
 - 💾 **Бэкап и перенос** — экспорт чатов, логинов, памяти, навыков, проектов и настроек. Архив держи в секрете.
-- 🎨 **Интерфейс** — темы/looks, включая cloudly-маскота, и подходящая иконка лаунчера.
+- 🎨 **Интерфейс** — темы/looks, включая sprout-маскота, и подходящая иконка лаунчера.
 
 ## 🖼️ Скриншоты
 
@@ -49,9 +49,9 @@
 
 ## 📦 Установка
 
-1. Скачай APK под своё устройство из [GitHub Releases](https://github.com/Karasichek/cloudly/releases). Самые свежие сборки — сверху (RC помечены как pre-release, это нормально и стабильнее всего).
+1. Скачай APK под своё устройство из [GitHub Releases](https://github.com/Karasichek/sprout/releases). Самые свежие сборки — сверху (RC помечены как pre-release, это нормально и стабильнее всего).
 2. Установи APK (разреши установку из источника, если попросит Android).
-3. Открой cloudly и пройди setup. Первый локальный запуск скачает Ubuntu и OpenCode — нужен интернет и свободное место.
+3. Открой sprout и пройди setup. Первый локальный запуск скачает Ubuntu и OpenCode — нужен интернет и свободное место.
 4. Войди в провайдер / настрой модель и начинай чат.
 
 - 📱 **arm64-v8a** — полный локальный runtime (Android 8.0+ / API 26+).
@@ -63,10 +63,10 @@
 2. На ПК запусти:
 
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/Karasichek/cloudly/main/tools/connect-qr.sh | sh
+   curl -fsSL https://raw.githubusercontent.com/Karasichek/sprout/main/tools/connect-qr.sh | sh
    ```
 
-3. В cloudly: **Remote devices → Add device → Scan QR code** и отсканируй QR из терминала.
+3. В sprout: **Remote devices → Add device → Scan QR code** и отсканируй QR из терминала.
 4. Держи скрипт запущенным во время работы; завершение — **Ctrl+C**.
 
 Скрипт поднимает OpenCode в локальной сети и генерирует пароль на сессию. Используй только в доверенной сети; если не подключается — проверь сеть и firewall порта.
@@ -101,4 +101,4 @@ APK: `app/build/outputs/apk/debug/app-debug.apk`. CI гоняет тесты н�
 
 Код приложения — [MIT](LICENSE). Сторонние bundled-компоненты (PRoot GPL-2.0-or-later, talloc LGPL-3.0-or-later, libandroid-shmem BSD-3-Clause, AndroidX/Compose/OkHttp/Coil Apache-2.0, шрифты SIL OFL 1.1, CA bundle MPL-2.0) перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Ubuntu Base 24.04 и OpenCode (MIT) скачиваются в рантайме, не распространяются в APK.
 
-cloudly — неофициальный клиент и не связан с разработчиками OpenCode.
+sprout — неофициальный клиент и не связан с разработчиками OpenCode.

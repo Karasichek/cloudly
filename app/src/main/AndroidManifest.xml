@@ -44,19 +44,19 @@
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|navigation|uiMode|smallestScreenSize|screenLayout|locale|layoutDirection"
             android:windowSoftInputMode="adjustResize">
             <!-- "Share" from any app: text, links, images and files become a task -->
-            <!-- QR code for connecting to a computer: cloudly://connect?n=…&u=…&p=… -->
+            <!-- QR code for connecting to a computer: sprout://connect?n=…&u=…&p=… -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="cloudly" android:host="connect" />
+                <data android:scheme="sprout" android:host="connect" />
             </intent-filter>
-            <intent-filter android:label="@string/ask_cloudly">
+            <intent-filter android:label="@string/ask_sprout">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
             </intent-filter>
-            <intent-filter android:label="@string/ask_cloudly">
+            <intent-filter android:label="@string/ask_sprout">
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
@@ -85,7 +85,7 @@
         <!-- default digital assistant: Android only offers apps with a VoiceInteractionService
              in Settings > Default apps > Digital assistant app; a session opens AssistActivity -->
         <service
-            android:name=".CloudlyVoiceInteractionService"
+            android:name=".SproutVoiceInteractionService"
             android:exported="true"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_VOICE_INTERACTION">
@@ -98,7 +98,7 @@
         </service>
 
         <service
-            android:name=".CloudlySessionService"
+            android:name=".SproutSessionService"
             android:exported="true"
             android:permission="android.permission.BIND_VOICE_INTERACTION" />
 
@@ -108,7 +108,7 @@
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Icons that were taken out (other products' names and marks) keep their aliases with the cloudly icon:
+        <!-- Icons that were taken out (other products' names and marks) keep their aliases with the sprout icon:
              whoever had one picked keeps a working launcher entry after the update. -->
         <activity-alias
             android:name=".IconTerracotta"
@@ -334,7 +334,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- the official icon: the cloudly cloud -->
+        <!-- the official icon: the sprout cloud -->
         <activity-alias
             android:name=".IconLookCloud"
             android:enabled="false"

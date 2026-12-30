@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "cloudly"
+rootProject.name = "sprout"
 include(":app")

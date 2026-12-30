@@ -1,18 +1,18 @@
 # Texts the check skips: never shown to people, or names that stay as they are in every language.
 # One per line: the exact text, re:<regex>, or file:<path under the sources>.
-file:io/github/karasichek/cloudly/ui/components/ProviderIcons.kt
-file:io/github/karasichek/cloudly/data/MegaGeo.kt
-file:io/github/karasichek/cloudly/data/ToolCallFix.kt
-file:io/github/karasichek/cloudly/runtime/ProotCommand.kt
-file:io/github/karasichek/cloudly/runtime/TarExtractor.kt
-file:io/github/karasichek/cloudly/runtime/Dns.kt
-file:io/github/karasichek/cloudly/runtime/RuntimePaths.kt
-file:io/github/karasichek/cloudly/data/Search.kt
-file:io/github/karasichek/cloudly/data/BugReport.kt
-file:io/github/karasichek/cloudly/ui/theme/Theme.kt
+file:io/github/karasichek/sprout/ui/components/ProviderIcons.kt
+file:io/github/karasichek/sprout/data/MegaGeo.kt
+file:io/github/karasichek/sprout/data/ToolCallFix.kt
+file:io/github/karasichek/sprout/runtime/ProotCommand.kt
+file:io/github/karasichek/sprout/runtime/TarExtractor.kt
+file:io/github/karasichek/sprout/runtime/Dns.kt
+file:io/github/karasichek/sprout/runtime/RuntimePaths.kt
+file:io/github/karasichek/sprout/data/Search.kt
+file:io/github/karasichek/sprout/data/BugReport.kt
+file:io/github/karasichek/sprout/ui/theme/Theme.kt
 # tool descriptions and results go to the agent; the titles and first sentences shown in Phone tools are in the
 # dictionaries by hand, so check them there when a tool is added
-file:io/github/karasichek/cloudly/data/PhoneBridge.kt
+file:io/github/karasichek/sprout/data/PhoneBridge.kt
 # names: brands, products, languages in their own language, files
 Ollama
 Copilot
@@ -49,16 +49,16 @@ re:^# Memory index
 tar failed: 
 
 # agent prompt, log lines, internal ids, commands, release version and opencode error keys
-file:io/github/karasichek/cloudly/data/Persona.kt
-file:io/github/karasichek/cloudly/runtime/DotEnv.kt
-file:io/github/karasichek/cloudly/ui/theme/AppIcons.kt
+file:io/github/karasichek/sprout/data/Persona.kt
+file:io/github/karasichek/sprout/runtime/DotEnv.kt
+file:io/github/karasichek/sprout/ui/theme/AppIcons.kt
 Installing tools failed (exit $tools)
 tools: exit $tools
 Attached to the server already running on port ${prefs.serverPort}
 cleanup: exit $rc
-re:^io\.github\.karasichek\.cloudly\.(START|STOP|WAKE)$
-Karasichek/cloudly
-curl -fsSL https://raw.githubusercontent.com/Karasichek/cloudly/main/tools/connect-qr.sh | sh
+re:^io\.github\.karasichek\.sprout\.(START|STOP|WAKE)$
+Karasichek/sprout
+curl -fsSL https://raw.githubusercontent.com/Karasichek/sprout/main/tools/connect-qr.sh | sh
 all fibers interrupted
 fibers interrupted
 $ python app.py

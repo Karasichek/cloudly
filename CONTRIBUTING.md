@@ -1,7 +1,7 @@
-# Как помочь cloudly
+# Как помочь sprout
 
-Спасибо, что заглянули! cloudly — неофициальный Android-клиент и хост для
-[OpenCode](https://opencode.ai/). Баги и идеи — в [Issues](https://github.com/Karasichek/cloudly/issues).
+Спасибо, что заглянули! sprout — неофициальный Android-клиент и хост для
+[OpenCode](https://opencode.ai/). Баги и идеи — в [Issues](https://github.com/Karasichek/sprout/issues).
 
 ## Чем можно помочь
 

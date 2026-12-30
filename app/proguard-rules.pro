@@ -1,4 +1,4 @@
--keepclassmembers class io.github.karasichek.cloudly.** { *; }
+-keepclassmembers class io.github.karasichek.sprout.** { *; }
 -dontwarn okhttp3.internal.platform.**
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**

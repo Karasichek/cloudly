@@ -2,7 +2,7 @@
 5 hours	5 часов
 7 days	7 дней
 About	О приложении
-About cloudly	О cloudly
+About sprout	О sprout
 Access	Доступ
 Account	Аккаунт
 Achievement unlocked:	Достижение получено:
@@ -207,7 +207,7 @@ Interface language	Язык интерфейса
 Interrupted	Прервано
 I promise I'm not a ghost.	Честно, я не привидение.
 I see dead code.	Я вижу мёртвый код.
-It's a-me, cloudly.	Это я, cloudly.
+It's a-me, sprout.	Это я, sprout.
 It's dangerous to code alone.	Кодить в одиночку опасно.
 It's just a refactor.	Это всего лишь рефакторинг.
 It's not a bug, it's a weather event.	Это не баг, это погодное явление.
@@ -280,7 +280,7 @@ Narrow	Узко
 Neutral grey, like the desktop app on this PC	Нейтральный серый, как приложение на этом ПК
 New	Новый
 New chat	Новый чат
-New games with the cloud in Settings → cloudly	Новые игры с облачком в Настройки → cloudly
+New games with the cloud in Settings → sprout	Новые игры с облачком в Настройки → sprout
 New line	Новая строка
 New task	Новая задача
 Next	Далее
@@ -329,7 +329,7 @@ Open in default browser	Открыть в браузере по умолчани
 Open links in built-in browser	Открывать ссылки во встроенном браузере
 Open links in the built-in browser	Открывать ссылки во встроенном браузере
 Opens Changes when a session edits files.	Открывает «Изменения», когда сессия правит файлы.
-Opens cloudly when you log in.	Открывает cloudly при входе в систему.
+Opens sprout when you log in.	Открывает sprout при входе в систему.
 Open the folder	Открыть папку
 Outfit	Наряд
 Outfits	Наряды
@@ -474,7 +474,7 @@ Tests: let's find out.	Тесты: сейчас узнаем.
 Text size	Размер текста
 That's nice.	Приятно.
 That tickles!	Щекотно!
-The assistant is cloudly	Ассистент — cloudly
+The assistant is sprout	Ассистент — sprout
 The cloud is fine.	С облачком всё в порядке.
 The cloud is just someone else's phone.	Облако это просто чужой телефон.
 The floor is lava.	Пол это лава.
@@ -535,8 +535,8 @@ What are we building today?	Что строим сегодня?
 What are we making?	Что делаем?
 What it remembers	Что помнит
 What shall we write today?	Что напишем сегодня?
-What should cloudly call you?	Как cloudly к вам обращаться?
-What should cloudly know about you?	Что cloudly стоит знать о вас?
+What should sprout call you?	Как sprout к вам обращаться?
+What should sprout know about you?	Что sprout стоит знать о вас?
 What's new	Что нового
 What's the case?	Что случилось?
 What's the plan?	Какой план?
@@ -561,7 +561,7 @@ Writing	Пишет
 Yes, delete all notes	Да, удалить все заметки
 You	Вы
 You came to visit!	Ты пришёл в гости!
-Your cloudly	Ваш cloudly
+Your sprout	Ваш sprout
 your computer	ваш компьютер
 You're up to date	У вас последняя версия
 Your name	Ваше имя
@@ -594,7 +594,7 @@ Go back to the previous version	Вернуть прошлую версию
 Go back	Вернуть
 No previous version yet	Прошлой версии пока нет
 the models did not load	модели не загрузились
-the cloudly plugin did not load	плагин cloudly не загрузился
+the sprout plugin did not load	плагин sprout не загрузился
 no opencode binary in the archive	в архиве нет opencode
 it did not start	она не запустилась
 Remember this?	Запомнить это?
@@ -743,15 +743,15 @@ Theme copied	Тема скопирована
 Paste	Вставить
 Reflect	Итоги
 No chats in this time yet. Come back after a few.	За это время чатов ещё нет. Загляните, когда наберётся несколько.
-Your time with cloudly	Ваше время с cloudly
+Your time with sprout	Ваше время с sprout
 Most active day	Самый активный день
 Peak hour	Пиковый час
-Days with cloudly	Дней с cloudly
+Days with sprout	Дней с sprout
 Longest streak	Самая длинная серия
 Chats per day	Чатов в день
 What about	О чём
 Folders	Папки
-cloudly can put this into words: it starts a chat with these numbers and your chat names.	cloudly может описать это словами: откроется чат с этими цифрами и названиями ваших чатов.
+sprout can put this into words: it starts a chat with these numbers and your chat names.	sprout может описать это словами: откроется чат с этими цифрами и названиями ваших чатов.
 Write my summary	Подвести итоги
 Starting…	Запускаю…
 Couldn't start the chat	Не удалось начать чат
@@ -937,7 +937,7 @@ Global rules (opencode.json)	Общие правила (opencode.json)
 Google doesn't allow signing in inside apps, so this one takes a short detour.	Google не разрешает вход внутри приложений, поэтому здесь небольшой обход.
 Got a computer?	Есть компьютер?
 Haptic feedback	Тактильный отклик
-Hi! I'm cloudly.	Привет! Я cloudly.
+Hi! I'm sprout.	Привет! Я sprout.
 Higher effort means more thorough responses, but takes longer and uses your limits faster.	Больше усилий: ответы подробнее, но дольше и быстрее тратятся лимиты.
 I already have an API key	У меня уже есть API-ключ
 I don't work alone.	Я не работаю в одиночку.
@@ -1079,7 +1079,7 @@ beta	бета
 or paste the key here	или вставь ключ сюда
 A long web search: the model opens site after site until it has an answer or reaches your limits. The chat shows the planet and a card for each page, and you can steer it while it works. Beta.	Долгий веб-поиск: модель открывает сайт за сайтом, пока не найдёт ответ или не достигнет твоих лимитов. В чате видно планету и карточка для каждой страницы, и ты можешь управлять процессом. Бета.
 Android 12+ may kill background child processes. If the server dies when the screen is off, run once from a computer:\n	Android 12+ может убивать фоновые дочерние процессы. Если сервер умирает при выключенном экране, запустите один раз с компьютера:\n
-Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask cloudly to "make a Telegram bot integration" and it appears here.	Боты и мосты: бот в Telegram или Discord, который отвечает твоим агентом, вебхук, что угодно. Их чаты видны в списке чатов с историей. Попроси cloudly «сделай интеграцию с ботом Telegram», и она появится здесь.
+Bots and bridges: a Telegram or Discord bot that answers with your agent, a webhook, anything. Their chats show in the chat list with the history. Ask sprout to "make a Telegram bot integration" and it appears here.	Боты и мосты: бот в Telegram или Discord, который отвечает твоим агентом, вебхук, что угодно. Их чаты видны в списке чатов с историей. Попроси sprout «сделай интеграцию с ботом Telegram», и она появится здесь.
 Chats, memory, skills and settings from the file replace the ones here. The app restarts when it is done.	Чаты, память, навыки и настройки из файла заменяют текущие. После завершения приложение перезапустится.
 Everything OpenCode supports in opencode.json: models, agents, MCP, permissions, formatters, instructions, keybinds. Changes are merged and applied at once.	Всё, что OpenCode понимает в opencode.json: модели, агенты, MCP, разрешения, форматтеры, инструкции, горячие клавиши. Изменения сливаются с текущими и применяются сразу.
 Finish in your browser	Заверши в браузере
@@ -1277,7 +1277,7 @@ fully ready.	полностью готов.
 Unless you want a waterfall chart.	Разве что тебе нужен каскадный график.
 Somewhere over the rainbow,	Где-то над радугой,
 a build turned green.	сборка стала зелёной.
-First rule of cloudly:	Первое правило cloudly:
+First rule of sprout:	Первое правило sprout:
 you always talk about your task.	ты всегда говоришь о своей задаче.
 Is this the real life?	Это реальная жизнь?
 Is this just a prompt?	Это просто промпт?
@@ -1324,14 +1324,14 @@ Brainstorm a few ideas	Придумать несколько идей
 Code a small script	Написать небольшой скрипт
   •  Remote control	  •  Удалённое управление
 Almost there. It opens as soon as setup finishes.	Почти готово: приложение откроется, как только завершится настройка.
-Android counts each app's data under Usage access. Allow it for cloudly, then come back here.	Android считает трафик каждого приложения через доступ к использованию. Разреши его для cloudly и вернись сюда.
+Android counts each app's data under Usage access. Allow it for sprout, then come back here.	Android считает трафик каждого приложения через доступ к использованию. Разреши его для sprout и вернись сюда.
 ChatGPT: open your GPT → Edit → Configure and copy Instructions. Claude: copy a project's instructions. They become a skill you can call with /name.	ChatGPT: открой свой GPT → Изменить → Настроить и скопируй инструкции. Claude: скопируй инструкции проекта. Они становятся навыком, который можно вызвать через /name.
 Come on in —\nwelcome to my dev environment!	Заходи —\nдобро пожаловать в мою среду разработки!
 Connecting…	Подключаюсь…
 Control OpenCode that runs on your computer. On it, run this — it starts OpenCode and shows a QR code:	Управляй OpenCode, который работает на твоём компьютере. На нём выполни это: запустится OpenCode и покажет QR-код:
 Editing message — session rewinds to it	Редактирование сообщения: сессия отматывается к нему
 Free models share one daily limit per network. Connect more providers in Settings → Providers.	Бесплатные модели делят один дневной лимит на сеть. Подключи больше провайдеров в Настройки → Провайдеры.
-From Android's own per-app counters. The local OpenCode server runs as cloudly, so its traffic is included.	Из счётчиков Android по приложениям. Локальный сервер OpenCode работает как cloudly, поэтому его трафик тоже учтён.
+From Android's own per-app counters. The local OpenCode server runs as sprout, so its traffic is included.	Из счётчиков Android по приложениям. Локальный сервер OpenCode работает как sprout, поэтому его трафик тоже учтён.
 Looking for the first pages…	Ищем первые страницы…
 No connected providers yet. Connect one in Settings → Providers.	Пока нет подключённых провайдеров. Подключи в Настройках → Провайдеры.
 No messages here yet…	Здесь пока нет сообщений…
@@ -1341,7 +1341,7 @@ Open GitHub	Открыть GitHub
 OpenCode on this phone	OpenCode на этом телефоне
 Opening the installer…	Открываем установщик…
 Opening…	Открываю…
-Play with cloudly while you wait ›	Поиграй с cloudly, пока ждёшь ›
+Play with sprout while you wait ›	Поиграй с sprout, пока ждёшь ›
 Restored. Restarting…	Восстановлено. Перезапуск…
 Saved as global AGENTS.md — applies to every project.	Сохранено как общий AGENTS.md, действует во всех проектах.
 Sign in once. Then OpenCode can clone your repositories, edit them, commit, push and open pull requests — as you, with no co-authors.	Войди один раз. Потом OpenCode сможет клонировать твои репозитории, редактировать их, коммитить, пушить и открывать pull requests: как ты, без соавторов.
@@ -1506,8 +1506,8 @@ Replies without sections	Ответы без разделов
 Split replies into sections	Делить ответы на разделы
 Drawing a chart…	Рисую график…
 Drawing a picture…	Рисую картинку…
-cloudly has a new look	У cloudly новый вид
-cloudly is updated	cloudly обновился
+sprout has a new look	У sprout новый вид
+sprout is updated	sprout обновился
 Calm paper colors, bigger menus, smoother chat. Made in the almost style.	Спокойные бумажные цвета, крупнее меню, плавнее чат. В стиле almost.
 Here is what changed in this version.	Вот что изменилось в этой версии.
 Got it	Понятно
@@ -1696,7 +1696,7 @@ Switch permission	Переключить разрешение
 Tap me, hold me, pet me. Waiting for a task? Visit my room — I'm undefeated at ping-pong. Mostly.	Нажми на меня, удерживай, погладь. Ждёшь задачу? Загляни в мою комнату: я непобедим в пинг-понге. В основном.
 Team · 2 working	Команда · 2 в работе
 That didn't work	Не сработало
-That's not a cloudly connection code	Это не код подключения cloudly
+That's not a sprout connection code	Это не код подключения sprout
 The app speaks Russian and English: pick it in Settings → Language	Приложение говорит по-русски и по-английски: выбери язык в Настройки → Язык
 The archive is too big	Архив слишком большой
 The cloud that greets you	Облако, которое тебя встречает
@@ -1743,7 +1743,7 @@ api key	ключ API
 browsing the web	просмотр сайтов
 by almost	почти на
 can make mistakes. Check important changes.	может ошибаться. Проверяй важные изменения.
-cloudly classic	cloudly classic
+sprout classic	sprout classic
 code omitted.	код опущен.
 d MMM	d MMM
 didn't accept the sign-in	не принял вход
@@ -1842,13 +1842,13 @@ OpenCode keeps trying by itself. Stop it to send your next message with another 
 GitHub limits how often a network can check. Try again in an hour.	GitHub ограничивает, как часто одна сеть может проверять. Попробуй через час.
 GitHub is having trouble right now. Try again later.	У GitHub сейчас проблемы. Попробуй позже.
 No connection to GitHub. Check the internet and try again.	Нет связи с GitHub. Проверь интернет и попробуй снова.
-cloudly on the web	cloudly в интернете
+sprout on the web	sprout в интернете
 Made by Karasichek	Сделано Karasichek
 Other apps from the same hands	Другие приложения тех же рук
 Telegram channel	Telegram-канал
 News, test builds and the chat	Новости, тестовые сборки и чат
 Support the project	Поддержать проект
-Help keep cloudly going	Помоги cloudly развиваться
+Help keep sprout going	Помоги sprout развиваться
 BredniTM: news and test builds	BredniTM: новости и тестовые сборки
 Hide	Скрыть
 Send again	Отправить ещё раз
@@ -1900,7 +1900,7 @@ Model per chat	Своя модель в каждом чате
 Each chat keeps the model you picked in it	Чат помнит модель, выбранную в нём
 The phone couldn't look up the provider's address. Check the internet, or turn off the VPN or Private DNS for a moment.	Телефон не смог узнать адрес провайдера. Проверь интернет или ненадолго выключи VPN или частный DNS.
 No connection to the provider	Нет связи с провайдером
-OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add cloudly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь cloudly в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+OpenCode's server caps the built-in free models, and waiting doesn't always help. Another free model or your own provider goes on right away. A VPN shares its address with other people, and the cap counts all of them. Add sprout to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	Сервер OpenCode ограничивает встроенные бесплатные модели, и ожидание помогает не всегда. Другая бесплатная модель или свой провайдер продолжат сразу. VPN делит свой адрес с другими людьми, и лимит считает всех вместе. Добавь sprout в исключения VPN (раздельное туннелирование): бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
 VPN settings	Настройки VPN
 The provider cut the reply off midway	Провайдер оборвал ответ на середине
 This is on the provider's side. It may have charged for the part it sent, so check your balance there before trying again, or pick another model.	Это на стороне провайдера. Он мог списать деньги за уже отправленную часть, так что перед повтором проверь баланс у него или выбери другую модель.
@@ -1975,9 +1975,9 @@ Read:	Прочитал:
 1 hour	1 час
 2 hours	2 часа
 "Mode" follows the chat's permission mode.	«Режим» следует режиму разрешений чата.
-Reply to cloudly…	Ответить cloudly…
+Reply to sprout…	Ответить sprout…
 Reply to OpenCode…	Ответить OpenCode…
-A VPN shares its address with other people, and the cap counts all of them. Add cloudly to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь cloudly в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
+A VPN shares its address with other people, and the cap counts all of them. Add sprout to your VPN's exceptions (split tunneling) and the free models go out from your own address while the VPN stays on.	VPN делит адрес с другими людьми, и лимит считает всех вместе. Добавь sprout в исключения VPN (раздельное туннелирование), и бесплатные модели пойдут с твоего адреса, а VPN останется включённым.
 Remote control	Удалённое управление
 Address, e.g. 192.168.0.5:4096	Адрес, например 192.168.0.5:4096
 Runs:	Запускает:
@@ -1997,9 +1997,9 @@ Read	Прочитал
 Searched	Искал
 Opened	Открыл
 Helper:	Помощник:
-cloudly · winter	cloudly · зима
-cloudly · winter light	cloudly · зима, светлая
-cloudly · light	cloudly · светлая
+sprout · winter	sprout · зима
+sprout · winter light	sprout · зима, светлая
+sprout · light	sprout · светлая
 Reminder	Напоминание
 Notification	Уведомление
 Show a notification on the phone right now	Показать уведомление на телефоне прямо сейчас
@@ -2022,7 +2022,7 @@ Battery, charging, network, local time and free storage of the phone	Батар�
 404:	404:
 Houston,	Хьюстон,
 You?	А ты?
-cloudly.	cloudly.
+sprout.	sprout.
 like 127.0.0.1.	как 127.0.0.1.
 {name}. Where to?	{name}. Куда летим?
 The agent runs in a Linux container (Ubuntu via proot) right on your device, no computer needed. Setup downloads about 110 MB once.	Агент работает в Linux-контейнере (Ubuntu через proot) прямо на устройстве, компьютер не нужен. Настройка один раз скачивает около 110 МБ.
@@ -2100,8 +2100,8 @@ AI model	Модель ИИ
 Thinks longer, talks better	Думает дольше, болтает лучше
 Difficulty	Сложность
 Your color	Ваш цвет
-cloudly comments on your moves. You can turn it off during the game too.	cloudly комментирует ваши ходы. Выключить можно и во время партии.
-Play against cloudly or an AI model	Против cloudly или модели ИИ
+sprout comments on your moves. You can turn it off during the game too.	sprout комментирует ваши ходы. Выключить можно и во время партии.
+Play against sprout or an AI model	Против sprout или модели ИИ
 Rally the ball against the cloud	Отбивай мяч против облачка
 times petted	раз погладили
 best ping-pong rally	рекорд в пинг-понге
@@ -2125,8 +2125,8 @@ Dictation needs the internet right now	Диктовке сейчас нужен 
 Dictation in this language isn't available on this phone	Диктовка на этом языке недоступна на этом телефоне
 Dictation stopped. Try again	Диктовка остановилась. Попробуй ещё раз
 No integrations yet	Интеграций пока нет
-Ask cloudly in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси cloudly в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
-Ask cloudly in a chat to make one.	Попроси cloudly в чате сделать её.
+Ask sprout in a chat to make one. They live in ~/.config/opencode/integrations inside the environment.	Попроси sprout в чате сделать её. Они лежат в ~/.config/opencode/integrations внутри окружения.
+Ask sprout in a chat to make one.	Попроси sprout в чате сделать её.
 Where they live	Где они лежат
 Connectors give the agent extra tools: databases, browsers, docs.	Коннекторы дают агенту дополнительные инструменты: базы данных, браузеры, документацию.
 No chat, project or memory has these words.	Ни в чатах, ни в проектах, ни в памяти нет этих слов.
@@ -2146,7 +2146,7 @@ Side menu and layout	Боковое меню и раскладка
 Sections, tabs, chat groups, the + menu	Разделы, вкладки, группы чатов, меню +
 Snow, frost and the New Year, 1 December to 15 January	Снег, иней и Новый год, с 1 декабря по 15 января
 How the cloud reacts, outfits	Как реагирует облачко, наряды
-Your year with cloudly	Ваш год с cloudly
+Your year with sprout	Ваш год с sprout
 Days, hours and what you talked about	Дни, часы и о чём вы говорили
 Winter icons in the app	Зимние значки в приложении
 Snowflakes, fir trees and a jingle bell in place of the usual icons inside the app	Снежинки, ёлки и колокольчик вместо обычных значков внутри приложения
@@ -2157,7 +2157,7 @@ How the cloud reacts, outfits, the mini game	Как реагирует обла�
 Bots in messengers	Боты в мессенджерах
 Hard	Сложно
 Get started	Начать
-Hi, I'm cloudly	Привет, я cloudly
+Hi, I'm sprout	Привет, я sprout
 An agent that writes and runs code, right on this phone.	Агент, который пишет и запускает код прямо на этом телефоне.
 An agent that writes and runs code, right on this computer.	Агент, который пишет и запускает код прямо на этом компьютере.
 Code, files and a terminal	Код, файлы и терминал
@@ -2212,11 +2212,11 @@ Undo history (snapshots)	История для отмены (снимки)
 Reinstall OpenCode?	Переустановить OpenCode?
 Reinstall	Переустановить
 OpenCode is downloaded again and replaces the damaged one. Ubuntu, your chats, projects and sign-ins are not touched.	OpenCode скачается заново и заменит повреждённый. Ubuntu, твои чаты, проекты и входы не трогаются.
-Make cloudly your assistant?	Сделать cloudly вашим ассистентом?
-cloudly can answer the Assist gesture instead of the system assistant. Android opens its own screen where you pick cloudly — nothing changes until you tap it there.	cloudly может отвечать на жест ассистента вместо системного. Android откроет свой экран, где нужно выбрать cloudly — ничего не изменится, пока вы не нажмёте там cloudly.
+Make sprout your assistant?	Сделать sprout вашим ассистентом?
+sprout can answer the Assist gesture instead of the system assistant. Android opens its own screen where you pick sprout — nothing changes until you tap it there.	sprout может отвечать на жест ассистента вместо системного. Android откроет свой экран, где нужно выбрать sprout — ничего не изменится, пока вы не нажмёте там sprout.
 Open settings	Открыть настройки
 Default digital assistant	Цифровой ассистент по умолчанию
-Tap to pick cloudly in Android settings	Нажмите, чтобы выбрать cloudly в настройках Android
+Tap to pick sprout in Android settings	Нажмите, чтобы выбрать sprout в настройках Android
 Application	Приложение
 Community and links	Сообщество и ссылки
 Updates	Обновления
@@ -2228,9 +2228,9 @@ Colors follow the wallpaper; an accent can override	Цвета подстраи�
 Custom	Свой
 Wallpaper	Обои
 Run one command on it and scan the QR code in Remote devices — then I work there too, right from this phone.	Выполни на нём одну команду и отсканируй QR-код в «Удалённых устройствах» — и я буду работать и там, прямо с этого телефона.
-cloudly on the home screen	cloudly на главном экране
+sprout on the home screen	sprout на главном экране
 Not now	Не сейчас
-cloudly takes	cloudly занимает
+sprout takes	sprout занимает
 Freed	Освобождено
 Most of it can go without touching your chats, projects or settings:	Большую часть можно удалить, не трогая чаты, проекты и настройки:
 Download caches	Кэш загрузок
@@ -2250,7 +2250,7 @@ Expressive motion: springs instead of fixed durations, the send circle morphs in
 The clouds drift slowly in a random direction	Облака медленно плывут в случайную сторону
 Undone, the file is back as it was	Отменено, файл вернулся как был
 Control OpenCode that runs on your computer. On it, run this to start OpenCode and show a QR code:	Управляй OpenCode, который работает на твоём компьютере. Запусти на нём эту команду, чтобы открыть OpenCode и показать QR-код:
-Point the camera at the cloudly QR code	Наведи камеру на QR-код cloudly
+Point the camera at the sprout QR code	Наведи камеру на QR-код sprout
 Your own model IDs, separated by commas	Свои ID моделей через запятую
 e.g. llama3.1:8b, gpt-4.1-mini	напр. llama3.1:8b, gpt-4.1-mini
 Couldn't save the provider	Не получилось сохранить провайдера
@@ -2302,7 +2302,7 @@ Mega search	Mega-поиск
 Set	Набор
 Use custom instructions	Использовать свои инструкции
 Sent to the model with every message, in every chat	Отправляется модели с каждым сообщением, в каждом чате
-Instead of cloudly's character	Вместо характера cloudly
+Instead of sprout's character	Вместо характера sprout
 Only your set goes to the model, without the cloud's own personality	Модели уходит только твой набор, без собственной личности облака
 You decide what goes here and you are responsible for it. The model and its provider still decide what they answer.	Ты решаешь, что здесь будет, и за это отвечаешь. Модель и её провайдер всё равно решают, что ответить.
 Sets	Наборы
@@ -2323,14 +2323,14 @@ Off: Google Sans Flex and Onest only	Выкл.: только Google Sans Flex и
 On: symbols missing from Google Sans Flex	Вкл.: символы, которых нет в Google Sans Flex
 Downloading…	Скачиваю…
 I agree	Согласен
-Gilroy is ready. Restart cloudly to use it.	Gilroy готов. Перезапусти cloudly, чтобы использовать его.
+Gilroy is ready. Restart sprout to use it.	Gilroy готов. Перезапусти sprout, чтобы использовать его.
 Gilroy is used only for symbols Google Sans Flex does not have. It is downloaded from tinkov.info and licensed to you by Radomir Tinkov: personal and commercial use, no redistribution, no modification. The full EULA is in the downloaded archive.	Gilroy используется только для символов, которых нет в Google Sans Flex. Он скачивается с tinkov.info и лицензирован тебе Радомиром Тинковым: личное и коммерческое использование, без распространения и изменения. Полный текст лицензии — в скачанном архиве.
 OpenCode's own helper: the main agent sends it to search the code and read files, then it reports back	Свой помощник OpenCode: главный агент отправляет его искать по коду и читать файлы, а потом он отчитывается
 OpenCode's own helper: the main agent hands it a part of the task	Свой помощник OpenCode: главный агент даёт ему часть задачи
 A helper from your team	Помощник из твоей команды
 A helper the main agent started for part of the task	Помощник, которого главный агент запустил для части задачи
 Not reachable — is it on, on the same network, and is `opencode serve` running?	Не удаётся связаться: он включён, в той же сети и запущен ли `opencode serve`?
-Ask cloudly…	Спроси cloudly…
+Ask sprout…	Спроси sprout…
 My instructions	Мои инструкции
 Interrupted:	Прервано:
 Subtask:	Подзадача:

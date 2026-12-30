@@ -90,7 +90,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       # Signing key from secrets: without the same key the update will not install over the existing app.
-      # Writes cloudly-release.keystore + key.properties, the files app/build.gradle.kts reads.
+      # Writes sprout-release.keystore + key.properties, the files app/build.gradle.kts reads.
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
@@ -102,8 +102,8 @@ jobs:
           test -n "$STORE_PASSWORD" || { echo "SIGNING_STORE_PASSWORD secret is missing"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "SIGNING_KEY_PASSWORD secret is missing"; exit 1; }
           test -n "$KEY_ALIAS" || { echo "SIGNING_KEY_ALIAS secret is missing"; exit 1; }
-          echo "$KEYSTORE_B64" | base64 -d > cloudly-release.keystore
-          printf 'storeFile=cloudly-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > key.properties
+          echo "$KEYSTORE_B64" | base64 -d > sprout-release.keystore
+          printf 'storeFile=sprout-release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > key.properties
 
       - name: Build
         run: |
@@ -120,10 +120,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK="cloudly-$TAG.apk"
+          APK="sprout-$TAG.apk"
           cp main.apk "$APK"
           # zipped: beta-4 and older take the first *.apk of a release as the update
-          V7="cloudly-$TAG-armv7.apk"
+          V7="sprout-$TAG-armv7.apk"
           cp armv7.apk "$V7" && zip -q "$V7.zip" "$V7"
           sha256sum "$APK" "$V7.zip" > SHA256SUMS
           NOTES="docs/releases/$TAG.md"

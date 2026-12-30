@@ -35,11 +35,11 @@ jobs:
           node-version: "21"
 
       # Cheap syntax check for the bundled OpenCode plugin, so a broken JS edit fails here
-      # instead of silently disabling cloudly's working rules on the phone.
+      # instead of silently disabling sprout's working rules on the phone.
       - name: Check the brain plugin parses
         run: |
-          cp app/src/main/assets/brain/cloudly-brain.js /tmp/cloudly-brain.mjs
-          node --check /tmp/cloudly-brain.mjs
+          cp app/src/main/assets/brain/sprout-brain.js /tmp/sprout-brain.mjs
+          node --check /tmp/sprout-brain.mjs
 
       - name: Lint changed Kotlin files
         if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
@@ -65,7 +65,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v5
         with:
-          name: cloudly-debug-apk
+          name: sprout-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 

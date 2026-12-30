@@ -153,7 +153,7 @@ def toml_version(key):
 def downloads():
     try:
         out = subprocess.run(
-            ["gh", "api", "repos/Karasichek/cloudly/releases", "--paginate",
+            ["gh", "api", "repos/Karasichek/sprout/releases", "--paginate",
              "-q", "[.[].assets[].download_count] | add"],
             capture_output=True, text=True, timeout=30,
         )

@@ -6,19 +6,19 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Release signing key: cloudly-release.keystore + key.properties in the repo root (both gitignored).
+// Release signing key: sprout-release.keystore + key.properties in the repo root (both gitignored).
 // CI writes the same files from the SIGNING_* secrets; without them a local release falls back to debug.
 val keyPropsFile = rootProject.file("key.properties")
 val keyProps = Properties().apply { if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) } }
 val hasReleaseKey = keyProps.getProperty("storeFile") != null
 
 android {
-    namespace = "io.github.karasichek.cloudly"
+    namespace = "io.github.karasichek.sprout"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "io.github.karasichek.cloudly"
+        applicationId = "io.github.karasichek.sprout"
         minSdk = 26
         // 28 on purpose: proot runs binaries from the app data directory,
         // and with targetSdk >= 29 Android forbids exec from app_data_file (same as Termux).
