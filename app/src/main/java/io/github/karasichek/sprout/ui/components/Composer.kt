@@ -23,11 +23,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,6 +54,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -139,6 +139,7 @@ fun ComposerHost(
     onVoice: (() -> Unit)? = null,
     /** Over the chat, which shows a little through it. */
     floating: Boolean = false,
+    leadingChips: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -151,6 +152,7 @@ fun ComposerHost(
     val imeUp = io.github.karasichek.sprout.ui.theme.rememberImeUp()
     var plusAfterIme by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
+    var boxBounds by remember { mutableStateOf<Rect?>(null) }
 
     // a photo for a model that can't see it is caught here, before the draft goes: the send itself would fail
     fun addAttachment(a: Attachment) {
@@ -255,17 +257,13 @@ fun ComposerHost(
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
     val todos = sessionId?.let { Graph.chats.chat(it).todos.map { t -> t.content } }.orEmpty()
     if (!dict.active) {
-        if (state.attachments.isNotEmpty()) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) { AttachmentStrip(state.attachments) }
-        }
         MsgBoxConcept(
             state = state,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             busy = busy, placeholder = placeholder, skillColors = skillColors,
             planSteps = todos,
+            leadingChips = leadingChips,
+            onBoxBounds = { boxBounds = it },
             onPlus = { haptic(); openPlus() },
             onVoice = onVoice?.let { v -> { haptic(); v() } },
             onDictate = { haptic(); startDict() },
@@ -288,7 +286,7 @@ fun ComposerHost(
         FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav?.push(Route.Connectors) },
         FloatItem("Skills", Ic.Scroll) { nav?.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
-    ), anchorParent = true)
+    ), anchor = boxBounds)
     if (state.showAdd) {
         CloudAddPanel(
             onDismiss = { state.showAdd = false },
@@ -311,7 +309,7 @@ fun ComposerHost(
  * each gets a number, and the agent is told the same numbers, so "photo 2" means the second one here.
  */
 @Composable
-private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotStateList<Attachment>) {
+internal fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotStateList<Attachment>) {
     val haptic = rememberHaptic()
     var held by remember { mutableStateOf<Attachment?>(null) }
     var dx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }

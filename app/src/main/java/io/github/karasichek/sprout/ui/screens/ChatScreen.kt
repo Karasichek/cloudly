@@ -119,7 +119,6 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     var showTimeline by remember { mutableStateOf(false) }
     var showChapters by remember { mutableStateOf(false) }
     var showGit by remember { mutableStateOf(false) }
-    var showFiles by remember { mutableStateOf(false) }
     var chapterJump by remember { mutableStateOf<String?>(null) }
     var actionsFor by remember { mutableStateOf<ChatMessage?>(null) }
     var selectText by remember { mutableStateOf<String?>(null) }
@@ -487,18 +486,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                     MenuItem("New chat", Ic.Plus, lead = true) { nav.root(io.github.karasichek.sprout.ui.Route.Home) },
                                     MenuItem("Rename", Ic.Edit) { rename = true },
                                     MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin) { Graph.prefs.togglePin(id) },
-                                    if (!Graph.prefs.memoryEnabled) null else Graph.prefs.memoryOn(id).let { on ->
-                                        MenuItem(if (on) "Turn off memory here" else "Turn on memory here", Ic.Sparkle) {
-                                            hub.setChatMemory(id, !on)
-                                            hub.toasts.tryEmit(if (!on) "Memory is on in this chat" else "This chat won't read or save memory")
-                                        }
-                                    },
                                     if (Chapters.of(id).none { ch -> chat.messages.any { it.id == ch.messageId } }) null else MenuItem("Chapters", Ic.Menu) { showChapters = true },
                                     MenuItem(if (Graph.prefs.replyCards) "Replies without sections" else "Split replies into sections", Ic.Sections) { Graph.prefs.replyCards = !Graph.prefs.replyCards },
                                     MenuItem("Timeline", Ic.Clock) { showTimeline = true },
                                     if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
-                                    MenuItem("Files", Ic.File) { showFiles = true },
                                     MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
                                     MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
                                     MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
@@ -537,14 +529,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.HelperClouds(id)
             // folder · branch of a code chat, a tap opens Git (Settings → Layout); the preview sits to their right, above the plan
             val dir = chat.directory
+            val showDir = Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.sprout.data.CHAT_DIR
             if (myQuestion == null && myPerm == null) Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val showDir = Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.sprout.data.CHAT_DIR
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (showDir) ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier.padding(top = 4.dp)) { showGit = true }
-                }
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
                     io.github.karasichek.sprout.ui.components.PreviewChips(chat, id, nav)
                 }
@@ -570,6 +559,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
                     placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else "Reply to ${if (io.github.karasichek.sprout.data.Persona.on) "sprout" else "OpenCode"}…",
                     dashed = incognito, floating = true,
+                    leadingChips = if (showDir) ({ ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier) { showGit = true } }) else null,
                     onSend = {
                         val text = state.text.trim()
                         val atts = state.attachments.toList()
@@ -647,12 +637,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     // no "are you sure?": leave the chat, it disappears, and "Undo" at the bottom brings it back
     if (confirmDelete) LaunchedEffect(Unit) { confirmDelete = false; nav.pop(); hub.deleteWithUndo(listOf(id)) }
-    val touched = remember(id, chat.messages.size, showDiff, showGit, showFiles) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }
+    val touched = remember(id, chat.messages.size, showDiff, showGit) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }
     val workDir = remember(chat.directory, touched) { io.github.karasichek.sprout.data.Git.projectDir(chat.directory, touched) }
     if (showDiff) DiffSheet(id, workDir, touched) { showDiff = false }
     if (showTimeline) TimelineSheet(chat) { showTimeline = false }
     if (showGit) GitSheet(workDir) { showGit = false }
-    if (showFiles) FilesSheet("Files in this chat", touched, workDir) { showFiles = false }
     if (showChapters) io.github.karasichek.sprout.ui.components.FloatMenu({ showChapters = false }, Chapters.of(id).filter { ch -> chat.messages.any { it.id == ch.messageId } }.map { ch ->
         io.github.karasichek.sprout.ui.components.FloatItem(ch.title) { chapterJump = ch.messageId }
     }, "Chapters")
