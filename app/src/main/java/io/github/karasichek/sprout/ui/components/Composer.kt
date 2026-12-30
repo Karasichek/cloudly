@@ -250,79 +250,34 @@ fun ComposerHost(
 
     Column(modifier) {
     SlashMenu(state, nav)
-    // skills and commands in the text in the accent color (dim blue in sprout)
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
-    val inputRadius = 32f - 12f * morph.value
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            // winter: a drift lying on the bar's top edge (outside its clip)
-            .then(if (dashed) Modifier else Modifier.snowLid(inputRadius.dp))
-            .clip(cloudShape)
-            .background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f))
-            .then(if (dashed) Modifier.dashedBorder(c.textDim, 28.dp) else Modifier.border(1.dp, cloudEdge, cloudShape))
-            // winter: frost runs round the edge while the agent works
-            .frostEdge(busy && !dashed, inputRadius.dp),
-    ) {
-        // the sprout input does not animate its size (typing would lag), so the strip does: on send it folds
-        // away instead of snapping, and the chat behind does not jump by its height
-        Box(Modifier.fillMaxWidth().animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
-            if (state.attachments.isNotEmpty()) {
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    AttachmentStrip(state.attachments)
-                }
-            }
+    val todos = sessionId?.let { Graph.chats.chat(it).todos.map { t -> t.content } }.orEmpty()
+    if (!dict.active) {
+        if (state.attachments.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) { AttachmentStrip(state.attachments) }
         }
-        if (!dict.active) {
-            val ready = busy || state.canSend
-            // the call lives in + → Call; here the button only sends or stops
-            val stopping = busy && !state.canSend
-            CloudInput(
-                // while typing, and while a draft longer than a line waits with the keyboard down
-                t = morph,
-                micShown = true,
-                field = {
-                    // grows line by line instead of jumping; past six lines it scrolls inside
-                    // the whole line takes the tap, not just the 24dp of text in it
-                    // the same height in both shapes (a jump of it under the morph read as a stutter), and the same timing
-                    Box(Modifier.heightIn(min = 40.dp).pointerInput(Unit) {
-                        detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
-                    }, contentAlignment = Alignment.CenterStart) {
-                        if (state.text.isEmpty()) {
-                            if (stopping && !focused) WorkingFor(sessionId) else Txt(placeholder, size = CLOUD_TEXT, color = c.textDim, maxLines = 1)
-                        }
-                        BasicTextField(
-                            value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                            textStyle = TextStyle(color = c.text, fontSize = CLOUD_TEXT, fontFamily = Oc.body),
-                            cursorBrush = SolidColor(c.text), maxLines = 6,
-                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
-                                // a tap on a field that kept its focus with the keyboard down brings the keyboard back
-                                .pointerInput(Unit) {
-                                    awaitEachGesture {
-                                        awaitFirstDown(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                                        if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) != null) kb?.show()
-                                    }
-                                },
-                        )
-                    }
-                },
-                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f)) },
-                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f), c.text) },
-                send = { CloudSend(ready, stopping, readyCol, voice = onVoice?.let { v -> { haptic(); v() } }, onClick = { if (stopping) { haptic(); onStop() } else { io.github.karasichek.sprout.data.Haptics.send(); onSend() } }) },
-            )
-        } else {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
-                // what's been said goes right into the input
-                Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
-            }
-            DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { io.github.karasichek.sprout.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
+        MsgBoxConcept(
+            state = state,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            busy = busy, placeholder = placeholder, skillColors = skillColors,
+            planSteps = todos,
+            onPlus = { haptic(); openPlus() },
+            onVoice = onVoice?.let { v -> { haptic(); v() } },
+            onDictate = { haptic(); startDict() },
+            onSend = { onSend() },
+            onStop = { haptic(); onStop() },
+        )
+    } else {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
+            Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
         }
+        DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { io.github.karasichek.sprout.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
     }
-
     }
 
     // pinned to the composer it sits in, so hiding the keyboard or a layout change does not leave it in the air
