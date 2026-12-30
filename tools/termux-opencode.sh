@@ -2,25 +2,48 @@
 set -euo pipefail
 
 VERSION=""
+LATEST=""
 FROM="${XDG_CONFIG_HOME:-$HOME/.config}/opencode/opencode.jsonc"
 TOKEN=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --version) VERSION="${2:?}"; shift 2 ;;
+    --latest) LATEST=1; shift ;;
     --from) FROM="${2:?}"; shift 2 ;;
     --phone-token) TOKEN="${2:?}"; shift 2 ;;
-    *) echo "usage: $0 [--version <ver>] [--from <config.jsonc>] [--phone-token <token>]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--version <ver> | --latest] [--from <config.jsonc>] [--phone-token <token>]" >&2; exit 2 ;;
   esac
 done
 [ -n "${PREFIX:-}" ] || { echo "Run inside Termux" >&2; exit 1; }
 [ -f "$FROM" ] || { echo "config not found: $FROM" >&2; exit 1; }
 
-echo "==> installing opencode"
-pkg install -y opencode nodejs-lts >/dev/null
-if [ -n "$VERSION" ] && [ "$(opencode --version)" != "$VERSION" ]; then
-  opencode upgrade "$VERSION"
+# prebuilt Termux (bionic) build: https://github.com/bd-loser/opencode-bionic
+BIONIC="https://raw.githubusercontent.com/bd-loser/opencode-bionic/main/install.sh"
+install_opencode() {
+  if [ -n "${1:-}" ]; then
+    echo "==> installing opencode $1 (opencode-bionic)"
+    curl -fsSL "$BIONIC" | OPENCODE_VERSION="${1#v}" bash
+  else
+    echo "==> installing latest opencode (opencode-bionic)"
+    curl -fsSL "$BIONIC" | bash
+  fi
+}
+
+pkg install -y nodejs-lts >/dev/null
+CUR="$(opencode --version 2>/dev/null | head -1 || true)"
+if [ -n "$LATEST" ]; then
+  install_opencode
+elif [ -n "$VERSION" ]; then
+  [ "${CUR#v}" = "${VERSION#v}" ] || install_opencode "$VERSION"
+else
+  [ -n "$CUR" ] || install_opencode
 fi
-echo "opencode $(opencode --version)"
+CUR="$(opencode --version 2>/dev/null | head -1 || true)"
+[ -n "$CUR" ] || { echo "opencode is not installed" >&2; exit 1; }
+if [ -n "$VERSION" ] && [ "${CUR#v}" != "${VERSION#v}" ]; then
+  echo "expected opencode ${VERSION}, got ${CUR}" >&2; exit 1
+fi
+echo "opencode $CUR"
 
 PORT=""
 for p in 4097 4197; do
