@@ -570,10 +570,10 @@ private fun EnterCloud(onDone: () -> Unit) {
             Spacer(Modifier.height(28.dp))
             Box(Modifier.graphicsLayer {
                 scaleX = zoom.value; scaleY = zoom.value
-                // the white body fades before it fills the screen: only the eye and the background remain
+                // the body fades before it fills the screen: only the eye and the background remain
                 alpha = (1f - (zoom.value - 1f) / 5f).coerceIn(0f, 1f)
-                // dive into the left eye
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.39f, 0.52f)
+                // dive into the left eye on the pot's screen
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.454f, 0.734f)
             }) {
                 io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 220.dp, height = 150.dp), interactive = false, cue = "enter")
             }

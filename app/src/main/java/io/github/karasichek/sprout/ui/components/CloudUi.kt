@@ -62,43 +62,86 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * The sprout look. The mascot is a pixel sprout: two leaves fanning out above a bulbous stem,
- * a white body, grey steps, two tall eyes. The sky above the bar is a still pixel ridge
+ * The sprout look. The mascot is a pixel sprout in a terracotta pot: two green leaves, a stem,
+ * and a digital screen with two blue AI eyes. The sky above the bar is a still pixel ridge
  * in blue tones, dense on the left and thinning to the right, darkened toward the background.
  */
 
 // ---------- mascot ----------
 
-// icon geometry in its original units (sprout 754 × 442, a 29 × 17 grid of 26-unit cells)
+// icon geometry in its original units (sprout 754 x 442; the 32 x 32 sprout sits centered inside)
 internal const val CW = 754f
 internal const val CH = 442f
-private const val CELL = 26f
-private const val GRID_W = 29
+private const val CELL = CH / 32f
+private const val GRID_W = 32
+private const val X0 = (CW - GRID_W * CELL) / 2f
 private val WHITE = Color(0xFFFFFFFF)
 private val GREY = Color(0xFFBABABC)
 internal val INK = Color(0xFF18181A)
 
-// the mascot on a 29 × 17 grid: W white body, G grey shade, . empty
-private val SPROUT = listOf(
-    "....WWW...............WWW....",
-    "..WWWWW...............WWWWW..",
-    ".WWWWWWW.............WWWWWWW.",
-    ".WWWWWWWW...........WWWWWWWW.",
-    "..WWWWWWWW.........WWWWWWWW..",
-    "....GGGWWWW.......WWWWGGG....",
-    ".......GGGWW.....WWGGG.......",
-    "...........WWWWWWW...........",
-    "..........WWWWWWWWW..........",
-    "..........WWWWWWWWW..........",
-    "..........WWWWWWWWW..........",
-    "..........WWWWWWWWW..........",
-    "..........WWWWWWWWW..........",
-    "..........WWWWWWWWW..........",
-    "...........GGGWWWW...........",
-    "............GGGWW............",
-    ".............GGG.............",
+private val PALETTE = mapOf(
+    'A' to Color(0xFF0284C7),
+    'B' to Color(0xFF072613),
+    'C' to Color(0xFF090D16),
+    'D' to Color(0xFF0B3B1E),
+    'E' to Color(0xFF14532D),
+    'F' to Color(0xFF16A34A),
+    'G' to Color(0xFF1E293B),
+    'H' to Color(0xFF22C55E),
+    'I' to Color(0xFF2E0D03),
+    'J' to Color(0xFF38BDF8),
+    'K' to Color(0xFF431407),
+    'L' to Color(0xFF4A1806),
+    'M' to Color(0xFF4ADE80),
+    'N' to Color(0xFF7C2D12),
+    'O' to Color(0xFF86EFAC),
+    'P' to Color(0xFF9A3412),
+    'Q' to Color(0xFFBEF264),
+    'R' to Color(0xFFC2410C),
+    'S' to Color(0xFFE0F2FE),
+    'T' to Color(0xFFEA580C),
+    'U' to Color(0xFFECFCCB),
+    'V' to Color(0xFFFB923C),
+    'W' to Color(0xFFFDBA74),
 )
-private class Run(val col: Int, val row: Int, val len: Int, val shade: Boolean)
+
+// the mascot on a 32 x 32 grid, drawn from the colour map above; the eyes are painted on top
+private val SPROUT = listOf(
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+    "....................DDDDD.......",
+    ".....DDDDD........DDUQQMFB......",
+    "....DMUQQFDD.....DMQMMFFEB......",
+    "....DFFFMMMMDD...DMMFFFEEB......",
+    ".....BBFFEEEFF...DMMFFFEB.......",
+    "......BBBBEEEE.HEDFFFFEEB.......",
+    ".........BBBBDOHEBEEEEB.........",
+    "............BDOHEBBB............",
+    "............BDOHEB..............",
+    "............BDOHEB..............",
+    "..........LLLLLLIIIIII..........",
+    ".........LWWVTTRRPPPPNI.........",
+    ".........LTTTTRRRRPPNNI.........",
+    "..........LKKKKKKKKKKI..........",
+    "..........LWVTTRRKKKKI..........",
+    "..........LWGGGGGGGCNI..........",
+    "..........LWC..CC..CNI..........",
+    "..........LWC..CC..CNI..........",
+    "..........LWCCCCCCCCNI..........",
+    "..........LTTTTRRRPPNI..........",
+    "...........LLLLLIIIII...........",
+    "................................",
+    "................................",
+    "................................",
+    "................................",
+)
+
+private class Run(val col: Int, val row: Int, val len: Int, val color: Color)
 
 // the body as horizontal runs, built once: helpers and the work icon redraw it every frame
 private val SPROUT_RUNS: List<Run> = buildList {
@@ -108,7 +151,7 @@ private val SPROUT_RUNS: List<Run> = buildList {
             val ch = line[c]
             var e = c
             while (e < line.length && line[e] == ch) e++
-            if (ch == 'W' || ch == 'G') add(Run(c, row, e - c, ch == 'G'))
+            PALETTE[ch]?.let { add(Run(c, row, e - c, it)) }
             c = e
         }
     }
@@ -125,70 +168,54 @@ internal fun DrawScope.drawIconCloud(
     eyeDy: Float = 0f, outline: Color? = null, body: Color = WHITE, shade: Color = GREY,
 ) {
     val k = w / CW
-    // start on a whole pixel and size the blocks from it: when moving, the sprout shifts as a whole
-    // instead of rearranging a pixel here and there
     val x0r = x.roundToInt(); val y0r = y.roundToInt()
     val cell = CELL * k
-    fun xAt(c: Float) = x0r + (c * cell).roundToInt().toFloat()
+    fun xAt(c: Float) = x0r + ((X0 + c * CELL) * k).roundToInt().toFloat()
     fun yAt(r: Float) = y0r + (r * cell).roundToInt().toFloat()
     fun r(c: Float, row: Float, cols: Float, rows: Float, col: Color) =
         drawRect(col, Offset(xAt(c), yAt(row)), Size(xAt(c + cols) - xAt(c), yAt(row + rows) - yAt(row)))
 
-    // on a light background: a dark outline around the sprout, one expanded block per run (they overlap and merge)
-    if (outline != null) {
-        val o = cell * 0.8f
-        val grow = (2 * o).roundToInt()
-        for (run in SPROUT_RUNS) {
-            val wCells = run.len * cell.roundToInt() + grow
-            drawRect(outline, Offset(xAt(run.col.toFloat()) - o.roundToInt(), yAt(run.row.toFloat()) - o.roundToInt()), Size(wCells.toFloat(), (cell + grow).toFloat()))
-        }
-    }
-    for (run in SPROUT_RUNS) r(run.col.toFloat(), run.row.toFloat(), run.len.toFloat(), 1f, if (run.shade) shade else body)
+    for (run in SPROUT_RUNS) r(run.col.toFloat(), run.row.toFloat(), run.len.toFloat(), 1f, run.color)
 
-    val dx = (eyeDx * GRID_W).roundToInt()
-    val top = 8 + (eyeDy * GRID_W).roundToInt().coerceIn(-2, 2)
-    listOf(11, 16).forEachIndexed { i, ex0 ->
-        val ex = ex0 + if (mood == CloudMood.Idle || mood == CloudMood.Wink || mood == CloudMood.Surprised || mood == CloudMood.Drowsy) dx else 0
+    val deep = PALETTE.getValue('A')
+    val blue = PALETTE.getValue('J')
+    val spark = PALETTE.getValue('S')
+    val screen = PALETTE.getValue('C')
+    val dx = (eyeDx * GRID_W).roundToInt().coerceIn(-1, 1)
+    val dy = (eyeDy * 20f).roundToInt().coerceIn(0, 1)
+    r(13f, 23f, 6f, 3f, screen)   // the screen's eye area, cleared for the current mood
+    fun e(c: Int, row: Int, cols: Int = 1, rows: Int = 1, col: Color) =
+        r(c.coerceIn(12, 20 - cols).toFloat(), row.coerceIn(23, 26 - rows).toFloat(), cols.toFloat(), rows.toFloat(), col)
+
+    listOf(13, 17).forEachIndexed { i, ex0 ->
+        val ex = ex0 + dx
+        val ey = 23 + dy
+        fun open() {
+            if (blink > 0.5f) e(ex, ey + 1, 2, 1, blue)
+            else { e(ex, ey, 2, 2, deep); e(ex, ey, 2, 1, blue); e(ex, ey, 1, 1, spark) }
+        }
+        fun joy() { e(ex, ey + 1, 1, 1, blue); e(ex + 1, ey, 1, 1, blue); e(ex + 2, ey + 1, 1, 1, blue) }
         when (mood) {
-            CloudMood.Idle -> {
-                val h = (6f * (1f - blink)).roundToInt().coerceAtLeast(2)
-                r(ex.toFloat(), (top + 6 - h).toFloat(), 2f, h.toFloat(), eye)
-            }
-            // joy: a "^" of three blocks
-            CloudMood.Happy -> {
-                r((ex - 1).toFloat(), (top + 4).toFloat(), 1f, 2f, eye)
-                r(ex.toFloat(), (top + 2).toFloat(), 2f, 2f, eye)
-                r((ex + 2).toFloat(), (top + 4).toFloat(), 1f, 2f, eye)
-            }
-            // anger: the eye is lower, with a slanted stepped brow toward the nose
+            CloudMood.Idle -> open()
+            CloudMood.Happy -> joy()
             CloudMood.Angry -> {
-                r(ex.toFloat(), (top + 1).toFloat(), 2f, 5f, eye)
                 val inner = if (i == 0) ex + 1 else ex
-                r(inner.toFloat(), top.toFloat(), 1f, 1f, eye)
+                e(ex, if (i == 0) ey else ey + 1, 1, 1, deep)
+                e(inner, if (i == 0) ey + 1 else ey, 1, 1, deep)
+                e(ex, ey + 2, 2, 1, blue)
             }
-            CloudMood.Sleep -> r((ex - 1).toFloat(), (top + 5).toFloat(), 4f, 1f, eye)
-            // being petted: "^" and lilac cheeks beside the eyes
+            CloudMood.Sleep -> e(ex, ey + 1, 2, 1, deep)
             CloudMood.Love -> {
-                r((ex - 1).toFloat(), (top + 4).toFloat(), 1f, 2f, eye)
-                r(ex.toFloat(), (top + 2).toFloat(), 2f, 2f, eye)
-                r((ex + 2).toFloat(), (top + 4).toFloat(), 1f, 2f, eye)
-                val cx = if (i == 0) ex - 1 else ex + 2
-                r(cx.toFloat(), (top + 5).toFloat(), 1f, 1f, Color(LILAC))
+                joy()
+                e(if (i == 0) 12 else 19, ey + 1, 1, 1, Color(0xFFF08DB0))
             }
-            // wink: left "^", right open
-            CloudMood.Wink -> if (i == 0) {
-                r((ex - 1).toFloat(), (top + 4).toFloat(), 1f, 2f, eye)
-                r(ex.toFloat(), (top + 2).toFloat(), 2f, 2f, eye)
-                r((ex + 2).toFloat(), (top + 4).toFloat(), 1f, 2f, eye)
-            } else r(ex.toFloat(), top.toFloat(), 2f, 6f, eye)
-            // woke up with a jolt: eyes wider and higher
-            CloudMood.Surprised -> r((ex - 1).toFloat(), (top - 1).toFloat(), 4f, 7f, eye)
-            // dizzy: an "x" of five blocks
-            CloudMood.Dizzy -> listOf(0 to 0, 2 to 0, 1 to 1, 0 to 2, 2 to 2).forEach { (a, bb) ->
-                r((ex + a).toFloat(), (top + 1 + bb).toFloat(), 1f, 1f, eye)
+            CloudMood.Wink -> if (i == 0) joy() else open()
+            CloudMood.Surprised -> { e(ex, ey, 2, 2, blue); e(ex, ey, 1, 1, spark) }
+            CloudMood.Dizzy -> {
+                val d = if (i == 0) 13 else 16
+                listOf(0 to 0, 2 to 0, 1 to 1, 0 to 2, 2 to 2).forEach { (a, bb) -> e(d + a, 23 + bb, 1, 1, blue) }
             }
-            // drowsy: eyelids half down
-            CloudMood.Drowsy -> r(ex.toFloat(), (top + 3).toFloat(), 2f, 3f, eye)
+            CloudMood.Drowsy -> e(ex, ey + 1, 2, 1, deep)
         }
     }
 }
@@ -567,7 +594,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
         val bob = idleMotion?.bob?.value ?: 0f
         val w = minOf(size.width * 0.9f, size.height * 0.85f * CW / CH)
         val k = w / CW
-        val step = floor(26f * k).coerceAtLeast(1f)          // the cloud's "pixel"
+        val step = floor(CELL * k).coerceAtLeast(1f)          // the sprout's "pixel"
         val lift = if (mood == CloudMood.Sleep) 0f else bob * step * 1.5f
         val x = (size.width - w) / 2
         val y = (size.height - CH * k) / 2 + step * 0.75f - lift
@@ -947,7 +974,7 @@ internal fun CloudIntro(t: Float, exit: Float = 0f) {
         // the little cloud steps down and lands on the middle cloud
         val w = size.width * 0.34f
         val k = w / CW
-        val step = floor(26f * k)
+        val step = floor(CELL * k)
         // it starts where the system launch screen's cloud was (centered)
         val fall = (t / 0.4f).coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
         val bounce = if (t in 0.43f..0.48f) 1 else 0

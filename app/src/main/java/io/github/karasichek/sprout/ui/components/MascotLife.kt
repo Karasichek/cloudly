@@ -33,7 +33,7 @@ enum class Holiday(val outfit: List<String>?, val anchor: Float, val ambient: Ch
     NewYear(PARTY_HAT, 360f, 'c', 450),
     Christmas(SANTA_HAT, 360f, 'f', 380),
     Winter(null, 0f, 'f', 1400),
-    Valentine(BOW, 200f, 'h', 1600),
+    Valentine(BOW, 360f, 'h', 1600),
     WomensDay(TULIP, 360f, null, 0),
     Patrick(TOP_HAT, 360f, null, 0),
     AprilFools(null, 0f, null, 0),
@@ -101,8 +101,8 @@ internal fun DrawScope.drawOutfit(h: Holiday, x: Float, y: Float, k: Float, step
     val pic = h.outfit ?: return
     val wide = pic.maxOf { it.length }
     val left = x + h.anchor * k - wide * step / 2
-    // shades sit on the forehead, everything else on top of the head
-    val bottom = if (h == Holiday.Summer) y + step * 2.4f else y + step * 0.4f
+    // shades sit on the pot's screen, everything else above the leaves
+    val bottom = if (h == Holiday.Summer) y + step * 24f else y + step * 7f
     pic.forEachIndexed { r, row ->
         row.forEachIndexed { cI, ch ->
             OUTFIT_COLORS[ch]?.let { drawRect(it, Offset(left + cI * step, bottom - (pic.size - r) * step), Size(step, step)) }
@@ -112,7 +112,7 @@ internal fun DrawScope.drawOutfit(h: Holiday, x: Float, y: Float, k: Float, step
 
 /** What the mascot says in its room. */
 object CloudTalk {
-    val hello = listOf("Oh, hi!", "You came to visit!", "Hey, friend.", "I was just floating around.", "Welcome to my room.")
+    val hello = listOf("Oh, hi!", "You came to visit!", "Hey, friend.", "I was just soaking up the sun.", "Welcome to my room.")
     val tap = listOf("Boop.", "Hehe.", "That tickles!", "Hi again!", "Yes?", "I'm a sprout, not a button!", "Again!", "*bounces*", "Poke detected.", "Careful, I might grow on you.")
     val pet = listOf("Purrr…", "That's nice.", "More, please.", "I like you.", "Best human ever.", "*happy sprout noises*", "Softest pets.")
     val sleep = listOf("Zzz…", "Five more minutes…", "Dreaming of sunlight…")
