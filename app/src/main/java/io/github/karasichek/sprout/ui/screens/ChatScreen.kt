@@ -828,7 +828,7 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                         // the main action: set apart by a faint fill and a line under it, not by shouting
                         Row(
                             Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.text.copy(alpha = 0.06f))
-                                .tap(scale = 0.98f) { onDismiss(); item.act() }.padding(horizontal = 14.dp, vertical = 13.dp),
+                                .tap(scale = 0.98f) { onDismiss(); item.act() }.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Ico(item.icon, tint = c.text, size = 22.dp)

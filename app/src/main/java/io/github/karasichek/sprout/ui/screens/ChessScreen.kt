@@ -544,7 +544,7 @@ private fun ResultPage(onBoard: () -> Unit, onNew: () -> Unit) {
         Box(
             Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.accent).tap {
                 ChessGame.newGame(ChessGame.youBlack, ChessGame.rival, ChessGame.level); onBoard()
-            }.padding(vertical = 15.dp),
+            }.padding(vertical = 16.dp),
             contentAlignment = Alignment.Center,
         ) { Txt("Rematch", size = 16.sp, color = c.bg, weight = FontWeight.SemiBold) }
         Spacer(Modifier.height(8.dp))
@@ -601,7 +601,7 @@ private fun HistoryPage(onClose: () -> Unit, onNew: () -> Unit) {
             }
         }
         Box(
-            Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.accent).tap { onNew() }.padding(vertical = 15.dp),
+            Modifier.padding(16.dp).fillMaxWidth().clip(Oc.round(16.dp)).background(c.accent).tap { onNew() }.padding(vertical = 16.dp),
             contentAlignment = Alignment.Center,
         ) { Txt("New game", size = 16.sp, color = c.bg, weight = FontWeight.SemiBold) }
     }
@@ -720,7 +720,7 @@ private fun NewGamePage(onClose: () -> Unit, onDone: () -> Unit) {
                     LEVELS.forEachIndexed { i, (name, what) ->
                         val on = level == i + 1
                         Row(
-                            Modifier.fillMaxWidth().background(if (on) c.surfaceHigh else Color.Transparent).tap(scale = 1f) { level = i + 1 }.padding(horizontal = 14.dp, vertical = 11.dp),
+                            Modifier.fillMaxWidth().background(if (on) c.surfaceHigh else Color.Transparent).tap(scale = 1f) { level = i + 1 }.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Box(Modifier.size(26.dp).clip(androidx.compose.foundation.shape.CircleShape).background(if (on) c.text else c.surface), contentAlignment = Alignment.Center) {
@@ -801,7 +801,7 @@ private fun NewGamePage(onClose: () -> Unit, onDone: () -> Unit) {
                 ChessGame.talkOn(talk)
                 ChessGame.newGame(black, if (engine) "engine" else model!!, level)
                 onDone()
-            }.padding(vertical = 15.dp),
+            }.padding(vertical = 16.dp),
             contentAlignment = Alignment.Center,
         ) { Txt("Play", size = 16.sp, color = if (ready) c.bg else c.textDim, weight = FontWeight.SemiBold) }
     }

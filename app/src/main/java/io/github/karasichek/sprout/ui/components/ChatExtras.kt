@@ -73,7 +73,7 @@ fun InterruptedBanner(onOpen: (String) -> Unit) {
     if (ids.isEmpty()) return
     Row(
         Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.warn.copy(alpha = 0.45f), Oc.round(20.dp))
-            .tap(scale = 0.98f) { onOpen(ids.first()) }.padding(horizontal = 16.dp, vertical = 11.dp),
+            .tap(scale = 0.98f) { onOpen(ids.first()) }.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(Ic.Warning, tint = c.warn, size = 17.dp); Spacer(Modifier.width(10.dp))

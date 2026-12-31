@@ -650,7 +650,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
                     Modifier.fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 0.985f) {
                         if (item.multiple) { if (sel) picked[page].remove(o.label) else picked[page].add(o.label) }
                         else { picked[page].clear(); picked[page].add(o.label); if (!typed) next() }
-                    }.padding(vertical = 13.dp),
+                    }.padding(vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(40.dp).clip(Oc.round(8.dp)).background(box), contentAlignment = Alignment.Center) {

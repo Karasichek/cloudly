@@ -99,7 +99,7 @@ fun ProvidersScreen(nav: Nav) {
                         SettingsRow(p.name.ifBlank { p.id }, subtitle = "${p.models.size} models", leading = { io.github.karasichek.sprout.ui.components.Monogram(p.id, p.name.ifBlank { p.id }) }, onClick = { addTo = p.id to p.name.ifBlank { p.id } }, trailing = {
                             if (p.id == "opencode-go") Chip("Go", color = c.bg, bg = c.text)
                             // a quiet text button: the red is saved for the confirmation
-                            Txt("Disconnect", Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable { disconnect = p.id }.padding(horizontal = 10.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
+                            Txt("Disconnect", Modifier.clip(Oc.pill).minimumInteractiveComponentSize().clickable { disconnect = p.id }.padding(horizontal = 12.dp, vertical = 12.dp), size = 14.sp, color = c.textDim)
                         })
                     }
                 }

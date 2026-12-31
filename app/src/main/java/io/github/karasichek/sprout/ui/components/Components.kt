@@ -291,7 +291,7 @@ fun SettingsRow(
 ) {
     val c = Oc.c
     val almost = Oc.almost
-    val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
+    val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
     val row: @Composable () -> Unit = {
         Row(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.then(pad),
@@ -308,7 +308,7 @@ fun SettingsRow(
         }
         Column(Modifier.weight(1f)) {
             Txt(title, size = 17.sp, color = titleColor, weight = if (almost) FontWeight.Medium else null)
-            if (subtitle != null) Txt(subtitle, size = if (almost) 14.5.sp else 14.sp, color = c.textDim, modifier = Modifier.padding(top = 3.dp))
+            if (subtitle != null) Txt(subtitle, size = if (almost) 14.5.sp else 14.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp))
         }
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
         // in sprout every row that opens something says so with a chevron
@@ -370,7 +370,7 @@ fun UsageBar(fraction: Float, modifier: Modifier = Modifier, warn: Boolean = fal
 
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier, color: Color = Oc.c.textDim, bg: Color = Oc.c.surfaceHigh) {
-    Box(modifier.clip(Oc.pill).background(bg).padding(horizontal = 12.dp, vertical = 5.dp)) {
+    Box(modifier.clip(Oc.pill).background(bg).padding(horizontal = 12.dp, vertical = 4.dp)) {
         Txt(text, size = 13.sp, color = color, weight = FontWeight.Medium)
     }
 }
@@ -453,7 +453,7 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
     val c = Oc.c
     val col by animateColorAsState(if (selected) c.link else c.text, tween(Mo.SMALL, easing = Mo.Out), label = "choice")
     Row(
-        Modifier.fillMaxWidth().minimumInteractiveComponentSize().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 15.dp),
+        Modifier.fillMaxWidth().minimumInteractiveComponentSize().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { Ico(icon, tint = col, size = 26.dp); Spacer(Modifier.width(20.dp)) }

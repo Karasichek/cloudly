@@ -61,7 +61,7 @@ private fun LevelRow(
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Txt(title, size = 18.sp, weight = FontWeight.Medium, color = if (selected) c.link else c.text, maxLines = 1)
-            if (sub != null) Txt(sub, Modifier.padding(top = 3.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp, maxLines = 2)
+            if (sub != null) Txt(sub, Modifier.padding(top = 4.dp), size = 14.sp, color = c.textDim, lineHeight = 19.sp, maxLines = 2)
         }
         if (selected) { Spacer(Modifier.width(12.dp)); mark() }
     }

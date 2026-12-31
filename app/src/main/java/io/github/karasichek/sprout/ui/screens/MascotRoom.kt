@@ -203,11 +203,11 @@ private fun ChessShowcase(onPlay: () -> Unit, onHistory: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).background(c.accent).tap { onPlay() }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).background(c.accent).tap { onPlay() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                 Txt(if (going) "Continue" else "Play", size = 15.sp, color = c.bg, weight = FontWeight.SemiBold)
             }
             Row(
-                Modifier.clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onHistory() }.padding(horizontal = 16.dp, vertical = 13.dp),
+                Modifier.clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onHistory() }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Clock, tint = c.text, size = 18.dp)

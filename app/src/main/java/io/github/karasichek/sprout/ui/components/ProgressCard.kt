@@ -64,7 +64,7 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
         val turn by animateFloatAsState(if (open) 0f else -90f, tween(Mo.SMALL, easing = Mo.Out), label = "progressChevron")
         val shape = Oc.round(20.dp)
         Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 3.dp).fillMaxWidth().clip(shape)
+            Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clip(shape)
                 // solid page colour with a hairline: the reply under it must not show through the steps
                 .background(c.bg).border(1.dp, c.border, shape).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
         ) {

@@ -210,7 +210,7 @@ private fun MemberCard(m: Team.Member, onEdit: () -> Unit, onToggle: (Boolean) -
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Txt(m.name, size = 16.sp, maxLines = 1, color = if (m.on) c.text else c.textDim)
             Txt(m.role, size = 13.sp, color = c.textDim, maxLines = 2, lineHeight = 17.sp)
-            Txt(modelName(m.provider, m.model), size = 12.sp, color = c.accent.copy(alpha = if (m.on) 1f else 0.5f), maxLines = 1, modifier = Modifier.padding(top = 3.dp))
+            Txt(modelName(m.provider, m.model), size = 12.sp, color = c.accent.copy(alpha = if (m.on) 1f else 0.5f), maxLines = 1, modifier = Modifier.padding(top = 4.dp))
         }
         OcSwitch(m.on, onToggle)
     }

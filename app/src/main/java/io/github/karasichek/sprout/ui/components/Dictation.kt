@@ -173,7 +173,7 @@ fun DictationBar(d: Dictation, onCancel: () -> Unit, onDone: () -> Unit, onSend:
         }
         Spacer(Modifier.width(10.dp))
         // the language being listened for; a tap switches it
-        Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).tap(onClick = { d.switchLang() }).padding(horizontal = 9.dp, vertical = 5.dp)) {
+        Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).tap(onClick = { d.switchLang() }).padding(horizontal = 8.dp, vertical = 4.dp)) {
             Txt(Speech.tag().take(2).uppercase(), size = 12.sp, color = c.text, family = Oc.mono)
         }
         Spacer(Modifier.width(8.dp))

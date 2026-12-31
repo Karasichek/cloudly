@@ -122,7 +122,7 @@ fun AlmostDrawer(nav: Nav, shown: Boolean, close: () -> Unit) {
                 }
                 // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
                 if (loaded && recent.size < rest) item {
-                    Txt("Show more", Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 15.dp), size = 16.sp, color = c.textDim)
+                    Txt("Show more", Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 16.dp), size = 16.sp, color = c.textDim)
                 }
                 if (loaded && recent.isEmpty() && pinned.isEmpty()) item { Txt("No chats yet", Modifier.padding(start = 24.dp, top = 6.dp), size = 15.sp, color = c.textDim) }
             }

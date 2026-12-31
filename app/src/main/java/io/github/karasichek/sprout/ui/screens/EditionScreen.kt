@@ -61,7 +61,7 @@ fun EditionScreen(nav: Nav) {
                 LookPreview(look)
                 Spacer(Modifier.height(10.dp))
                 Txt(look.title, Modifier.weight(1f), size = 15.sp, weight = FontWeight.Medium, maxLines = 1)
-                Txt(look.sub, Modifier.padding(top = 3.dp), size = 12.sp, color = c.textDim, lineHeight = 16.sp, maxLines = 3)
+                Txt(look.sub, Modifier.padding(top = 4.dp), size = 12.sp, color = c.textDim, lineHeight = 16.sp, maxLines = 3)
             }
             // sprout has two designs under one look: the new paper one and the classic night sky with pixel clouds
             Row(
