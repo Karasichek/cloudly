@@ -300,7 +300,7 @@ fun ComposerHost(
         )
     }
     var allModels by remember { mutableStateOf(false) }
-    if (state.showModel && !allModels) CloudModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav?.push(Route.Team) })
+    if (state.showModel && !allModels) CloudModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true })
     else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav?.push(Route.Team) })
 }
 

@@ -118,7 +118,7 @@ fun CloudModelPill(onClick: () -> Unit) {
 // ---------- model picker: a card drops from the top ----------
 
 @Composable
-fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
+fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
@@ -174,9 +174,8 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                         (androidx.compose.animation.slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 3 * dir } + androidx.compose.animation.fadeOut(tween(140)))
                 }) { pg ->
                     Column {
-                        if (pg != "main") PanelBackRow(when (pg) { "agent" -> "Mode"; "team" -> "Sub-agents"; else -> "More models" }) { page = "main" }
+                        if (pg != "main") PanelBackRow(when (pg) { "agent" -> "Mode"; else -> "More models" }) { page = "main" }
                         when (pg) {
-                            "team" -> Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { io.github.karasichek.sprout.ui.screens.TeamPanel(onAll = onTeam, onCreated = onDismiss) }
                             "agent" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
                                 // only primary agents; until the list comes from the server, Build and Plan
                                 val list = agents.filter { it.mode != "subagent" && !it.hidden }.map { it.name to it.description }
@@ -225,7 +224,6 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                                 PanelDivider()
                                 PanelNavRow("More models", null) { page = "all" }
                                 PanelDivider()
-                                PanelNavRow("Sub-agents", teamLabel()) { page = "team" }; PanelDivider()
                                 PanelNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
                                 PanelDivider()
                                 Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
