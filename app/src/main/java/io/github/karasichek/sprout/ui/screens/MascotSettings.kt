@@ -58,8 +58,8 @@ fun MascotSettings(nav: Nav) {
         val scroll = rememberScrollState()
         key(rev) {
             Column(Modifier.weight(1f).verticalScroll(scroll).navigationBarsPadding().padding(bottom = 32.dp)) {
-                Box(Modifier.fillMaxWidth().height(170.dp), contentAlignment = Alignment.Center) {
-                    PixelCloud(Modifier.size(width = 150.dp, height = 102.dp))
+                Box(Modifier.fillMaxWidth().height(184.dp), contentAlignment = Alignment.Center) {
+                    PixelCloud(Modifier.size(width = 176.dp, height = 160.dp))
                 }
                 Txt("Tap, hold, pet or shake: try it here.", size = 13.sp, color = c.textDim, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp))
 

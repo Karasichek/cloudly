@@ -201,7 +201,7 @@ fun VoiceMode(sessionId: String?, onClose: (String?) -> Unit) {
                     })
                     // the cloud talks with you: it watches while you speak, thinks while the agent works, smiles while it answers
                     io.github.karasichek.sprout.ui.components.PixelCloud(
-                        Modifier.size(width = 104.dp, height = 72.dp), thinking = talk == Talk.Thinking, interactive = false,
+                        Modifier.size(width = 148.dp, height = 128.dp), thinking = talk == Talk.Thinking, interactive = false,
                         watching = talk == Talk.Listening, cue = talk,
                     )
                 }

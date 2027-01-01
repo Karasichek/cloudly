@@ -379,8 +379,8 @@ fun CloudHero(code: Boolean, typing: Boolean = false, hint: Boolean = false) {
     val c = Oc.c
     val name = Graph.prefs.userName.trim().substringBefore(' ')
     Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (Graph.prefs.mascotOn) PixelCloud(Modifier.size(width = 124.dp, height = 84.dp), watching = typing)
-        Spacer(Modifier.height(22.dp))
+        if (Graph.prefs.mascotOn) PixelCloud(Modifier.size(width = 132.dp, height = 112.dp), watching = typing)
+        Spacer(Modifier.height(16.dp))
         // a new greeting every time
         val hello = remember(code) { Greetings.pick(name, code) }
         Txt(

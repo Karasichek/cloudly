@@ -155,12 +155,12 @@ private fun Room(onPlay: (String) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Txt(t, size = 15.sp, align = TextAlign.Center, lineHeight = 21.sp) }
         }
-        Spacer(Modifier.height(20.dp))
-        PixelCloud(Modifier.size(width = 200.dp, height = 136.dp), onReact = { e ->
+        Spacer(Modifier.height(12.dp))
+        PixelCloud(Modifier.size(width = 220.dp, height = 200.dp), onReact = { e ->
             if (e == "pet") pets++
             say(CloudTalk.of(e))
         })
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
         ChessShowcase(onPlay = { onPlay("chess") }, onHistory = { onPlay("chess-history") })
         Spacer(Modifier.height(14.dp))
 

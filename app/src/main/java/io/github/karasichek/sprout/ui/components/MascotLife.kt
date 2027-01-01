@@ -4,8 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import java.util.Calendar
@@ -29,18 +27,18 @@ class Outcome(val ok: Boolean, val at: Long = System.currentTimeMillis(), val se
  * [outfit] is a hat/decoration, [ambient] a particle (f snow, c confetti, b bat, l leaf, h heart),
  * [every] how often it appears, ms.
  */
-enum class Holiday(val outfit: List<String>?, val anchor: Float, val ambient: Char?, val every: Long, val sneezes: Boolean = false) {
-    NewYear(PARTY_HAT, 360f, 'c', 450),
-    Christmas(SANTA_HAT, 360f, 'f', 380),
-    Winter(null, 0f, 'f', 1400),
-    Valentine(BOW, 360f, 'h', 1600),
-    WomensDay(TULIP, 360f, null, 0),
-    Patrick(TOP_HAT, 360f, null, 0),
-    AprilFools(null, 0f, null, 0),
-    Spring(SPROUT, 360f, null, 0),
-    Summer(SHADES, 360f, null, 0),
-    Halloween(WITCH_HAT, 360f, 'b', 1700),
-    Autumn(null, 0f, 'l', 1300, sneezes = true);
+enum class Holiday(val outfit: Outfit?, val ambient: Char?, val every: Long, val sneezes: Boolean = false) {
+    NewYear(PARTY_HAT, 'c', 450),
+    Christmas(SANTA_HAT, 'f', 380),
+    Winter(null, 'f', 1400),
+    Valentine(BOW, 'h', 1600),
+    WomensDay(TULIP, null, 0),
+    Patrick(TOP_HAT, null, 0),
+    AprilFools(null, null, 0),
+    Spring(SPROUT, null, 0),
+    Summer(SHADES, null, 0),
+    Halloween(WITCH_HAT, 'b', 1700),
+    Autumn(null, 'l', 1300, sneezes = true);
 
     companion object {
         fun now(): Holiday? {
@@ -81,31 +79,30 @@ enum class Holiday(val outfit: List<String>?, val anchor: Float, val ambient: Ch
     }
 }
 
-// outfits: rows from top to bottom, the bottom of the picture sits on top of the cloud
-private val PARTY_HAT = listOf("..y..", "..l..", ".lpl.", ".lll.", "lplpl", "lllll")
-private val SANTA_HAT = listOf("......ww", ".....rww", "....rrr.", "...rrrr.", "..rrrrr.", ".rrrrrr.", "wwwwwwwww")
-private val WITCH_HAT = listOf(".....d...", "....dd...", "...ddd...", "..dddd...", "..llll...", ".dddddd..", "ddddddddd")
-private val TOP_HAT = listOf(".gggg.", ".gggg.", ".gggg.", ".kyyk.", "gggggg")
-private val BOW = listOf("pp.pp", "ppppp", "pp.pp")
-private val TULIP = listOf(".p.p.", "ppppp", "ppppp", ".ppp.", "..g..", ".gg..", "..g..")
-private val SPROUT = listOf("gg.gg", ".ggg.", "..g..", "..g..")
-private val SHADES = listOf("kkk.kkk", "kkkkkkk", "kkk.kkk")
+// outfits on the sprout's 32 x 32 grid: [center] column and [bottom] row (exclusive) of the picture
+class Outfit(val pic: List<String>, val center: Int, val bottom: Int)
+
+private val PARTY_HAT = Outfit(listOf("....y....", "...lpl...", "...lll...", "..lplpl..", "..lllll..", ".lplplpl.", ".lllllll.", "lllllllll"), 14, 11)
+private val SANTA_HAT = Outfit(listOf("......ww", ".....rww", "....rrr.", "...rrrr.", "..rrrrr.", ".rrrrrr.", "wwwwwwwww"), 14, 11)
+private val WITCH_HAT = Outfit(listOf(".....d...", "....dd...", "...ddd...", "..dddd...", "..llll...", ".dddddd..", "ddddddddd"), 14, 11)
+private val TOP_HAT = Outfit(listOf("..ggggg..", "..ggggg..", "..ggggg..", "..kyyyk..", "ggggggggg"), 14, 11)
+private val BOW = Outfit(listOf("pp...pp", "ppppppp", "pp...pp"), 15, 18)
+private val TULIP = Outfit(listOf(".p.p.", "ppppp", "ppppp", ".ppp.", "..g..", ".gg..", "..g.."), 14, 11)
+private val SPROUT = Outfit(listOf("gg.gg", ".ggg.", "..g..", "..g.."), 14, 11)
+private val SHADES = Outfit(listOf("kwkkkkkwkk", "kkkkkkkkk", ".kkkkkkk."), 15, 26)
 
 private val OUTFIT_COLORS = mapOf(
     'r' to Color(0xFFD9575B), 'w' to Color(0xFFF4F4F6), 'l' to Color(0xFF9F9DF2), 'p' to Color(0xFFF08DB0),
     'y' to Color(0xFFF2C94C), 'd' to Color(0xFF3A3150), 'g' to Color(0xFF5DAE6B), 'k' to Color(0xFF18181A),
 )
 
-/** Draws an outfit: [x], [y] is the cloud's top left corner, [k] the scale, [step] the cloud's pixel. */
-internal fun DrawScope.drawOutfit(h: Holiday, x: Float, y: Float, k: Float, step: Float) {
-    val pic = h.outfit ?: return
-    val wide = pic.maxOf { it.length }
-    val left = x + h.anchor * k - wide * step / 2
-    // shades sit on the pot's screen, everything else above the leaves
-    val bottom = if (h == Holiday.Summer) y + step * 24f else y + step * 7f
-    pic.forEachIndexed { r, row ->
+/** Draws an outfit on the sprout's grid: [x], [y] is the virtual origin, [k] the scale. */
+internal fun DrawScope.drawOutfit(h: Holiday, x: Float, y: Float, k: Float) {
+    val o = h.outfit ?: return
+    val left = o.center - o.pic.maxOf { it.length } / 2
+    o.pic.forEachIndexed { r, row ->
         row.forEachIndexed { cI, ch ->
-            OUTFIT_COLORS[ch]?.let { drawRect(it, Offset(left + cI * step, bottom - (pic.size - r) * step), Size(step, step)) }
+            OUTFIT_COLORS[ch]?.let { drawGridRect(x, y, k, (left + cI).toFloat(), (o.bottom - o.pic.size + r).toFloat(), it) }
         }
     }
 }

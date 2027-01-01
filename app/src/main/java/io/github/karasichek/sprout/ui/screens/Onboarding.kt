@@ -229,8 +229,8 @@ private fun WelcomeStep() {
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     Column(Modifier.fillMaxSize().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
-        io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 150.dp, height = 102.dp), cue = 0)
-        Spacer(Modifier.height(28.dp))
+        io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 150.dp, height = 132.dp), cue = 0)
+        Spacer(Modifier.height(20.dp))
         Appear(shown, 0) { Heading("Hi, I'm sprout", size = 34.sp) }
         Spacer(Modifier.height(10.dp))
         Appear(shown, 1) { Txt("An agent that writes and runs code, right on this phone.", size = 18.sp, color = c.textDim, lineHeight = 25.sp) }
@@ -429,9 +429,9 @@ private fun TourStep(i: Int) {
                 Txt(page.say, size = 20.sp, weight = FontWeight.SemiBold, align = TextAlign.Center)
             }
         }
-        Spacer(Modifier.height(26.dp))
-        io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 190.dp, height = 130.dp), cue = i)
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(18.dp))
+        io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 200.dp, height = 160.dp), cue = i)
+        Spacer(Modifier.height(22.dp))
         Appear(shown, 2) { Txt(page.note, size = 16.sp, color = c.textDim, lineHeight = 23.sp, align = TextAlign.Center) }
         Spacer(Modifier.height(22.dp))
         Appear(shown, 3) { TourPicture(i) }
@@ -573,9 +573,9 @@ private fun EnterCloud(onDone: () -> Unit) {
                 // the body fades before it fills the screen: only the eye and the background remain
                 alpha = (1f - (zoom.value - 1f) / 5f).coerceIn(0f, 1f)
                 // dive into the left eye on the pot's screen
-                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.454f, 0.734f)
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.47f, 0.828f)
             }) {
-                io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 220.dp, height = 150.dp), interactive = false, cue = "enter")
+                io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 220.dp, height = 176.dp), interactive = false, cue = "enter")
             }
         }
     }
