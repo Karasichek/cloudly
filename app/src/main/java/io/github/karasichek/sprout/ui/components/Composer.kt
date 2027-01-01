@@ -21,7 +21,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,6 +139,7 @@ fun ComposerHost(
     /** Over the chat, which shows a little through it. */
     floating: Boolean = false,
     leadingChips: (@Composable RowScope.() -> Unit)? = null,
+    onPlan: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -255,7 +255,7 @@ fun ComposerHost(
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
-    val todos = sessionId?.let { Graph.chats.chat(it).todos.map { t -> t.content } }.orEmpty()
+    val todos = sessionId?.let { Graph.chats.chat(it).todos.map { t -> t.content }.takeIf { list -> list.size >= 2 } }.orEmpty()
     if (!dict.active) {
         MsgBoxConcept(
             state = state,
@@ -269,6 +269,7 @@ fun ComposerHost(
             onDictate = { haptic(); startDict() },
             onSend = { onSend() },
             onStop = { haptic(); onStop() },
+            onPlan = onPlan,
         )
     } else {
         Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
@@ -364,7 +365,7 @@ private fun AttachmentChip(a: Attachment, number: Int?, onOpen: () -> Unit, onEd
         if (a.isImage) {
             AsyncImage(a.uri, if (a.name.isBlank()) "Attached image" else a.name, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh))
         } else {
-            Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(start = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh).padding(start = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 ExtBadge(a.name, 36.dp); Spacer(Modifier.width(10.dp))
                 Txt(a.name, size = 14.sp, maxLines = 2, modifier = Modifier.width(96.dp))
             }

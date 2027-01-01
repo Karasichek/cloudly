@@ -1,7 +1,6 @@
 package io.github.karasichek.sprout.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,8 +46,8 @@ fun InterruptedCard(id: String) {
     if (id !in set) return
     val shape = Oc.round(20.dp)
     Column(
-        Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(shape).background(c.surface)
-            .border(1.dp, c.warn.copy(alpha = 0.5f), shape).padding(16.dp),
+        Modifier.padding(horizontal = 12.dp, vertical = 6.dp).fillMaxWidth().clip(shape).background(c.surfaceHigh)
+            .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Warning, tint = c.warn, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -72,7 +71,7 @@ fun InterruptedBanner(onOpen: (String) -> Unit) {
     val ids = set.filter { Graph.chats.session(it) != null }
     if (ids.isEmpty()) return
     Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.warn.copy(alpha = 0.45f), Oc.round(20.dp))
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh)
             .tap(scale = 0.98f) { onOpen(ids.first()) }.padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -90,6 +89,7 @@ object Dismissed {
     val keys = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
     fun has(k: String) = keys[k] == true
     fun add(k: String) { keys[k] = true }
+    fun remove(k: String) { keys.remove(k) }
 }
 
 /**
@@ -117,7 +117,7 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             shown.forEach { (label, url) ->
                 Row(
-                    Modifier.clip(Oc.round(20.dp)).background(c.bg).border(1.dp, c.border, Oc.round(20.dp)),
+                    Modifier.clip(Oc.round(20.dp)).background(c.surfaceHigh),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(Modifier.tap(scale = 0.97f) { nav.push(Route.Preview(url, id)) }.padding(start = 12.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {

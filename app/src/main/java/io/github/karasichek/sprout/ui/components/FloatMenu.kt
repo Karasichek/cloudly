@@ -7,7 +7,6 @@ import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -150,8 +149,7 @@ fun FloatMenu(onDismiss: () -> Unit, items: List<FloatItem>, header: String? = n
             Surface(
                 modifier = Modifier.width(260.dp),
                 shape = shape,
-                color = c.surface,
-                border = BorderStroke(1.dp, c.border),
+                color = c.surfaceHigh,
             ) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     if (header != null) {
@@ -236,7 +234,7 @@ fun FloatSheet(
             // new design: a flat sheet like the almost dropdown, radius 16, it only fades and moves 4dp, no scaling
             val almost = io.github.karasichek.sprout.ui.theme.Oc.almost
             val shift = with(dens) { 4.dp.toPx() }
-            val shape = RoundedCornerShape(if (almost) 16.dp else 28.dp)
+            val shape = RoundedCornerShape(if (almost) 24.dp else 28.dp)
             Surface(
                 modifier = Modifier.offset { IntOffset(0, shownTop.toInt()) }
                     .padding(horizontal = 12.dp).fillMaxWidth()
@@ -250,8 +248,7 @@ fun FloatSheet(
                     }
                     .animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
                 shape = shape,
-                color = c.surface,
-                border = BorderStroke(1.dp, c.border),
+                color = c.surfaceHigh,
             ) {
                 Column(Modifier.fillMaxWidth().clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) {}) {
                     if (title != null) Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 6.dp)) {

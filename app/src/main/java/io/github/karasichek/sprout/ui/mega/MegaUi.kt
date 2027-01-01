@@ -302,7 +302,7 @@ fun MegaPauseButton(id: String) {
     val run = MegaSearch.runs[id] ?: return
     val paused = run.phase == MegaSearch.Phase.Paused
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape)
+        Modifier.size(48.dp).clip(CircleShape).background(c.boxBar)
             .tap { if (paused) MegaSearch.resumeSearch(id) else MegaSearch.pause(id) },
         contentAlignment = Alignment.Center,
     ) {

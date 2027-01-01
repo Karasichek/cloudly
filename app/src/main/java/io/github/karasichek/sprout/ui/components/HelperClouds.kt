@@ -10,7 +10,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -380,7 +379,7 @@ fun TaskPermissionPanel(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.accent.copy(alpha = 0.5f), Oc.round(20.dp)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HelperGlyph("asking", 32.dp, agent)
             Spacer(Modifier.width(12.dp))

@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.input.pointer.pointerInput
@@ -242,7 +241,7 @@ private fun ReplyBanner() {
                     ?.replace(Regex("[`*#>_]"), "")?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
             }
             Row(
-                Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp))
+                Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh)
                     .clickable { shown = null; io.github.karasichek.sprout.ui.NavMemory.nav.openChat(id) }.padding(horizontal = 14.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -583,7 +582,7 @@ private fun ServerBanner(rt: RuntimeState) {
             exit = androidx.compose.animation.fadeOut(tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.slideOutVertically(tween(Mo.SMALL, easing = Mo.Out)) { -it / 2 },
         ) {
             Row(
-                Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).border(1.dp, c.border, Oc.pill).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
+                Modifier.padding(horizontal = 16.dp).clip(Oc.pill).background(c.surfaceHigh).animateContentSize(tween(Mo.SMALL, easing = Mo.Out))
                     .clickable(enabled = remoteId.isEmpty() && rt !is RuntimeState.Starting) {
                         when {
                             !Graph.paths.localSupported -> Graph.chats.openRequest.value = "route:code"
@@ -620,7 +619,7 @@ private fun UndoHost() {
             var last by remember { mutableStateOf(u) }
             if (u != null) last = u
             Row(
-                Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp)).padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Txt(last?.text.orEmpty(), size = 15.sp, color = c.text)
@@ -642,7 +641,7 @@ private fun ToastHost() {
     }
     Box(Modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 120.dp), contentAlignment = Alignment.BottomCenter) {
         AnimatedVisibility(msg != null) {
-            Box(Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).border(1.dp, c.border, Oc.round(20.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
+            Box(Modifier.padding(horizontal = 24.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Txt(msg.orEmpty(), size = 15.sp, color = c.text, maxLines = 4)
             }
         }

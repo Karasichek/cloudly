@@ -214,16 +214,18 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fille
 fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, danger: Boolean = false) {
     val c = Oc.c
     val fg = if (filled && danger) androidx.compose.ui.graphics.Color.White else if (filled) c.bg else if (danger) c.danger else c.text
+    val bg = when {
+        filled && danger -> c.danger
+        filled -> c.text
+        danger -> c.danger.copy(alpha = 0.12f)
+        else -> c.surfaceHigh
+    }
     Button(
         onClick = onClick,
         shapes = ButtonDefaults.shapes(shape = Oc.pill, pressedShape = Oc.round(12.dp)),
         modifier = modifier,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (filled) (if (danger) c.danger else c.text) else Color.Transparent,
-            contentColor = fg,
-        ),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg),
         elevation = null,
-        border = if (filled) null else BorderStroke(1.dp, if (danger) c.danger.copy(alpha = .5f) else c.border),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
     ) { Txt(text, size = 14.sp, color = fg, weight = FontWeight.Medium, maxLines = 1) }
 }
@@ -243,7 +245,7 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
             checkedIconColor = if (almost) c.bg else c.surface,
             uncheckedThumbColor = c.textDim,
             uncheckedTrackColor = c.surfaceHigh,
-            uncheckedBorderColor = c.border,
+            uncheckedBorderColor = Color.Transparent,
             uncheckedIconColor = c.textDim,
         ),
     )

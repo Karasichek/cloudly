@@ -9,7 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
@@ -113,6 +112,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     LaunchedEffect(pickReq) { if (pickReq > pickStart) state.showModel = true }
     var viewer by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     var menu by remember { mutableStateOf(false) }
+    var planOpen by remember(id) { mutableStateOf<Boolean?>(null) }
     var rename by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showDiff by remember { mutableStateOf(false) }
@@ -445,7 +445,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = io.github.karasichek.sprout.data.I18n.t("Scroll down")) { stick = true; scope.launch { listState.animateScrollToItem(chat.messages.size) } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.boxBar), contentAlignment = Alignment.Center) {
                         Ico(Ic.ChevronDown, size = 22.dp, contentDescription = io.github.karasichek.sprout.data.I18n.t("Scroll down"))
                     }
                 }
@@ -476,7 +476,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             // the same round button as the usage ring next to it, so the two sit as a pair
                             Spacer(Modifier.width(8.dp))
                             Box(
-                                Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap { menu = true },
+                                Modifier.size(48.dp).clip(CircleShape).background(c.boxBar).tap { menu = true },
                                 contentAlignment = Alignment.Center,
                             ) { Ico(Ic.More, size = 22.dp) }
                             if (menu) ChatMenu(
@@ -541,7 +541,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             // the agent's plan, right over the input while it works
             // the plan was written after the last message of yours: it is this reply's, done or not
             val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            val planKey = io.github.karasichek.sprout.ui.components.planKey(id, chat.todos)
+            if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.ProgressCard(
+                chat.todos, busy, id, fresh,
+                openOverride = planOpen,
+                onOpenChange = { planOpen = it },
+            )
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
                     (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) { it / 4 }) togetherWith
@@ -580,6 +585,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         else scope.launch { runCatching { Graph.chats.stop(id) } }
                     },
                     onVoice = if (incognito) null else ({ voice = true }),
+                    onPlan = {
+                        io.github.karasichek.sprout.ui.components.Dismissed.remove(planKey)
+                        planOpen = true
+                    },
                 )
             }
         }
@@ -820,8 +829,8 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
-                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface)
-                    .border(1.dp, c.border, shape).padding(vertical = 8.dp),
+                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surfaceHigh)
+                    .padding(vertical = 8.dp),
             ) {
                 items.forEach { item ->
                     if (item.lead) {
@@ -870,7 +879,7 @@ internal fun ComposerChips(dir: String, git: Boolean, modifier: Modifier = Modif
 private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
     val c = Oc.c
     Row(
-        modifier.clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier.clip(Oc.round(20.dp)).background(c.surfaceHigh).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))

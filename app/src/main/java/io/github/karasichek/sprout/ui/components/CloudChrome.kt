@@ -5,12 +5,10 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +25,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,41 +72,39 @@ import kotlinx.coroutines.launch
 
 val LocalInTopBar = compositionLocalOf { false }
 
-/** Round outlined button used in the top bar. */
+/** Round tonal button used in the top bar and side menu. */
 @Composable
 fun CloudCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = io.github.karasichek.sprout.ui.theme.iconLabel(icon)) {
     val c = Oc.c
-    Surface(
+    androidx.compose.material3.FilledIconButton(
         onClick = onClick,
         modifier = Modifier.size(size).semantics { if (contentDescription != null) this.contentDescription = contentDescription },
         shape = CircleShape,
-        color = c.surfaceHigh,
-        border = BorderStroke(1.dp, c.border),
-    ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { TopBarIcon(icon, tint, 22.dp) } }
+        colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = c.boxBar, contentColor = tint),
+    ) { TopBarIcon(icon, tint, 22.dp) }
 }
 
-/** Model pill in the header: just the model in grey, like "Kimi K2.8 Preview". */
+/** Model pill in the header: the same tonal fill as the message box. */
 @Composable
 fun CloudModelPill(onClick: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
-    Surface(
+    androidx.compose.material3.Button(
         onClick = onClick,
         modifier = Modifier.padding(start = 8.dp).height(48.dp),
-        shape = CircleShape,
-        color = if (Oc.almost) Color.Transparent else c.surfaceHigh,
-        border = BorderStroke(1.dp, c.border),
+        shapes = androidx.compose.material3.ButtonDefaults.shapes(shape = CircleShape, pressedShape = Oc.round(20.dp)),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c.boxBar, contentColor = c.text),
+        elevation = null,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 0.dp),
     ) {
-        Row(Modifier.fillMaxHeight().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (prefs.megaArmed) {
-                Txt("Deep research", size = 17.sp, maxLines = 1)
-                Spacer(Modifier.width(7.dp))
-                Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
-            } else {
-                Txt(name.removeSuffix(" Free"), size = 17.sp, maxLines = 1)
-            }
+        if (prefs.megaArmed) {
+            Txt("Deep research", size = 17.sp, maxLines = 1)
+            Spacer(Modifier.width(7.dp))
+            Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
+        } else {
+            Txt(name.removeSuffix(" Free"), size = 17.sp, maxLines = 1)
         }
     }
 }
@@ -161,7 +155,7 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
             Column(
                 Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }
-                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),
@@ -244,7 +238,6 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
                             ) {
                                 Column(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.surfaceHigh)
-                                        .border(1.dp, c.border, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                                         .clickable(remember { MutableInteractionSource() }, null) {}.padding(bottom = 6.dp),
                                 ) {
                                     // the same row, now open: a tap folds it back
@@ -434,7 +427,7 @@ fun CloudAddPanel(
             Column(
                 Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * 24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
-                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),

@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +55,7 @@ fun SlashMenu(state: ComposerState, nav: Nav?) {
     AnimatedVisibility(open, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         Column(
             Modifier.padding(horizontal = 12.dp).padding(top = 4.dp).fillMaxWidth().clip(shape)
-                .background(c.surface).border(1.dp, c.border, shape)
+                .background(c.surfaceHigh)
                 .heightIn(max = 300.dp).verticalScroll(rememberScrollState()).padding(vertical = 6.dp),
         ) {
             if (items.isEmpty()) Txt(if (all.isEmpty()) "Loading skills…" else "No skill named /$q", Modifier.padding(horizontal = 18.dp, vertical = 12.dp), size = 15.sp, color = c.textDim)

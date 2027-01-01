@@ -54,7 +54,10 @@ class OcColors(
     val userBubble: Color,
     val codeBg: Color,
     val scrim: Color,
-)
+) {
+    /** Fill of the message box and the controls that share its tonal surface. */
+    val boxBar: Color get() = lerp(surfaceHigh, accent, 0.24f)
+}
 
 /**
  * Google Sans Flex (OFL), the Material 3 Expressive typeface: one variable file, the weight

@@ -1,6 +1,5 @@
 package io.github.karasichek.sprout.ui.components
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -74,11 +73,11 @@ fun MsgBoxConcept(
     onDictate: () -> Unit = {},
     onSend: () -> Unit = {},
     onStop: () -> Unit = {},
+    onPlan: () -> Unit = {},
 ) {
     val c = Oc.c
-    val bar = lerp(c.surfaceHigh, c.accent, 0.24f)
+    val bar = c.boxBar
     val onBar = c.text
-    var planOpen by remember { mutableStateOf(false) }
     var levelsOpen by remember { mutableStateOf(false) }
     val variant = Graph.prefs.variant
     val thinkingOn = variant != "none"
@@ -91,24 +90,13 @@ fun MsgBoxConcept(
     }
 
     Column(modifier.fillMaxWidth()) {
-        if (planSteps.isNotEmpty()) {
-            if (planOpen) Column(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp).animateContentSize()
-                    .background(c.surface, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                planSteps.forEachIndexed { i, step ->
-                    if (i > 0) Spacer(Modifier.height(6.dp))
-                    Txt("${i + 1}. $step", size = 15.sp, color = c.text, maxLines = 2, raw = true)
-                }
-            }
-        }
         if (planSteps.isNotEmpty() || leadingChips != null) {
             Row(
                 Modifier.fillMaxWidth().padding(bottom = 8.dp).horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (planSteps.isNotEmpty()) ConceptChip(Ic.ListCheck, "Plan", bar, onBar) { planOpen = !planOpen }
+                if (planSteps.isNotEmpty()) ConceptChip(Ic.ListCheck, "Plan", bar, onBar, onPlan)
                 leadingChips?.invoke(this)
             }
         }

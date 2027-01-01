@@ -48,16 +48,30 @@ import io.github.karasichek.sprout.ui.theme.Oc
  * agent live. When the agent stops it folds to one line and stays until the next message asks for something else.
  * The cross puts this plan away; a new plan (other steps) shows again.
  */
+fun planKey(sessionId: String, todos: List<Todo>): String {
+    val steps = todos.filter { it.status != "cancelled" }
+    return "plan:$sessionId:" + steps.joinToString("\n") { it.content }.hashCode()
+}
+
 @Composable
-fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: Boolean) {
+fun ProgressCard(
+    todos: List<Todo>,
+    working: Boolean,
+    sessionId: String,
+    fresh: Boolean,
+    openOverride: Boolean? = null,
+    onOpenChange: ((Boolean?) -> Unit)? = null,
+) {
     val c = Oc.c
     val steps = todos.filter { it.status != "cancelled" }
     val done = steps.count { it.status == "completed" }
     // a finished plan stays while it belongs to the last reply
-    val key = "plan:$sessionId:" + steps.joinToString("\n") { it.content }.hashCode()
-    val show = steps.size >= 2 && (working || done < steps.size || fresh) && !Dismissed.has(key)
+    val key = planKey(sessionId, todos)
+    val show = steps.size >= 2 && (openOverride == true || working || done < steps.size || fresh) && !Dismissed.has(key)
     // open while the agent works, folded to one line when it stops; a tap decides for good
-    var userOpen by rememberSaveable(sessionId) { mutableStateOf<Boolean?>(null) }
+    var rememberedOpen by rememberSaveable(sessionId) { mutableStateOf<Boolean?>(null) }
+    val userOpen = openOverride ?: rememberedOpen
+    val setOpen: (Boolean?) -> Unit = { if (onOpenChange != null) onOpenChange(it) else rememberedOpen = it }
     val open = userOpen ?: working
     AnimatedVisibility(show, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         val current = steps.firstOrNull { it.status == "in_progress" } ?: steps.firstOrNull { it.status == "pending" }
@@ -66,10 +80,10 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
         Column(
             Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clip(shape)
                 // solid page colour with a hairline: the reply under it must not show through the steps
-                .background(c.bg).border(1.dp, c.border, shape).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
+                .background(c.surfaceHigh).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
         ) {
             Row(
-                Modifier.fillMaxWidth().tap(scale = 1f) { userOpen = !open }.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                Modifier.fillMaxWidth().tap(scale = 1f) { setOpen(!open) }.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ProgressRing(done, steps.size)
@@ -81,7 +95,7 @@ fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: 
                     Txt(current.content, Modifier.weight(1f), size = 14.sp, color = c.textDim, maxLines = 1, raw = true)
                 } else Spacer(Modifier.weight(1f))
                 Ico(Ic.ChevronDown, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(turn))
-                Box(Modifier.size(34.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add(key) }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(34.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add(key); setOpen(null) }, contentAlignment = Alignment.Center) {
                     Ico(Ic.Close, tint = c.textDim, size = 15.dp)
                 }
             }

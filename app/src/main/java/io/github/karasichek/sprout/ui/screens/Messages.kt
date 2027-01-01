@@ -6,7 +6,6 @@ import androidx.compose.animation.animateContentSize
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
@@ -588,7 +587,7 @@ fun PermissionCard(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         Graph.scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(16.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 22.dp); Spacer(Modifier.width(10.dp))
             Txt("Permission needed", size = 17.sp, weight = FontWeight.Medium)
@@ -630,7 +629,7 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
     // like the Claude app: a big question, numbered answers with their hints under them, then "Something else", a mic and Skip
     Column(
         Modifier.padding(horizontal = 14.dp).fillMaxWidth().heightIn(max = screenH * 0.7f)
-            .clip(Oc.round(28.dp)).background(c.surface).border(1.dp, c.border, Oc.round(28.dp)),
+            .clip(Oc.round(28.dp)).background(c.surfaceHigh),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = 10.dp, bottom = 6.dp)) {
@@ -691,9 +690,9 @@ fun QuestionPanel(q: QuestionReq, directory: String?) {
             } else Spacer(Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             val ready = typed || (item.multiple && picked[page].isNotEmpty())
-            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surface.copy(alpha = 0f), androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qBtn")
+            val fill by androidx.compose.animation.animateColorAsState(if (ready) c.text else c.surfaceHigh, androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out), label = "qBtn")
             Box(
-                Modifier.height(52.dp).clip(Oc.pill).background(fill).then(if (ready) Modifier else Modifier.border(1.dp, c.textDim.copy(alpha = 0.5f), Oc.pill))
+                Modifier.height(52.dp).clip(Oc.pill).background(fill)
                     .tap { if (ready) next() else skip() }.padding(horizontal = 22.dp),
                 contentAlignment = Alignment.Center,
             ) { Txt(if (ready) (if (page < q.questions.lastIndex) "Next" else "Send") else "Skip", size = 17.sp, weight = FontWeight.SemiBold, color = if (ready) c.bg else c.text) }
@@ -709,7 +708,7 @@ fun PermissionPanel(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         Graph.scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Ico(Ic.Shield, tint = c.warn, size = 20.dp); Spacer(Modifier.width(10.dp))
             Txt(io.github.karasichek.sprout.data.I18n.t("Allow") + " " + io.github.karasichek.sprout.data.I18n.t(r.permission) + "?", size = 16.sp, weight = FontWeight.Medium, raw = true)
@@ -732,7 +731,7 @@ private fun QuestionResult(input: JsonObject?, state: JsonObject?) {
     val answers = state?.obj("metadata")?.arr("answers")?.map { a ->
         ((a as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } ?: listOfNotNull((a as? JsonPrimitive)?.contentOrNull)).joinToString(", ")
     }.orEmpty()
-    Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surfaceHigh).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Txt("Question", size = 14.sp, color = c.textDim)
         qs.forEachIndexed { i, q ->
             Txt(q, size = 16.sp, color = c.textDim, lineHeight = 22.sp)
@@ -909,7 +908,7 @@ private fun CompactedLine(summary: String, done: Boolean) {
             enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(Mo.MEDIUM, easing = Mo.Out)),
             exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(Mo.TAP, easing = Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)),
         ) {
-            Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).border(1.dp, c.border, Oc.round(16.dp)).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surfaceHigh).padding(16.dp)) {
                 Txt("What the model kept", size = 13.sp, color = c.textDim)
                 Spacer(Modifier.height(8.dp))
                 Txt(summary, size = 14.sp, color = c.textDim, lineHeight = 20.sp, raw = true)
