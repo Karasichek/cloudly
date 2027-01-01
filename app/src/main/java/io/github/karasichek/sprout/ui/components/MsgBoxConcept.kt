@@ -54,8 +54,8 @@ import io.github.karasichek.sprout.ui.theme.Oc
 /**
  * The Noderaft "Group 5" message box, wired to the live composer for the test beta.
  * The new control is Thinking: a tap toggles the reasoning level between none and the model's default,
- * the arrow opens the full level list ([EffortMenu]). The Plan chip folds the plan panel; the folder and
- * port preview chips above the bar are the ones the app already draws.
+ * the arrow opens the full level list ([EffortMenu]). The Plan chip folds the plan panel; the folder,
+ * branch and port preview chips share its row and style.
  */
 @Composable
 fun MsgBoxConcept(
@@ -91,12 +91,12 @@ fun MsgBoxConcept(
     Column(modifier.fillMaxWidth()) {
         if (planSteps.isNotEmpty() || leadingChips != null) {
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (planSteps.isNotEmpty()) ConceptChip(Ic.ListCheck, "Plan", bar, onBar, onPlan)
-                leadingChips?.let { Box(Modifier.weight(1f)) { it() } }
+                if (planSteps.isNotEmpty()) ConceptChip(Ic.ListCheck, "Plan", onPlan)
+                leadingChips?.invoke()
             }
         }
         if (state.attachments.isNotEmpty()) {
@@ -172,21 +172,30 @@ fun MsgBoxConcept(
     }
 }
 
+/** One chip style for the row above the message box: Plan, folder, branch and port preview. */
 @Composable
-private fun ConceptChip(
-    icon: ImageVector,
+internal fun ConceptChip(
+    icon: ImageVector? = null,
     label: String,
-    bar: Color,
-    onBar: Color,
     onClick: () -> Unit,
+    dot: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
+    val c = Oc.c
     Row(
-        Modifier.height(36.dp).background(bar, RoundedCornerShape(14.dp)).tap(onClick = onClick).padding(horizontal = 10.dp),
+        Modifier.height(36.dp).clip(RoundedCornerShape(14.dp)).background(c.boxBar),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Ico(icon, tint = onBar, size = 22.dp)
-        Spacer(Modifier.width(8.dp))
-        Txt(label, color = onBar, size = 17.sp, weight = FontWeight.Medium, maxLines = 1, raw = true)
+        Row(
+            Modifier.fillMaxHeight().tap(scale = 0.97f, onClick = onClick)
+                .padding(start = 10.dp, end = if (trailing == null) 10.dp else 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (dot) Box(Modifier.padding(end = 8.dp).size(6.dp).clip(CircleShape).background(c.ok))
+            if (icon != null) { Ico(icon, tint = c.text, size = 20.dp); Spacer(Modifier.width(8.dp)) }
+            Txt(label, color = c.text, size = 15.sp, weight = FontWeight.Medium, maxLines = 1, raw = true)
+        }
+        trailing?.invoke()
     }
 }
 

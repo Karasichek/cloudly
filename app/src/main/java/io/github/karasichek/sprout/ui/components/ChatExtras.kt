@@ -1,7 +1,6 @@
 package io.github.karasichek.sprout.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -114,22 +112,19 @@ fun PreviewChips(chat: Chat, id: String, nav: Nav) {
         enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(io.github.karasichek.sprout.ui.theme.Mo.SMALL, easing = io.github.karasichek.sprout.ui.theme.Mo.Out)) + androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(io.github.karasichek.sprout.ui.theme.Mo.SMALL, easing = io.github.karasichek.sprout.ui.theme.Mo.Out)),
         exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(io.github.karasichek.sprout.ui.theme.Mo.TAP, easing = io.github.karasichek.sprout.ui.theme.Mo.Out)) + androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(io.github.karasichek.sprout.ui.theme.Mo.SMALL, easing = io.github.karasichek.sprout.ui.theme.Mo.Out)),
     ) {
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             shown.forEach { (label, url) ->
-                Row(
-                    Modifier.clip(Oc.round(20.dp)).background(c.surfaceHigh),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(Modifier.tap(scale = 0.97f) { nav.push(Route.Preview(url, id)) }.padding(start = 12.dp, end = 4.dp, top = 7.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // a small green dot: it is running right now
-                        androidx.compose.foundation.layout.Box(Modifier.padding(end = 8.dp).size(6.dp).clip(CircleShape).background(c.ok))
-                        Txt("Preview $label", size = 13.sp, maxLines = 1)
-                    }
-                    androidx.compose.foundation.layout.Box(
-                        Modifier.size(30.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add("preview:$id:$url") },
-                        contentAlignment = Alignment.Center,
-                    ) { Ico(Ic.Close, tint = c.textDim, size = 14.dp) }
-                }
+                ConceptChip(
+                    label = "Preview $label",
+                    onClick = { nav.push(Route.Preview(url, id)) },
+                    dot = true,
+                    trailing = {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(30.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add("preview:$id:$url") },
+                            contentAlignment = Alignment.Center,
+                        ) { Ico(Ic.Close, tint = c.textDim, size = 14.dp) }
+                    },
+                )
             }
         }
     }

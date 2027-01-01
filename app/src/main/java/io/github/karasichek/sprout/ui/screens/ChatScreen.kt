@@ -9,8 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -527,25 +525,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             io.github.karasichek.sprout.ui.components.InterruptedCard(id)
             if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.HelperClouds(id)
-            // folder · branch of a code chat, a tap opens Git (Settings → Layout); the preview sits to their right, above the plan
             val dir = chat.directory
             val showDir = Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.sprout.data.CHAT_DIR
-            if (myQuestion == null && myPerm == null) Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    io.github.karasichek.sprout.ui.components.PreviewChips(chat, id, nav)
-                }
-            }
-            // the agent's plan, right over the input while it works
-            // the plan was written after the last message of yours: it is this reply's, done or not
-            val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            val planKey = io.github.karasichek.sprout.ui.components.planKey(id, chat.todos)
+            // the agent's plan, folded and unfolded by the Plan chip
             if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.ProgressCard(
-                chat.todos, busy, id, fresh,
-                openOverride = planOpen,
-                onOpenChange = { planOpen = it },
+                chat.todos, busy, openOverride = planOpen,
             )
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
@@ -564,7 +548,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
                     placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else "Reply to ${if (io.github.karasichek.sprout.data.Persona.on) "sprout" else "OpenCode"}…",
                     dashed = incognito, floating = true,
-                    leadingChips = if (showDir) ({ ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier) { showGit = true } }) else null,
+                    leadingChips = {
+                        if (showDir) ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier) { showGit = true }
+                        io.github.karasichek.sprout.ui.components.PreviewChips(chat, id, nav)
+                    },
                     onSend = {
                         val text = state.text.trim()
                         val atts = state.attachments.toList()
@@ -585,10 +572,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         else scope.launch { runCatching { Graph.chats.stop(id) } }
                     },
                     onVoice = if (incognito) null else ({ voice = true }),
-                    onPlan = {
-                        io.github.karasichek.sprout.ui.components.Dismissed.remove(planKey)
-                        planOpen = true
-                    },
+                    onPlan = { planOpen = !(planOpen ?: busy) },
                 )
             }
         }
@@ -869,21 +853,9 @@ internal fun ComposerChips(dir: String, git: Boolean, modifier: Modifier = Modif
     val branch by androidx.compose.runtime.produceState<String?>(null, dir, git) {
         value = if (git) runCatching { io.github.karasichek.sprout.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
     }
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, Modifier.weight(1f, fill = false), onGit)
-        branch?.let { Chip(Ic.Branch, it, Modifier, onGit) }
-    }
-}
-
-@Composable
-private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
-    val c = Oc.c
-    Row(
-        modifier.clip(Oc.round(20.dp)).background(c.surfaceHigh).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))
-        Txt(text, size = 14.sp, maxLines = 1)
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        io.github.karasichek.sprout.ui.components.ConceptChip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, onGit)
+        branch?.let { io.github.karasichek.sprout.ui.components.ConceptChip(Ic.Branch, it, onGit) }
     }
 }
 
