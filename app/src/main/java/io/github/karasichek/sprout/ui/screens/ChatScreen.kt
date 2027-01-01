@@ -508,7 +508,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val myPerm = perms.firstOrNull { it.sessionID == id } ?: perms.firstOrNull { p -> allS[p.sessionID]?.parentID == id }
             val myQuestion = questions.firstOrNull { it.sessionID == id }
             if (io.github.karasichek.sprout.data.Rewind.undone[id] == true && editing == null) Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Refresh, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -517,7 +517,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             editing?.let {
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Ico(Ic.Edit, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -686,7 +686,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
         else if (list.isEmpty()) LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(touched, key = { it }) { f ->
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Oc.round(16.dp)).background(c.surface)
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh)
                         .clickable { onDismiss(); io.github.karasichek.sprout.ui.components.FileView.open(io.github.karasichek.sprout.ui.components.ViewSrc.Remote(f, directory)) }
                         .padding(14.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -699,7 +699,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
             items(list, key = { it.str("file") ?: it.toString() }) { f ->
                 var open by remember { mutableStateOf(false) }
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surfaceHigh).clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(10.dp))
                         Txt(f.str("file") ?: "", size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
                         Txt("+${f.long("additions") ?: 0}", size = 14.sp, color = c.ok); Spacer(Modifier.width(8.dp))
@@ -869,9 +869,9 @@ internal fun ComposerChips(dir: String, git: Boolean, modifier: Modifier = Modif
     val branch by androidx.compose.runtime.produceState<String?>(null, dir, git) {
         value = if (git) runCatching { io.github.karasichek.sprout.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
     }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, Modifier.weight(1f, fill = false), onGit)
-        branch?.let { Chip(Ic.Branch, it, Modifier.weight(1f, fill = false), onGit) }
+        branch?.let { Chip(Ic.Branch, it, Modifier, onGit) }
     }
 }
 

@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.border
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -310,7 +309,7 @@ fun Markdown(text: String, modifier: Modifier = Modifier, serif: Boolean = Graph
             sections.forEachIndexed { i, sec ->
                 val boxed = sec.first() is Block.Head
                 Column(
-                    (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).border(1.dp, c.border, RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
+                    (if (boxed) Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surfaceHigh).padding(horizontal = 18.dp, vertical = 16.dp) else Modifier.fillMaxWidth())
                         .then(if (i == sections.lastIndex) Modifier.animateContentSize(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) else Modifier),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) { sec.forEachIndexed { j, b -> MdBlock(b, chat, family, mono, headTop = !(boxed && j == 0)) } }

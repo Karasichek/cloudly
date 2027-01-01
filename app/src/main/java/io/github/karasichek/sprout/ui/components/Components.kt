@@ -244,7 +244,7 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
             checkedBorderColor = if (almost) c.text else c.toggleOn,
             checkedIconColor = if (almost) c.bg else c.surface,
             uncheckedThumbColor = c.textDim,
-            uncheckedTrackColor = c.surfaceHigh,
+            uncheckedTrackColor = if (c.isDark) c.bg else c.border,
             uncheckedBorderColor = Color.Transparent,
             uncheckedIconColor = c.textDim,
         ),

@@ -155,7 +155,7 @@ fun HelperClouds(sessionId: String) {
         Modifier.fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .clip(Oc.round(20.dp))
-            .background(c.surface)
+            .background(c.surfaceHigh)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom,
@@ -341,7 +341,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
                     if (r.prompt.isNotBlank()) {
                         var full by remember { mutableStateOf(false) }
                         Spacer(Modifier.height(10.dp))
-                        Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).background(c.surface).clickable { full = !full }.padding(14.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).background(c.surfaceHigh).clickable { full = !full }.padding(14.dp)) {
                             Txt(if (full || r.prompt.length <= 240) r.prompt else r.prompt.take(240) + "…", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                             if (r.prompt.length > 240) Txt(if (full) "Show less" else "Show the whole brief", size = 13.sp, color = c.link, modifier = Modifier.padding(top = 6.dp))
                         }

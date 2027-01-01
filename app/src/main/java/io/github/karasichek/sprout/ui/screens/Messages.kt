@@ -509,7 +509,7 @@ fun ToolCard(p: Part, onImage: (String) -> Unit) {
     val head = if (plan != null) "Plan ${plan.count { it == "completed" }}/${plan.size}"
         else title ?: (name + toolSummary(input).let { if (it.isBlank()) "" else ": $it" })
 
-    Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface)) {
+    Column(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surfaceHigh)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Ico(toolIcon(name), tint = c.textDim, size = 20.dp); Spacer(Modifier.width(12.dp))
             Txt(head, size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f)); Spacer(Modifier.width(10.dp))
@@ -867,7 +867,7 @@ private fun RememberCard(p: Part) {
     val c = Oc.c
     val answer = Graph.prefs.memoryAnswer(call)
     Column(
-        Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).animateContentSize().padding(16.dp),
+        Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surfaceHigh).animateContentSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

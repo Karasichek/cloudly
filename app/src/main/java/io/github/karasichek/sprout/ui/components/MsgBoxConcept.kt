@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,7 +65,7 @@ fun MsgBoxConcept(
     placeholder: String = "Enter the message...",
     skillColors: VisualTransformation? = null,
     planSteps: List<String> = emptyList(),
-    leadingChips: (@Composable RowScope.() -> Unit)? = null,
+    leadingChips: (@Composable () -> Unit)? = null,
     onBoxBounds: (Rect) -> Unit = {},
     onPlus: () -> Unit = {},
     onVoice: (() -> Unit)? = null,
@@ -92,12 +91,12 @@ fun MsgBoxConcept(
     Column(modifier.fillMaxWidth()) {
         if (planSteps.isNotEmpty() || leadingChips != null) {
             Row(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp).horizontalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (planSteps.isNotEmpty()) ConceptChip(Ic.ListCheck, "Plan", bar, onBar, onPlan)
-                leadingChips?.invoke(this)
+                leadingChips?.let { Box(Modifier.weight(1f)) { it() } }
             }
         }
         if (state.attachments.isNotEmpty()) {

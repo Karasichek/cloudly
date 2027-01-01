@@ -25,7 +25,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -138,7 +137,7 @@ fun ComposerHost(
     onVoice: (() -> Unit)? = null,
     /** Over the chat, which shows a little through it. */
     floating: Boolean = false,
-    leadingChips: (@Composable RowScope.() -> Unit)? = null,
+    leadingChips: (@Composable () -> Unit)? = null,
     onPlan: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
@@ -233,7 +232,6 @@ fun ComposerHost(
 
     // sprout: one line while idle, Claude's card while typing. One progress drives the layout inside and the
     // corners outside (a half circle of the 62dp line easing to the card's 24dp)
-    val cloudFill = androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f)
     // it opens with the keyboard, as Claude's does: a tap first only focuses, the card grows as the keyboard
     // starts to rise (and folds as it starts to go). With no on-screen keyboard it opens a moment after the tap
     val imeOpening = io.github.karasichek.sprout.ui.theme.rememberImeOpening()
