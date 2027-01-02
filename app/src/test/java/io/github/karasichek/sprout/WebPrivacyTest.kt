@@ -56,6 +56,6 @@ class WebPrivacyTest {
 
     @Test fun userinfoDoesNotHideTheHost() {
         assertTrue(WebPrivacy.needsAsk("https://evil.com@vk.com/ivan"))
-        assertTrue(WebPrivacy.blocks(listOf("webfetch" to "https://evil.com@vk.com/ivan")))
+        assertTrue(WebPrivacy.blocks(listOf("https://evil.com@vk.com/ivan")))
     }
 }
