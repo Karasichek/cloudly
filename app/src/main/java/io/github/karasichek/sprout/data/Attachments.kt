@@ -55,33 +55,51 @@ object Attachments {
             saveUpload(name, bytes)
             return listOf(part)
         }
-        val bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { it.readBytes() }
         if (io.github.karasichek.sprout.Graph.devices.isRemote) {
             // a file can't be put on someone else's computer: send the text right in the message
-            if (!isTextLike(a.mime, a.name) || bytes.size > 256_000) throw java.io.IOException("Only images and text files can be sent to a remote device")
+            if (!isTextLike(a.mime, a.name)) throw java.io.IOException("Only images and text files can be sent to a remote device")
+            val bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { readAtMost(it, 256_000) }
+                ?: throw java.io.IOException("Only images and text files can be sent to a remote device")
             return listOf(synthetic("<attached-file name=\"${a.name}\" mime=\"${a.mime}\" size=\"${bytes.size}\"/>\nContents of ${a.name}:\n```\n${String(bytes)}\n```"))
         }
-        val guest = saveUpload(a.name, bytes, uploads) ?: return emptyList()
-        return listOf(uploaded(guest, a.name, a.mime, bytes.size))
+        val saved = ctx.contentResolver.openInputStream(a.uri)!!.use { s -> saveUpload(a.name, uploads) { o -> s.copyTo(o) } } ?: return emptyList()
+        return listOf(uploaded(saved.first, a.name, a.mime, saved.second))
     }
 
-    private fun uploaded(guest: String, name: String, mime: String, size: Int) = synthetic(
+    private fun uploaded(guest: String, name: String, mime: String, size: Long) = synthetic(
         "<attached-file path=\"$guest\" name=\"$name\" mime=\"$mime\" size=\"$size\"/>\n" +
-            "The user attached the file $name ($mime, ${human(size.toLong())}). It is saved at $guest — open it with your tools when needed.",
+            "The user attached the file $name ($mime, ${human(size)}). It is saved at $guest — open it with your tools when needed.",
     )
 
-    private fun saveUpload(name: String, bytes: ByteArray, uploads: String = UPLOADS): String? {
+    private fun saveUpload(name: String, bytes: ByteArray, uploads: String = UPLOADS): String? =
+        saveUpload(name, uploads) { it.write(bytes) }?.first
+
+    private fun saveUpload(name: String, uploads: String = UPLOADS, write: (java.io.OutputStream) -> Unit): Pair<String, Long>? {
         if (io.github.karasichek.sprout.Graph.devices.isRemote) return null
         val dir = io.github.karasichek.sprout.Graph.paths.host(uploads).apply { mkdirs() }
         var f = java.io.File(dir, safeName(name))
         var i = 2
         while (f.exists()) { f = java.io.File(dir, safeName(name).let { n -> n.substringBeforeLast('.', n) + "-$i" + (if ('.' in n) "." + n.substringAfterLast('.') else "") }); i++ }
-        f.writeBytes(bytes)
-        return "$uploads/${f.name}"
+        f.outputStream().use(write)
+        return "$uploads/${f.name}" to f.length()
+    }
+
+    private const val MAX_INLINE = 32_000_000
+
+    /** Reads the whole stream, or null if it holds more than [max] bytes. */
+    private fun readAtMost(inp: java.io.InputStream, max: Int): ByteArray? {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        while (true) {
+            val n = inp.read(buf); if (n < 0) return out.toByteArray()
+            if (out.size() + n > max) return null
+            out.write(buf, 0, n)
+        }
     }
 
     private fun prepared(ctx: Context, a: Attachment): Triple<ByteArray, String, String> {
-        var bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { it.readBytes() }
+        var bytes = ctx.contentResolver.openInputStream(a.uri)!!.use { readAtMost(it, MAX_INLINE) }
+            ?: throw java.io.IOException("File is too large to attach")
         var mime = a.mime
         var name = a.name
         if (a.isImage && mime != "image/gif" && (bytes.size > RECOMPRESS_ABOVE || largeEdge(bytes) > MAX_EDGE)) {

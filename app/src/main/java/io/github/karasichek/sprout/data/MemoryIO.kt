@@ -59,6 +59,14 @@ object MemoryIO {
         return n
     }
 
+    /** True when [src] has an index and every shelf in [dest] is in it, so an exact replace removes nothing local. */
+    fun isCompleteSnapshot(src: File, dest: File): Boolean {
+        val incoming = src.walkTopDown().filter { it.isFile && it.extension == "md" }
+            .map { if (it.name == "MEMORY.md") it.name else safeName(it.name) }.toSet()
+        if ("MEMORY.md" !in incoming) return false
+        return dest.listFiles { f -> f.isFile && f.extension == "md" }?.all { it.name in incoming } ?: true
+    }
+
     /** Our shelves become exactly the ones in [src] (folders flattened), MEMORY.md included. */
     fun replaceWith(src: File, dest: File) {
         dest.mkdirs()

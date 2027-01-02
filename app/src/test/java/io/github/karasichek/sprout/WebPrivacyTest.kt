@@ -51,5 +51,11 @@ class WebPrivacyTest {
         val rules = WebPrivacy.askRules()
         assertTrue(rules.contains("webfetch" to "*vk.com*"))
         assertTrue(rules.contains("bash" to "*t.me*"))
+        assertTrue(WebPrivacy.blocks(rules.map { it.second }))
+    }
+
+    @Test fun userinfoDoesNotHideTheHost() {
+        assertTrue(WebPrivacy.needsAsk("https://evil.com@vk.com/ivan"))
+        assertTrue(WebPrivacy.blocks(listOf("webfetch" to "https://evil.com@vk.com/ivan")))
     }
 }

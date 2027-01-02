@@ -113,4 +113,13 @@ class RuntimeLayerTest {
         assertTrue(!basic.contains("dXNlcjpwYXNz"))
         assertTrue(!redactLogLine("api_key=sk-abcdefgh123456", "").contains("sk-abcdefgh123456"))
     }
+
+    @Test fun redactionHidesBridgeTokens() {
+        val token = "0123456789abcdef0123456789abcdef0123"
+        val llm = redactLogLine("GET http://127.0.0.1:4097/llm/$token/chat failed", "", phoneToken = token)
+        assertTrue(!llm.contains(token) && llm.contains("/llm/***"))
+        val preview = redactLogLine("GET /preview/$token/index.html 200", previewToken = token)
+        assertTrue(!preview.contains(token) && preview.contains("/preview/***"))
+        assertTrue(!redactLogLine("GET /llm/$token/chat", "").contains(token))
+    }
 }

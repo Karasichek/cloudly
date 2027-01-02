@@ -68,7 +68,7 @@ object WebPrivacy {
     private fun tokens(text: String) = TOKEN.findAll(text).map { clean(it.value) }.filter { it.isNotEmpty() }
 
     private fun gated(token: String) = HOST_IN_URL.findAll(token).any { m ->
-        val h = m.groupValues[1].lowercase().trimEnd('.')
+        val h = m.groupValues[1].lowercase().substringAfterLast('@').trim('*').trimEnd('.')
         DOMAINS.any { d -> h == d || h.endsWith(".$d") }
     }
 

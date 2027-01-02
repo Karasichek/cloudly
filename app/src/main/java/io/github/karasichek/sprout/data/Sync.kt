@@ -23,6 +23,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import okhttp3.Credentials
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -87,7 +88,9 @@ object Sync {
 
     /** One computer: null when it isn't there, otherwise how many chats moved. */
     private suspend fun syncWith(d: Device): Int? {
-        val url = okhttp3.HttpUrl.Builder().scheme("http").host(d.url.toHttpHost()).port(d.url.toPort() + 1).build().toString().trimEnd('/')
+        // keep the device's scheme: an https device must not get the Basic password over plain http
+        val scheme = d.url.toHttpUrlOrNull()?.scheme ?: "http"
+        val url = okhttp3.HttpUrl.Builder().scheme(scheme).host(d.url.toHttpHost()).port(d.url.toPort() + 1).build().toString().trimEnd('/')
         val info = runCatching { JsonObjectOf(get("$url/sync/info", d.password)) }.getOrNull() ?: return null
         val theirChats = (info["chats"] as? JsonPrimitive)?.content ?: return null
         val here = "http://127.0.0.1:${prefs.serverPort}" to prefs.serverPassword
@@ -121,7 +124,7 @@ object Sync {
         ledger.save()
 
         syncMemory(url, d.password)
-        if (moved > 0) runCatching { Graph.chats.refreshSessions() }
+        if (moved > 0) runCatching { withContext(Dispatchers.Main.immediate) { Graph.chats.refreshSessions() } }
         return moved
     }
 
@@ -161,8 +164,10 @@ object Sync {
             if (!r.isSuccessful) error("memory: HTTP ${r.code}") // i18n-ignore
             val tmp = File(Graph.paths.downloads, "sync-memory").apply { deleteRecursively(); mkdirs() }
             MemoryIO.unzip(r.body.byteStream(), tmp)
-            // a computer that merges against the last sync sends the result to take as is (removals included)
-            if (r.header("X-Memory-Exact") == "1") MemoryIO.replaceWith(tmp, Memory.dir()) else MemoryIO.import(tmp, Memory.dir()) // i18n-ignore
+            // a computer that merges against the last sync sends the result to take as is (removals included),
+            // but only when it still has every shelf we have: an incomplete snapshot must never wipe local memory
+            val exact = r.header("X-Memory-Exact") == "1" && MemoryIO.isCompleteSnapshot(tmp, Memory.dir()) // i18n-ignore
+            if (exact) MemoryIO.replaceWith(tmp, Memory.dir()) else MemoryIO.import(tmp, Memory.dir())
             tmp.deleteRecursively()
         }
         Memory.sync()

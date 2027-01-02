@@ -27,8 +27,10 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
     val connected = MutableStateFlow(false)
     /** Why the event stream is not connected, if known. */
     val streamStatus = MutableStateFlow<String?>(null)
-    /** Grows on every (re)connect: subscribers must reload their state. */
+    /** Grows on every (re)connect, and once per burst of dropped events: subscribers must reload their state. */
     val generation = MutableStateFlow(0)
+    /** A full buffer means missed state, but one reload signal is enough for the whole burst of drops. */
+    @Volatile private var dropped = false
 
     companion object { private const val STABLE_MS = 1000L }
 
@@ -102,6 +104,7 @@ class EventHub(private val api: OpenCodeApi, private val runtime: RuntimeControl
         val o = runCatching { OcJson.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return
         val payload = o.obj("payload") ?: o
         val type = payload.str("type") ?: return
-        if (!events.tryEmit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))) generation.value++
+        val sent = events.tryEmit(Event(o.str("directory"), type, payload.obj("properties") ?: JsonObject(emptyMap())))
+        if (sent) dropped = false else if (!dropped) { dropped = true; generation.value++ }
     }
 }

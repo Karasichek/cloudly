@@ -14,6 +14,7 @@ import io.github.karasichek.sprout.api.mcpActionUrl
 import io.github.karasichek.sprout.api.obj
 import io.github.karasichek.sprout.api.parsePermission
 import io.github.karasichek.sprout.api.parseApiResponse
+import io.github.karasichek.sprout.api.parseHealth
 import io.github.karasichek.sprout.api.parseQuestion
 import io.github.karasichek.sprout.api.str
 import io.github.karasichek.sprout.data.CHAT_DIR
@@ -150,6 +151,24 @@ class ApiLayerTest {
         assertTrue(e.message!!.contains("<html>"))
         assertNull(parseApiResponse("", 200))
         assertEquals("ok", (parseApiResponse("{\"a\":\"ok\"}", 200) as JsonObject).str("a"))
+    }
+
+    @Test fun nonJsonSuccessBodyThrows() {
+        for (body in listOf("OK", "\"OK\"", "null", "42", "{\"a\":1} tail")) {
+            val e = runCatching { parseApiResponse(body, 200) }.exceptionOrNull()
+            assertTrue(body, e is ApiException)
+            assertEquals(200, (e as ApiException).code)
+        }
+        assertEquals(JsonPrimitive(true), parseApiResponse("true", 200))
+    }
+
+    @Test fun unhealthyHealthThrows() {
+        val e = runCatching { parseHealth("{\"healthy\":false}", 200) }.exceptionOrNull()
+        assertTrue(e is ApiException)
+        assertEquals(200, (e as ApiException).code)
+        assertEquals("1.2.3", parseHealth("{\"healthy\":true,\"version\":\"1.2.3\"}", 200))
+        assertNull(parseHealth("{\"healthy\":true}", 200))
+        assertTrue(runCatching { parseHealth("OK", 200) }.exceptionOrNull() is ApiException)
     }
 
     @Test fun mcpNamesAreEncodedInPath() {

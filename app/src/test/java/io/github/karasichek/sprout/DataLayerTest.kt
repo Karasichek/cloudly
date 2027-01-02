@@ -184,6 +184,19 @@ class DataLayerTest {
         }
     }
 
+    @Test fun memoryExactOnlyWhenNoLocalShelfWouldBeLost() {
+        withTempDir("oc-exact-") { root ->
+            val src = File(root, "src").apply { mkdirs() }
+            val dest = File(root, "dest").apply { mkdirs() }
+            File(dest, "about-me.md").writeText("- tea\n")
+            File(dest, "MEMORY.md").writeText("# Memory index\n")
+            File(src, "about-me.md").writeText("- tea\n- coffee\n")
+            assertFalse(MemoryIO.isCompleteSnapshot(src, dest))
+            File(src, "MEMORY.md").writeText("# Memory index\n")
+            assertTrue(MemoryIO.isCompleteSnapshot(src, dest))
+        }
+    }
+
     @Test fun unzipRejectsParentPathEntries() {
         withTempDir("oc-zip-") { root ->
             val target = File(root, "to").apply { mkdirs() }

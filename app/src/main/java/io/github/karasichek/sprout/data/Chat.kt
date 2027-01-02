@@ -45,6 +45,8 @@ class Chat(val id: String, private val api: OpenCodeApi) {
     /** Messages that came with the initial load: they need no appear animation. */
     val initialIds = HashSet<String>()
     var live = false
+    /** Sent messages waiting for the server's copy, oldest first. */
+    private val localIds = ArrayDeque<String>()
 
     /** Shows a sent message right away, before the server confirms it. */
     /** Our message shown at once, before the server has it; with its pictures, so text and images arrive together. */
@@ -64,19 +66,38 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             }))
         }
         messages.add(m)
+        localIds.addLast(id)
         return id
     }
 
-    fun dropLocal(id: String) { messages.removeAll { it.id == id } }
+    fun dropLocal(id: String) { localIds.remove(id); messages.removeAll { it.id == id } }
 
-    fun truncateFrom(messageId: String) { messages.removeAll { it.id >= messageId } }
+    fun truncateFrom(messageId: String) { messages.removeAll { it.id >= messageId }; localIds.removeAll { id -> messages.none { it.id == id } } }
+
+    /** Takes the oldest local message the server has just confirmed out of the list. */
+    private fun takeLocal(): ChatMessage? {
+        while (localIds.isNotEmpty()) {
+            val id = localIds.removeFirst()
+            val i = messages.indexOfFirst { it.id == id }
+            if (i >= 0) return messages.removeAt(i)
+        }
+        return null
+    }
 
     suspend fun load() {
         try {
             val asked = System.currentTimeMillis()
             val list = api.messages(id, directory, 400)
-            val fresh = list.map { m -> ChatMessage(m.info.id, m.info).also { it.parts.addAll(m.parts) } }
             val locals = messages.filter { it.id.startsWith("zzzz-local-") }
+            // one server message takes one draft with the same text from about the same time, never two
+            val matched = HashSet<String>()
+            val keys = HashMap<String, String>()
+            val used = HashSet<String>()
+            locals.forEach { l ->
+                val real = list.firstOrNull { it.info.id !in matched && it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.info.time.created >= l.info.time.created - 5000 }
+                if (real != null) { matched += real.info.id; keys[real.info.id] = l.key; used += l.id; localIds.remove(l.id) }
+            }
+            val fresh = list.map { m -> ChatMessage(m.info.id, m.info, keys[m.info.id] ?: m.info.id).also { it.parts.addAll(m.parts) } }
             // messages the events brought while the list was on its way: the list may be older than them, and
             // dropping them lost a just-sent message's parts
             val ids = fresh.mapTo(HashSet()) { it.id }
@@ -85,7 +106,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
             messages.addAll(fresh)
             newer.forEach { insert(it) }
             // a message we showed right away and the server hasn't returned yet must not blink and vanish
-            locals.forEach { l -> if (fresh.none { it.info.isUser && it.parts.firstOrNull()?.text == l.parts.firstOrNull()?.text && it.id > "" && (it.info.time.created >= l.info.time.created - 5000) }) messages.add(l) }
+            locals.forEach { l -> if (l.id !in used) messages.add(l) }
             initialIds.clear(); initialIds.addAll(fresh.map { it.id })
             live = true
             loadError = null
@@ -121,12 +142,10 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 val m = find(info.id)
                 if (m != null) {
                     m.info = info
-                    if (info.role == "user") messages.removeAll { it.id.startsWith("zzzz-local-") }
                 } else {
-                    // the real user message replaces the "local" one (the one we showed right away): same list key,
+                    // the real user message replaces the oldest "local" one (the one we showed right away): same list key,
                     // and the draft's parts until the server sends its own, so the bubble neither empties nor jumps
-                    val local = if (info.role == "user") messages.firstOrNull { it.id.startsWith("zzzz-local-") } else null
-                    if (info.role == "user") messages.removeAll { it.id.startsWith("zzzz-local-") }
+                    val local = if (info.role == "user") takeLocal() else null
                     insert(ChatMessage(info.id, info, local?.key ?: info.id).also { real -> local?.parts?.let { real.parts.addAll(it) } })
                 }
             }
@@ -138,8 +157,7 @@ class Chat(val id: String, private val api: OpenCodeApi) {
                 // that repeats what you sent, pictures and all
                 val m = find(part.messageID) ?: run {
                     if (part.type == "text" || part.type == "file") {
-                        val local = messages.firstOrNull { it.id.startsWith("zzzz-local-") }
-                        messages.removeAll { it.id.startsWith("zzzz-local-") }
+                        val local = takeLocal()
                         val info = MessageInfo(id = part.messageID, sessionID = id, role = "user", time = local?.info?.time ?: TimeInfo(created = System.currentTimeMillis()))
                         insert(ChatMessage(part.messageID, info, local?.key ?: part.messageID).also { real -> local?.parts?.let { real.parts.addAll(it) } })
                     } else insert(ChatMessage(part.messageID, MessageInfo(id = part.messageID, sessionID = id, role = "assistant")))
