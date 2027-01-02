@@ -39,7 +39,7 @@ Release build:
 
 ```bash
 ./gradlew :app:assembleRelease \
-  -PversionName=0.0.3 \
+  -PversionName=26.1.0 \
   -PversionCode=42
 ```
 

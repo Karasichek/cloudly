@@ -5,19 +5,20 @@ These rules are strict. A tag that breaks them is not a valid sprout release.
 ## Format
 
 ```
-vMAJOR.MINOR.PATCH[-STAGE.N]
+vYY.MINOR.PATCH[-STAGE.N]
 ```
 
-- Starts with a lowercase `v`: `v0.0.3-rc-2`.
-- Numbers have no leading zeros.
+- Starts with a lowercase `v`: `v26.1.0-beta-1`.
+- `YY` is the last two digits of the release year (`26` for 2026), always two digits.
+- `MINOR` and `PATCH` are integers with no leading zeros.
 - Only lowercase ASCII, digits and hyphens. No spaces.
 - `STAGE` is one of `alpha`, `beta`, `rc`.
 - `N` starts at `1` and only grows.
-- A stable release has no suffix: `v0.0.3`.
+- A stable release has no suffix: `v26.1.0`.
 
-Valid: `v0.0.3-alpha-1`, `v0.0.3-beta-2`, `v0.0.3-rc-2`, `v0.0.3`.
+Valid: `v26.1.0-alpha-1`, `v26.1.0-beta-2`, `v26.1.0-rc-2`, `v26.1.0`, `v27.1.0`.
 
-Invalid: `0.0.3-rc-2`, `v0.0.3rc2`, `v0.0.3-RC-2`, `v0.0.3-rc-2-final`, `v0.0.3-rc2`, `v0.0.3-rc-02`.
+Invalid: `26.1.0-rc-2`, `v26.1.0rc2`, `v26.1.0-RC-2`, `v26.1.0-rc-2-final`, `v26.1.0-rc2`, `v26.1.0-rc-02`, `v2.1.0`.
 
 ## Order
 
@@ -28,8 +29,7 @@ alpha.1 < alpha.2 < beta.1 < beta.2 < rc.1 < rc.2 < stable
 - Never reuse a tag.
 - Never go backwards inside one series.
 - A stable tag closes the series. The next change starts a new `PATCH`.
-- Before `1.0.0`, `PATCH` is the normal release increment. `MINOR` is for an intentional milestone or a breaking change. `1.0.0` is the first stable contract.
-- From `1.0.0`, normal SemVer applies: `MAJOR` for breaking changes, `MINOR` for features, `PATCH` for fixes.
+- `PATCH` is the normal release increment (fixes). `MINOR` is for an intentional milestone or a feature. A new year starts at `YY.1.0`.
 
 ## One prerelease, one direction
 
@@ -61,8 +61,8 @@ If two directions are ready, publish two prereleases in order. A release candida
 
 ## Release notes and titles
 
-- Release notes file: `docs/releases/<tag>.md`, for example `docs/releases/v0.0.3-rc-2.md`.
-- Heading and title: `<version> <stage>-<N> — <direction>`, for example `0.0.3 rc-2 — grouped settings`.
+- Release notes file: `docs/releases/<tag>.md`, for example `docs/releases/v26.1.0-rc-2.md`.
+- Heading and title: `<version> <stage>-<N> — <direction>`, for example `26.1.0 rc-2 — grouped settings`; for a stable release, `<version> — <direction>`, for example `26.1.0 — backend audit fixes`.
 - The notes list only the changes in that one direction. If an unrelated change appears, it moves out.
 - Do not use `final`, `latest`, `stable`, `hotfix`, dates or build numbers in a tag. Stable is the tag without a stage suffix.
 - `versionName` is the tag without `v`. `versionCode` comes from the GitHub Actions run number.
