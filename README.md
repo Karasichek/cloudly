@@ -1,7 +1,7 @@
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img alt="sprout mobile — OpenCode on Android" src="docs/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.png">
+  <img alt="Sprout app by Karasichek — AI coding agent and OpenCode server on Android" src="docs/banner-light.png" width="100%">
 </picture>
 <h3>Свободный OpenCode-сервер прямо на телефоне.</h3>
 <p>Запускай OpenCode локально на Android (без root и ПК) или подключайся к серверу на компьютере.</p>
@@ -18,7 +18,13 @@
 </p>
 </div>
 
+# Sprout — AI coding agent for Android by Karasichek
+
+> **Sprout app by Karasichek on GitHub:** this repository is the official home of the open-source Sprout Android app — [Karasichek/sprout](https://github.com/Karasichek/sprout). Download the [APK from Releases](https://github.com/Karasichek/sprout/releases), read the [project website](https://karasichek.github.io/) or the [developer guide](docs/DEVELOPERS.md).
+
 **sprout** — неофициальный Android-клиент и хост для [OpenCode](https://opencode.ai/). На 64-битном телефоне он поднимает Ubuntu 24.04 в [proot](https://github.com/termux/proot) и запускает `opencode serve` локально. Можно и как удалённый клиент к OpenCode на компьютере.
+
+[Website: karasichek.github.io](https://karasichek.github.io/) · [Source & APK on GitHub](https://github.com/Karasichek/sprout/releases)
 
 > ⚠️ **Release candidate:** проект в активной разработке. Баги и идеи — в [Issues](https://github.com/Karasichek/sprout/issues).
 
