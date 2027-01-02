@@ -178,7 +178,7 @@ fun MemoryScreen(nav: Nav) {
                                 topics = if (on) topics - id else topics + id
                                 prefs.memoryTopics = Memory.topics.map { it.first }.filter { it in topics }.joinToString(",")
                                 Memory.sync()
-                            }.padding(horizontal = 14.dp, vertical = 9.dp),
+                            }.padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Ico(shelfIcon(id), tint = if (on) androidx.compose.ui.graphics.Color.White else c.textDim, size = 16.dp)
@@ -213,7 +213,7 @@ fun MemoryScreen(nav: Nav) {
                                 }
                                 Spacer(Modifier.height(10.dp))
                                 Txt(pretty(f), size = 16.sp, weight = FontWeight.Medium, maxLines = 1)
-                                Txt(list.firstOrNull() ?: kb(f.length()), Modifier.padding(top = 3.dp), size = 13.sp, color = c.textDim, maxLines = 2, lineHeight = 17.sp)
+                                Txt(list.firstOrNull() ?: kb(f.length()), Modifier.padding(top = 4.dp), size = 13.sp, color = c.textDim, maxLines = 2, lineHeight = 17.sp)
                             }
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))

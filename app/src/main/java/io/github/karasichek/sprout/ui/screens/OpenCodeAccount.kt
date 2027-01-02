@@ -394,7 +394,7 @@ private fun PasteKey(onKey: (String) -> Unit) {
             Box(Modifier.clip(Oc.pill).background(c.surfaceHigh).tap {
                 val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 KEY_RE.find(cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty().trim())?.let { key = it.value } ?: cm.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim()?.takeIf { TYPED_KEY_RE.matches(it) }?.let { key = it }
-            }.padding(horizontal = 14.dp, vertical = 9.dp)) { Txt("Paste", size = 14.sp) }
+            }.padding(horizontal = 14.dp, vertical = 8.dp)) { Txt("Paste", size = 14.sp) }
         }
         if (key.isNotBlank() && !valid) Txt("That doesn't look like an OpenCode key.", Modifier.padding(top = 8.dp), size = 13.sp, color = c.danger)
         Spacer(Modifier.weight(1f))

@@ -143,7 +143,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     .graphicsLayer { translationY = fly.value * size.height * 14f; alpha = 1f - fly.value * 0.3f }
                     .clip(barShape)
                     .background(c.surfaceHigh).border(1.dp, c.border, barShape)
-                    .padding(horizontal = 18.dp, vertical = 15.dp),
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Search, tint = c.textDim, size = 24.dp); Spacer(Modifier.width(12.dp))
@@ -166,7 +166,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     var actions by remember { mutableStateOf(false) }
                     Row(
                         Modifier.fillMaxWidth().tap(scale = 1f, onLongClick = { if (!selecting) actions = true }) { if (selecting) { if (s.id in selected) selected.remove(s.id) else selected.add(s.id) } else nav.openChat(s.id) }
-                            .padding(horizontal = 20.dp, vertical = 13.dp),
+                            .padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SessionActionsMenu(s, actions) { actions = false }
@@ -189,7 +189,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                 if (projects.isNotEmpty()) {
                     item(key = "h-proj") { io.github.karasichek.sprout.ui.components.SectionLabel("Projects") }
                     items(projects, key = { "pr$it" }) { d ->
-                        Row(Modifier.fillMaxWidth().tap(scale = 1f) { Graph.prefs.currentDir = d; nav.root(Route.Home) }.padding(horizontal = 20.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().tap(scale = 1f) { Graph.prefs.currentDir = d; nav.root(Route.Home) }.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Ico(Ic.Folder, tint = c.textDim, size = 22.dp); Spacer(Modifier.width(16.dp))
                             androidx.compose.material3.Text(marked(d.substringAfterLast('/').ifBlank { "/" }, words, c.accent), color = c.text, fontSize = 19.sp, maxLines = 1, fontFamily = Oc.body)
                         }
@@ -200,7 +200,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     items(hits.size, key = { "m$it" }) { i ->
                         val h = hits[i]
                         // opens the chat on the message itself, not at its end
-                        Column(Modifier.fillMaxWidth().tap(scale = 1f) { io.github.karasichek.sprout.data.Search.jump = h.sessionId to h.messageId; nav.openChat(h.sessionId) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
+                        Column(Modifier.fillMaxWidth().tap(scale = 1f) { io.github.karasichek.sprout.data.Search.jump = h.sessionId to h.messageId; nav.openChat(h.sessionId) }.padding(horizontal = 20.dp, vertical = 12.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 androidx.compose.material3.Text(marked(h.title.ifBlank { io.github.karasichek.sprout.data.I18n.t("Untitled") }, words, c.accent), Modifier.weight(1f, fill = false), color = c.textDim, fontSize = 14.sp, maxLines = 1, fontFamily = Oc.body)
                                 Txt(" · " + ago(h.time) + if (h.more > 0) " · " + io.github.karasichek.sprout.data.I18n.t("%d more").replace("%d", h.more.toString()) else "", size = 14.sp, color = c.textDim, maxLines = 1)
@@ -214,7 +214,7 @@ fun RecentsScreen(nav: Nav, onMenu: () -> Unit) {
                     item(key = "h-mem") { io.github.karasichek.sprout.ui.components.SectionLabel("In memory") }
                     items(memHits.size, key = { "k$it" }) { i ->
                         val h = memHits[i]
-                        Column(Modifier.fillMaxWidth().tap(scale = 1f) { nav.push(Route.Memory) }.padding(horizontal = 20.dp, vertical = 11.dp)) {
+                        Column(Modifier.fillMaxWidth().tap(scale = 1f) { nav.push(Route.Memory) }.padding(horizontal = 20.dp, vertical = 12.dp)) {
                             Txt(h.shelf, size = 14.sp, color = c.textDim, maxLines = 1)
                             androidx.compose.material3.Text(marked(h.line, words, c.accent), color = c.text, fontSize = 16.sp, maxLines = 3, lineHeight = 22.sp, fontFamily = Oc.body)
                         }

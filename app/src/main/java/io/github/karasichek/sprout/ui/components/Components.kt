@@ -214,16 +214,18 @@ fun Pill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, fille
 fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, danger: Boolean = false) {
     val c = Oc.c
     val fg = if (filled && danger) androidx.compose.ui.graphics.Color.White else if (filled) c.bg else if (danger) c.danger else c.text
+    val bg = when {
+        filled && danger -> c.danger
+        filled -> c.text
+        danger -> c.danger.copy(alpha = 0.12f)
+        else -> c.surfaceHigh
+    }
     Button(
         onClick = onClick,
         shapes = ButtonDefaults.shapes(shape = Oc.pill, pressedShape = Oc.round(12.dp)),
         modifier = modifier,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (filled) (if (danger) c.danger else c.text) else Color.Transparent,
-            contentColor = fg,
-        ),
+        colors = ButtonDefaults.buttonColors(containerColor = bg, contentColor = fg),
         elevation = null,
-        border = if (filled) null else BorderStroke(1.dp, if (danger) c.danger.copy(alpha = .5f) else c.border),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
     ) { Txt(text, size = 14.sp, color = fg, weight = FontWeight.Medium, maxLines = 1) }
 }
@@ -242,8 +244,8 @@ fun OcSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
             checkedBorderColor = if (almost) c.text else c.toggleOn,
             checkedIconColor = if (almost) c.bg else c.surface,
             uncheckedThumbColor = c.textDim,
-            uncheckedTrackColor = c.surfaceHigh,
-            uncheckedBorderColor = c.border,
+            uncheckedTrackColor = if (c.isDark) c.bg else c.border,
+            uncheckedBorderColor = Color.Transparent,
             uncheckedIconColor = c.textDim,
         ),
     )
@@ -291,7 +293,7 @@ fun SettingsRow(
 ) {
     val c = Oc.c
     val almost = Oc.almost
-    val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 15.dp)
+    val pad = if (almost) Modifier.heightIn(min = 68.dp).padding(horizontal = 16.dp, vertical = 12.dp) else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
     val row: @Composable () -> Unit = {
         Row(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.then(pad),
@@ -308,7 +310,7 @@ fun SettingsRow(
         }
         Column(Modifier.weight(1f)) {
             Txt(title, size = 17.sp, color = titleColor, weight = if (almost) FontWeight.Medium else null)
-            if (subtitle != null) Txt(subtitle, size = if (almost) 14.5.sp else 14.sp, color = c.textDim, modifier = Modifier.padding(top = 3.dp))
+            if (subtitle != null) Txt(subtitle, size = if (almost) 14.5.sp else 14.sp, color = c.textDim, modifier = Modifier.padding(top = 4.dp))
         }
         if (trailing != null) { Spacer(Modifier.width(12.dp)); trailing() }
         // in sprout every row that opens something says so with a chevron
@@ -370,7 +372,7 @@ fun UsageBar(fraction: Float, modifier: Modifier = Modifier, warn: Boolean = fal
 
 @Composable
 fun Chip(text: String, modifier: Modifier = Modifier, color: Color = Oc.c.textDim, bg: Color = Oc.c.surfaceHigh) {
-    Box(modifier.clip(Oc.pill).background(bg).padding(horizontal = 12.dp, vertical = 5.dp)) {
+    Box(modifier.clip(Oc.pill).background(bg).padding(horizontal = 12.dp, vertical = 4.dp)) {
         Txt(text, size = 13.sp, color = color, weight = FontWeight.Medium)
     }
 }
@@ -453,7 +455,7 @@ fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit, icon: Image
     val c = Oc.c
     val col by animateColorAsState(if (selected) c.link else c.text, tween(Mo.SMALL, easing = Mo.Out), label = "choice")
     Row(
-        Modifier.fillMaxWidth().minimumInteractiveComponentSize().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 15.dp),
+        Modifier.fillMaxWidth().minimumInteractiveComponentSize().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) { Ico(icon, tint = col, size = 26.dp); Spacer(Modifier.width(20.dp)) }

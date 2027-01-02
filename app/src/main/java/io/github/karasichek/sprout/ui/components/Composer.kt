@@ -21,10 +21,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
@@ -139,6 +137,8 @@ fun ComposerHost(
     onVoice: (() -> Unit)? = null,
     /** Over the chat, which shows a little through it. */
     floating: Boolean = false,
+    leadingChips: (@Composable () -> Unit)? = null,
+    onPlan: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val c = Oc.c
@@ -151,6 +151,7 @@ fun ComposerHost(
     val imeUp = io.github.karasichek.sprout.ui.theme.rememberImeUp()
     var plusAfterIme by remember { mutableStateOf(false) }
     var focused by remember { mutableStateOf(false) }
+    var boxBounds by remember { mutableStateOf<Rect?>(null) }
 
     // a photo for a model that can't see it is caught here, before the draft goes: the send itself would fail
     fun addAttachment(a: Attachment) {
@@ -231,7 +232,6 @@ fun ComposerHost(
 
     // sprout: one line while idle, Claude's card while typing. One progress drives the layout inside and the
     // corners outside (a half circle of the 62dp line easing to the card's 24dp)
-    val cloudFill = androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f)
     // it opens with the keyboard, as Claude's does: a tap first only focuses, the card grows as the keyboard
     // starts to rise (and folds as it starts to go). With no on-screen keyboard it opens a moment after the tap
     val imeOpening = io.github.karasichek.sprout.ui.theme.rememberImeOpening()
@@ -250,79 +250,31 @@ fun ComposerHost(
 
     Column(modifier) {
     SlashMenu(state, nav)
-    // skills and commands in the text in the accent color (dim blue in sprout)
     val known by Graph.catalog.commands.collectAsState()
     val names = remember(known) { known.map { it.name }.toSet() }
     val skillColors = remember(names, c.accent) { SkillHighlight(names, c.accent) }
-    val inputRadius = 32f - 12f * morph.value
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            // winter: a drift lying on the bar's top edge (outside its clip)
-            .then(if (dashed) Modifier else Modifier.snowLid(inputRadius.dp))
-            .clip(cloudShape)
-            .background(androidx.compose.ui.graphics.lerp(c.surface, c.surfaceHigh, 0.5f))
-            .then(if (dashed) Modifier.dashedBorder(c.textDim, 28.dp) else Modifier.border(1.dp, cloudEdge, cloudShape))
-            // winter: frost runs round the edge while the agent works
-            .frostEdge(busy && !dashed, inputRadius.dp),
-    ) {
-        // the sprout input does not animate its size (typing would lag), so the strip does: on send it folds
-        // away instead of snapping, and the chat behind does not jump by its height
-        Box(Modifier.fillMaxWidth().animateContentSize(tween(Mo.SMALL, easing = Mo.Out))) {
-            if (state.attachments.isNotEmpty()) {
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    AttachmentStrip(state.attachments)
-                }
-            }
+    val todos = sessionId?.let { Graph.chats.chat(it).todos.map { t -> t.content }.takeIf { list -> list.size >= 2 } }.orEmpty()
+    if (!dict.active) {
+        MsgBoxConcept(
+            state = state,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            busy = busy, placeholder = placeholder, skillColors = skillColors,
+            planSteps = todos,
+            leadingChips = leadingChips,
+            onBoxBounds = { boxBounds = it },
+            onPlus = { haptic(); openPlus() },
+            onVoice = onVoice?.let { v -> { haptic(); v() } },
+            onDictate = { haptic(); startDict() },
+            onSend = { onSend() },
+            onStop = { haptic(); onStop() },
+            onPlan = onPlan,
+        )
+    } else {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
+            Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
         }
-        if (!dict.active) {
-            val ready = busy || state.canSend
-            // the call lives in + → Call; here the button only sends or stops
-            val stopping = busy && !state.canSend
-            CloudInput(
-                // while typing, and while a draft longer than a line waits with the keyboard down
-                t = morph,
-                micShown = true,
-                field = {
-                    // grows line by line instead of jumping; past six lines it scrolls inside
-                    // the whole line takes the tap, not just the 24dp of text in it
-                    // the same height in both shapes (a jump of it under the morph read as a stutter), and the same timing
-                    Box(Modifier.heightIn(min = 40.dp).pointerInput(Unit) {
-                        detectTapGestures { fieldFocus.requestFocus(); kb?.show() }
-                    }, contentAlignment = Alignment.CenterStart) {
-                        if (state.text.isEmpty()) {
-                            if (stopping && !focused) WorkingFor(sessionId) else Txt(placeholder, size = CLOUD_TEXT, color = c.textDim, maxLines = 1)
-                        }
-                        BasicTextField(
-                            value = state.input, onValueChange = { state.input = it }, visualTransformation = skillColors,
-                            textStyle = TextStyle(color = c.text, fontSize = CLOUD_TEXT, fontFamily = Oc.body),
-                            cursorBrush = SolidColor(c.text), maxLines = 6,
-                            modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus).onFocusChanged { focused = it.isFocused; if (it.isFocused) kb?.show() }
-                                // a tap on a field that kept its focus with the keyboard down brings the keyboard back
-                                .pointerInput(Unit) {
-                                    awaitEachGesture {
-                                        awaitFirstDown(pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                                        if (waitForUpOrCancellation(androidx.compose.ui.input.pointer.PointerEventPass.Initial) != null) kb?.show()
-                                    }
-                                },
-                        )
-                    }
-                },
-                plus = { IconBtn(Ic.Plus, { haptic(); openPlus() }, size = 40.dp, iconSize = 22.dp, bg = androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f)) },
-                mic = { HoldMic({ haptic(); startDict() }, { takeDictation() }, 40.dp, androidx.compose.ui.graphics.lerp(cloudFill, c.text, 0.08f), c.text) },
-                send = { CloudSend(ready, stopping, readyCol, voice = onVoice?.let { v -> { haptic(); v() } }, onClick = { if (stopping) { haptic(); onStop() } else { io.github.karasichek.sprout.data.Haptics.send(); onSend() } }) },
-            )
-        } else {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 2.dp).heightIn(min = 26.dp, max = 200.dp)) {
-                // what's been said goes right into the input
-                Txt(listOf(state.text, dict.text).filter { it.isNotBlank() }.joinToString(" ").ifBlank { "Listening…" }, size = 17.sp, color = if (dict.text.isBlank()) c.textDim else c.text, maxLines = 8)
-            }
-            DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { io.github.karasichek.sprout.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
-        }
+        DictationBar(dict, onCancel = { haptic(); dict.stop() }, onDone = { haptic(); takeDictation() }, onSend = { io.github.karasichek.sprout.data.Haptics.send(); takeDictation(); if (state.canSend) onSend() })
     }
-
     }
 
     // pinned to the composer it sits in, so hiding the keyboard or a layout change does not leave it in the air
@@ -333,7 +285,7 @@ fun ComposerHost(
         FloatItem("Connectors", Ic.Puzzle, dividerAbove = true) { nav?.push(Route.Connectors) },
         FloatItem("Skills", Ic.Scroll) { nav?.push(Route.Skills) },
         FloatItem("More", Ic.More) { state.showAdd = true },
-    ), anchorParent = true)
+    ), anchor = boxBounds)
     if (state.showAdd) {
         CloudAddPanel(
             onDismiss = { state.showAdd = false },
@@ -347,7 +299,7 @@ fun ComposerHost(
         )
     }
     var allModels by remember { mutableStateOf(false) }
-    if (state.showModel && !allModels) CloudModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true }, onTeam = { state.showModel = false; nav?.push(Route.Team) })
+    if (state.showModel && !allModels) CloudModelPanel(onDismiss = { state.showModel = false }, onMore = { allModels = true })
     else if (state.showModel) ModelSheet(onDismiss = { state.showModel = false; allModels = false }, start = if (allModels) "all" else "main", onTeam = { state.showModel = false; allModels = false; nav?.push(Route.Team) })
 }
 
@@ -356,7 +308,7 @@ fun ComposerHost(
  * each gets a number, and the agent is told the same numbers, so "photo 2" means the second one here.
  */
 @Composable
-private fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotStateList<Attachment>) {
+internal fun AttachmentStrip(list: androidx.compose.runtime.snapshots.SnapshotStateList<Attachment>) {
     val haptic = rememberHaptic()
     var held by remember { mutableStateOf<Attachment?>(null) }
     var dx by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
@@ -411,7 +363,7 @@ private fun AttachmentChip(a: Attachment, number: Int?, onOpen: () -> Unit, onEd
         if (a.isImage) {
             AsyncImage(a.uri, if (a.name.isBlank()) "Attached image" else a.name, contentScale = ContentScale.Crop, modifier = Modifier.size(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh))
         } else {
-            Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surface).border(1.dp, c.border, Oc.round(16.dp)).padding(start = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.height(72.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh).padding(start = 10.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 ExtBadge(a.name, 36.dp); Spacer(Modifier.width(10.dp))
                 Txt(a.name, size = 14.sp, maxLines = 2, modifier = Modifier.width(96.dp))
             }

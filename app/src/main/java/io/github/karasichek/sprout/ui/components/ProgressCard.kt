@@ -24,14 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -42,50 +38,35 @@ import io.github.karasichek.sprout.ui.theme.Ic
 import io.github.karasichek.sprout.ui.theme.Oc
 
 /**
- * The agent's plan over the input while it works, like Claude Code's task list: "Progress 2/4" and the step
- * it is on, and under it every step with an empty ring, a half ring for the current one and a check for the
- * done ones. A tap on the header folds it to one line. It comes from OpenCode's todo list, so it follows the
- * agent live. When the agent stops it folds to one line and stays until the next message asks for something else.
- * The cross puts this plan away; a new plan (other steps) shows again.
+ * The agent's plan over the input while it works, like Claude Code's task list: "Progress 2/4" and every
+ * step with an empty ring, a half ring for the current one and a check for the done ones. The Plan chip
+ * folds and unfolds it; without an override it is open while the agent works and hidden once it stops.
  */
 @Composable
-fun ProgressCard(todos: List<Todo>, working: Boolean, sessionId: String, fresh: Boolean) {
+fun ProgressCard(
+    todos: List<Todo>,
+    working: Boolean,
+    openOverride: Boolean? = null,
+) {
     val c = Oc.c
     val steps = todos.filter { it.status != "cancelled" }
     val done = steps.count { it.status == "completed" }
-    // a finished plan stays while it belongs to the last reply
-    val key = "plan:$sessionId:" + steps.joinToString("\n") { it.content }.hashCode()
-    val show = steps.size >= 2 && (working || done < steps.size || fresh) && !Dismissed.has(key)
-    // open while the agent works, folded to one line when it stops; a tap decides for good
-    var userOpen by rememberSaveable(sessionId) { mutableStateOf<Boolean?>(null) }
-    val open = userOpen ?: working
-    AnimatedVisibility(show, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
-        val current = steps.firstOrNull { it.status == "in_progress" } ?: steps.firstOrNull { it.status == "pending" }
-        val turn by animateFloatAsState(if (open) 0f else -90f, tween(Mo.SMALL, easing = Mo.Out), label = "progressChevron")
-        val shape = Oc.round(20.dp)
+    val open = openOverride ?: working
+    AnimatedVisibility(steps.size >= 2 && open, enter = fadeIn(tween(Mo.SMALL, easing = Mo.Out)) + expandVertically(tween(Mo.SMALL, easing = Mo.Out)), exit = fadeOut(tween(Mo.TAP, easing = Mo.Out)) + shrinkVertically(tween(Mo.SMALL, easing = Mo.Out))) {
         Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 3.dp).fillMaxWidth().clip(shape)
-                // solid page colour with a hairline: the reply under it must not show through the steps
-                .background(c.bg).border(1.dp, c.border, shape).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
+            Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clip(Oc.round(20.dp))
+                .background(c.surfaceHigh).animateContentSize(tween(Mo.SMALL, easing = Mo.Out)),
         ) {
             Row(
-                Modifier.fillMaxWidth().tap(scale = 1f) { userOpen = !open }.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ProgressRing(done, steps.size)
                 Spacer(Modifier.width(10.dp))
                 Txt("Progress", size = 14.sp, weight = FontWeight.Medium)
                 Txt(" $done/${steps.size}", size = 14.sp, color = c.textDim, raw = true)
-                if (current != null && !open) {
-                    Spacer(Modifier.width(10.dp))
-                    Txt(current.content, Modifier.weight(1f), size = 14.sp, color = c.textDim, maxLines = 1, raw = true)
-                } else Spacer(Modifier.weight(1f))
-                Ico(Ic.ChevronDown, tint = c.textDim, size = 16.dp, modifier = Modifier.rotate(turn))
-                Box(Modifier.size(34.dp).clip(CircleShape).tap(scale = 0.9f) { Dismissed.add(key) }, contentAlignment = Alignment.Center) {
-                    Ico(Ic.Close, tint = c.textDim, size = 15.dp)
-                }
             }
-            if (open) Column(
+            Column(
                 Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp, top = 2.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {

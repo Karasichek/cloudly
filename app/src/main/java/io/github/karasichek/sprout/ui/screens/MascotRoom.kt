@@ -155,12 +155,12 @@ private fun Room(onPlay: (String) -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Txt(t, size = 15.sp, align = TextAlign.Center, lineHeight = 21.sp) }
         }
-        Spacer(Modifier.height(20.dp))
-        PixelCloud(Modifier.size(width = 200.dp, height = 136.dp), onReact = { e ->
+        Spacer(Modifier.height(12.dp))
+        PixelCloud(Modifier.size(width = 220.dp, height = 200.dp), onReact = { e ->
             if (e == "pet") pets++
             say(CloudTalk.of(e))
         })
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
         ChessShowcase(onPlay = { onPlay("chess") }, onHistory = { onPlay("chess-history") })
         Spacer(Modifier.height(14.dp))
 
@@ -203,11 +203,11 @@ private fun ChessShowcase(onPlay: () -> Unit, onHistory: () -> Unit) {
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).background(c.accent).tap { onPlay() }.padding(vertical = 13.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).clip(Oc.round(12.dp)).background(c.accent).tap { onPlay() }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                 Txt(if (going) "Continue" else "Play", size = 15.sp, color = c.bg, weight = FontWeight.SemiBold)
             }
             Row(
-                Modifier.clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onHistory() }.padding(horizontal = 16.dp, vertical = 13.dp),
+                Modifier.clip(Oc.round(12.dp)).border(1.dp, c.border, Oc.round(12.dp)).tap { onHistory() }.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Clock, tint = c.text, size = 18.dp)

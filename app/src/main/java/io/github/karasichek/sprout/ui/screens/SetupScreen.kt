@@ -79,8 +79,8 @@ fun SetupScreen(rt: RuntimeState) {
     Column(Modifier.fillMaxSize().screenBackdrop("SetupScreen1").statusBarsPadding().navigationBarsPadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
             Spacer(Modifier.height(48.dp))
-            io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 150.dp, height = 102.dp), thinking = rt is RuntimeState.Installing, cue = 0)
-            Spacer(Modifier.height(28.dp))
+            io.github.karasichek.sprout.ui.components.PixelCloud(Modifier.size(width = 150.dp, height = 132.dp), thinking = rt is RuntimeState.Installing, cue = 0)
+            Spacer(Modifier.height(20.dp))
             Heading(if (failed) "Setup stopped" else "Setting up your cloud", size = 34.sp)
             Spacer(Modifier.height(10.dp))
             Txt(

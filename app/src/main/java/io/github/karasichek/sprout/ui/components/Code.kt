@@ -10,7 +10,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,7 +75,7 @@ fun CodeBlock(code: String, lang: String = "", modifier: Modifier = Modifier, fi
     val doc = file?.let { it.endsWith(".md") || it.endsWith(".markdown") } ?: (lang.lowercase() in DOC || (lang.isBlank() && remember(text) { looksLikeMarkdown(text) }))
     val styled = remember(shown, lang, c) { if (prose) AnnotatedString(shown) else highlight(shown, lang, c) }
     val numbers = !prose && lines.size > 1
-    Column(modifier.fillMaxWidth().clip(shape).background(c.codeBg).border(1.dp, c.border.copy(alpha = 0.6f), shape)) {
+    Column(modifier.fillMaxWidth().clip(shape).background(c.codeBg)) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             if (file != null || lang.isNotBlank()) Txt(file?.substringAfterLast('/') ?: lang, size = 14.sp, color = c.textDim, family = Oc.mono, maxLines = 1, raw = true, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
             else Txt("Code", size = 14.sp, color = c.textDim, maxLines = 1, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
@@ -127,7 +126,7 @@ private fun CodeMore(code: String, lang: String, file: String?) {
         if (open) Popup(alignment = Alignment.TopEnd, offset = androidx.compose.ui.unit.IntOffset(0, 110), onDismissRequest = { open = false },
             properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
             val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.width(220.dp).clip(shape).background(c.surface).border(1.dp, c.border, shape).padding(vertical = 6.dp)) {
+            Column(Modifier.width(220.dp).clip(shape).background(c.surfaceHigh).padding(vertical = 6.dp)) {
                 @Composable fun item(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, act: () -> Unit) = Row(
                     Modifier.fillMaxWidth().tap(scale = 1f) { open = false; act() }.padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -266,7 +265,7 @@ fun DiffView(diff: String, file: String? = null) {
     val removed = rows.count { it.kind == '-' }
     var all by remember(diff) { mutableStateOf(rows.size <= 80) }
     val shape = Oc.round(16.dp)
-    Column(Modifier.fillMaxWidth().clip(shape).background(c.codeBg).border(1.dp, c.border.copy(alpha = 0.6f), shape)) {
+    Column(Modifier.fillMaxWidth().clip(shape).background(c.codeBg)) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt(name?.substringAfterLast('/') ?: "changes", size = 13.sp, color = c.textDim, family = Oc.mono, maxLines = 1, modifier = Modifier.weight(1f, fill = false).padding(vertical = 10.dp))
             Spacer(Modifier.width(10.dp))

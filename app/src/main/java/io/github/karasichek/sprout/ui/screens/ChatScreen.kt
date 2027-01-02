@@ -9,9 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,13 +110,13 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     LaunchedEffect(pickReq) { if (pickReq > pickStart) state.showModel = true }
     var viewer by remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
     var menu by remember { mutableStateOf(false) }
+    var planOpen by remember(id) { mutableStateOf<Boolean?>(null) }
     var rename by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var showDiff by remember { mutableStateOf(false) }
     var showTimeline by remember { mutableStateOf(false) }
     var showChapters by remember { mutableStateOf(false) }
     var showGit by remember { mutableStateOf(false) }
-    var showFiles by remember { mutableStateOf(false) }
     var chapterJump by remember { mutableStateOf<String?>(null) }
     var actionsFor by remember { mutableStateOf<ChatMessage?>(null) }
     var selectText by remember { mutableStateOf<String?>(null) }
@@ -446,7 +443,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = io.github.karasichek.sprout.data.I18n.t("Scroll down")) { stick = true; scope.launch { listState.animateScrollToItem(chat.messages.size) } },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(c.boxBar), contentAlignment = Alignment.Center) {
                         Ico(Ic.ChevronDown, size = 22.dp, contentDescription = io.github.karasichek.sprout.data.I18n.t("Scroll down"))
                     }
                 }
@@ -477,7 +474,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                             // the same round button as the usage ring next to it, so the two sit as a pair
                             Spacer(Modifier.width(8.dp))
                             Box(
-                                Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap { menu = true },
+                                Modifier.size(48.dp).clip(CircleShape).background(c.boxBar).tap { menu = true },
                                 contentAlignment = Alignment.Center,
                             ) { Ico(Ic.More, size = 22.dp) }
                             if (menu) ChatMenu(
@@ -487,18 +484,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                                     MenuItem("New chat", Ic.Plus, lead = true) { nav.root(io.github.karasichek.sprout.ui.Route.Home) },
                                     MenuItem("Rename", Ic.Edit) { rename = true },
                                     MenuItem(if (id in pinned) "Unpin" else "Pin", Ic.Pin) { Graph.prefs.togglePin(id) },
-                                    if (!Graph.prefs.memoryEnabled) null else Graph.prefs.memoryOn(id).let { on ->
-                                        MenuItem(if (on) "Turn off memory here" else "Turn on memory here", Ic.Sparkle) {
-                                            hub.setChatMemory(id, !on)
-                                            hub.toasts.tryEmit(if (!on) "Memory is on in this chat" else "This chat won't read or save memory")
-                                        }
-                                    },
                                     if (Chapters.of(id).none { ch -> chat.messages.any { it.id == ch.messageId } }) null else MenuItem("Chapters", Ic.Menu) { showChapters = true },
                                     MenuItem(if (Graph.prefs.replyCards) "Replies without sections" else "Split replies into sections", Ic.Sections) { Graph.prefs.replyCards = !Graph.prefs.replyCards },
                                     MenuItem("Timeline", Ic.Clock) { showTimeline = true },
                                     if (Graph.devices.isRemote || chat.directory.isNullOrBlank()) null else MenuItem("Git", Ic.Branch) { showGit = true },
                                     MenuItem("Changes", Ic.Diff) { showDiff = true },
-                                    MenuItem("Files", Ic.File) { showFiles = true },
                                     MenuItem("Fork", Ic.Branch) { scope.launch { runCatching { Graph.api.forkSession(id, chat.directory, null) }.getOrNull()?.let { nav.openChat(it.id) } } },
                                     MenuItem("Compact context", Ic.Scroll) { scope.launch { runCatching { Graph.api.summarize(id, chat.directory, Graph.prefs.providerId, Graph.prefs.modelId) } } },
                                     MenuItem("Archive", Ic.Archive) { scope.launch { runCatching { Graph.api.archiveSession(id, chat.directory) }; nav.pop() } },
@@ -516,7 +506,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             val myPerm = perms.firstOrNull { it.sessionID == id } ?: perms.firstOrNull { p -> allS[p.sessionID]?.parentID == id }
             val myQuestion = questions.firstOrNull { it.sessionID == id }
             if (io.github.karasichek.sprout.data.Rewind.undone[id] == true && editing == null) Row(
-                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
+                Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Ico(Ic.Refresh, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -525,7 +515,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             editing?.let {
                 Row(
-                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
+                    Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(start = 16.dp, top = 4.dp, bottom = 4.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Ico(Ic.Edit, tint = c.textDim, size = 18.dp); Spacer(Modifier.width(10.dp))
@@ -535,24 +525,12 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
             }
             io.github.karasichek.sprout.ui.components.InterruptedCard(id)
             if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.HelperClouds(id)
-            // folder · branch of a code chat, a tap opens Git (Settings → Layout); the preview sits to their right, above the plan
             val dir = chat.directory
-            if (myQuestion == null && myPerm == null) Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val showDir = Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.sprout.data.CHAT_DIR
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (showDir) ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier.padding(top = 4.dp)) { showGit = true }
-                }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    io.github.karasichek.sprout.ui.components.PreviewChips(chat, id, nav)
-                }
-            }
-            // the agent's plan, right over the input while it works
-            // the plan was written after the last message of yours: it is this reply's, done or not
-            val fresh = chat.messages.takeLastWhile { !it.info.isUser }.any { m -> m.parts.any { it.type == "tool" && it.raw.str("tool") == "todowrite" } }
-            if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.ProgressCard(chat.todos, busy, id, fresh)
+            val showDir = Graph.prefs.composerChips && !dir.isNullOrBlank() && dir.trimEnd('/') != io.github.karasichek.sprout.data.CHAT_DIR
+            // the agent's plan, folded and unfolded by the Plan chip
+            if (myQuestion == null && myPerm == null) io.github.karasichek.sprout.ui.components.ProgressCard(
+                chat.todos, busy, openOverride = planOpen,
+            )
             if (myQuestion != null || myPerm != null) Box(Modifier.bottomBarPadding().padding(bottom = 8.dp)) {
                 androidx.compose.animation.AnimatedContent(myQuestion?.id ?: myPerm?.id, label = "ask", transitionSpec = {
                     (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(Mo.SMALL, easing = Mo.Out)) { it / 4 }) togetherWith
@@ -570,6 +548,10 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                     state = state, nav = nav, busy = busy || sendingNow, sessionId = id,
                     placeholder = if (sendingNow) "Sending…" else if (editing != null) "Edit your message" else if (megaLive) "Add a hint while it searches" else if (busy) "Change something on the way" else "Reply to ${if (io.github.karasichek.sprout.data.Persona.on) "sprout" else "OpenCode"}…",
                     dashed = incognito, floating = true,
+                    leadingChips = {
+                        if (showDir) ComposerChips(dir!!, git = !Graph.devices.isRemote, modifier = Modifier) { showGit = true }
+                        io.github.karasichek.sprout.ui.components.PreviewChips(chat, id, nav)
+                    },
                     onSend = {
                         val text = state.text.trim()
                         val atts = state.attachments.toList()
@@ -590,6 +572,7 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
                         else scope.launch { runCatching { Graph.chats.stop(id) } }
                     },
                     onVoice = if (incognito) null else ({ voice = true }),
+                    onPlan = { planOpen = !(planOpen ?: busy) },
                 )
             }
         }
@@ -647,12 +630,11 @@ fun ChatScreen(id: String, nav: Nav, onMenu: () -> Unit) {
     }
     // no "are you sure?": leave the chat, it disappears, and "Undo" at the bottom brings it back
     if (confirmDelete) LaunchedEffect(Unit) { confirmDelete = false; nav.pop(); hub.deleteWithUndo(listOf(id)) }
-    val touched = remember(id, chat.messages.size, showDiff, showGit, showFiles) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }
+    val touched = remember(id, chat.messages.size, showDiff, showGit) { chat.messages.flatMap { changedFiles(it.parts) }.distinct() }
     val workDir = remember(chat.directory, touched) { io.github.karasichek.sprout.data.Git.projectDir(chat.directory, touched) }
     if (showDiff) DiffSheet(id, workDir, touched) { showDiff = false }
     if (showTimeline) TimelineSheet(chat) { showTimeline = false }
     if (showGit) GitSheet(workDir) { showGit = false }
-    if (showFiles) FilesSheet("Files in this chat", touched, workDir) { showFiles = false }
     if (showChapters) io.github.karasichek.sprout.ui.components.FloatMenu({ showChapters = false }, Chapters.of(id).filter { ch -> chat.messages.any { it.id == ch.messageId } }.map { ch ->
         io.github.karasichek.sprout.ui.components.FloatItem(ch.title) { chapterJump = ch.messageId }
     }, "Chapters")
@@ -688,7 +670,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
         else if (list.isEmpty()) LazyColumn(Modifier.padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(touched, key = { it }) { f ->
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Oc.round(16.dp)).background(c.surface)
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(Oc.round(16.dp)).background(c.surfaceHigh)
                         .clickable { onDismiss(); io.github.karasichek.sprout.ui.components.FileView.open(io.github.karasichek.sprout.ui.components.ViewSrc.Remote(f, directory)) }
                         .padding(14.dp), verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -701,7 +683,7 @@ private fun DiffSheet(id: String, directory: String?, touched: List<String>, onD
             items(list, key = { it.str("file") ?: it.toString() }) { f ->
                 var open by remember { mutableStateOf(false) }
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surface).clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(Oc.round(16.dp)).background(c.surfaceHigh).clickable { open = !open }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Ico(Ic.File, tint = c.textDim, size = 20.dp); Spacer(Modifier.width(10.dp))
                         Txt(f.str("file") ?: "", size = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
                         Txt("+${f.long("additions") ?: 0}", size = 14.sp, color = c.ok); Spacer(Modifier.width(8.dp))
@@ -831,15 +813,15 @@ private fun ChatMenu(onDismiss: () -> Unit, items: List<MenuItem>) {
                 androidx.compose.animation.scaleIn(tween(Mo.SMALL, easing = Mo.Out), initialScale = 0.92f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
         ) {
             Column(
-                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surface)
-                    .border(1.dp, c.border, shape).padding(vertical = 8.dp),
+                Modifier.padding(end = 4.dp).width(260.dp).clip(shape).background(c.surfaceHigh)
+                    .padding(vertical = 8.dp),
             ) {
                 items.forEach { item ->
                     if (item.lead) {
                         // the main action: set apart by a faint fill and a line under it, not by shouting
                         Row(
                             Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.text.copy(alpha = 0.06f))
-                                .tap(scale = 0.98f) { onDismiss(); item.act() }.padding(horizontal = 14.dp, vertical = 13.dp),
+                                .tap(scale = 0.98f) { onDismiss(); item.act() }.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Ico(item.icon, tint = c.text, size = 22.dp)
@@ -872,20 +854,8 @@ internal fun ComposerChips(dir: String, git: Boolean, modifier: Modifier = Modif
         value = if (git) runCatching { io.github.karasichek.sprout.data.Git.status(dir).takeIf { it.repo }?.branch }.getOrNull() else null
     }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, Modifier.weight(1f, fill = false), onGit)
-        branch?.let { Chip(Ic.Branch, it, Modifier.weight(1f, fill = false), onGit) }
-    }
-}
-
-@Composable
-private fun Chip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, modifier: Modifier, onClick: () -> Unit) {
-    val c = Oc.c
-    Row(
-        modifier.clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.border, Oc.round(20.dp)).tap(scale = 0.97f, onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Ico(icon, tint = c.textDim, size = 15.dp); Spacer(Modifier.width(7.dp))
-        Txt(text, size = 14.sp, maxLines = 1)
+        io.github.karasichek.sprout.ui.components.ConceptChip(Ic.Folder, dir.trimEnd('/').substringAfterLast('/').ifBlank { "/" }, onGit)
+        branch?.let { io.github.karasichek.sprout.ui.components.ConceptChip(Ic.Branch, it, onGit) }
     }
 }
 

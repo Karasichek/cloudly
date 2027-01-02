@@ -7,7 +7,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +83,7 @@ fun UsageRing(chat: Chat?, nav: Nav) {
     val col = levelColor(f, ringColor())
     val onClick = { Graph.usage.recompute(); open = true }
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(c.surfaceHigh).border(1.dp, c.border, CircleShape).tap(onClick = onClick),
+        Modifier.size(48.dp).clip(CircleShape).background(c.boxBar).tap(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Ring(f, col, Modifier.size(22.dp), 3.dp) }
     if (open) UsagePanel(chat, nav) { open = false }
@@ -176,9 +175,8 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
         Triple("Monthly", "Monthly", snap.month),
     )
 
-    val shape: Shape = RoundedCornerShape(if (Oc.almost) 16.dp else 28.dp)
-    // new sprout design: a paper sheet with a 1px line, like the settings groups
-    val bg = if (Oc.almost) c.surface else c.surfaceHigh
+    val shape: Shape = RoundedCornerShape(if (Oc.almost) 20.dp else 28.dp)
+    val bg = c.surfaceHigh
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f * enter.value)).clickable(remember { MutableInteractionSource() }, null, onClick = onDismiss)) {
@@ -186,7 +184,6 @@ private fun UsagePanel(chat: Chat?, nav: Nav, onDismiss: () -> Unit) {
                 Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 62.dp, start = 10.dp, end = 10.dp).widthIn(max = 440.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -16.dp.toPx() }
                     .clip(shape).background(bg)
-                    .border(1.dp, c.border, shape)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .heightIn(max = 660.dp).verticalScroll(rememberScrollState())
                     .padding(18.dp),

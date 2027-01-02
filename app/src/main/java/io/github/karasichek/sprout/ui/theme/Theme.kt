@@ -54,7 +54,10 @@ class OcColors(
     val userBubble: Color,
     val codeBg: Color,
     val scrim: Color,
-)
+) {
+    /** Fill of the message box and the controls that share its tonal surface. */
+    val boxBar: Color get() = lerp(surfaceHigh, accent, if (isDark) 0.18f else 0.24f)
+}
 
 /**
  * Google Sans Flex (OFL), the Material 3 Expressive typeface: one variable file, the weight
@@ -211,8 +214,8 @@ fun OcColors.tuned(amoled: Boolean, accentHex: String): OcColors {
         accent = a ?: accent, link = a ?: link, toggleOn = a ?: toggleOn,
         progressTrack = progressTrack, progressFill = a ?: progressFill,
         danger = danger, ok = ok, warn = warn,
-        userBubble = if (black) lerp(Color.Black, ink, 0.11f) else userBubble,
-        codeBg = if (black) lerp(Color.Black, ink, 0.04f) else codeBg,
+        userBubble = if (black) lerp(Color.Black, ink, 0.13f) else surfaceHigh,
+        codeBg = if (black) lerp(Color.Black, ink, 0.09f) else surface,
         scrim = scrim,
     )
 }
@@ -263,18 +266,21 @@ fun ColorScheme.withAccent(accentHex: String): ColorScheme {
 fun tintedOcColors(scheme: ColorScheme, dark: Boolean, amoled: Boolean, fallback: OcColors): OcColors {
     val p = scheme.primary
     fun ink(base: Color, amount: Float) = if (amoled && dark) lerp(Color.Black, p, amount) else lerp(base, p, amount)
+    val bg = ink(scheme.background, 0.07f)
+    val surface = ink(scheme.surfaceContainerLow, 0.06f)
+    val surfaceHigh = ink(scheme.surfaceContainerHigh, 0.08f)
     return OcColors(
         isDark = dark,
-        bg = ink(scheme.background, 0.07f),
-        surface = ink(scheme.surfaceContainerLow, 0.06f),
-        surfaceHigh = ink(scheme.surfaceContainerHigh, 0.08f),
+        bg = bg,
+        surface = surface,
+        surfaceHigh = surfaceHigh,
         text = scheme.onSurface, textDim = scheme.onSurfaceVariant,
         border = lerp(scheme.outlineVariant, p, 0.08f),
         accent = p, link = p, toggleOn = p,
         progressTrack = lerp(scheme.secondaryContainer, p, 0.05f), progressFill = p,
         danger = scheme.error, ok = scheme.tertiary, warn = fallback.warn,
-        userBubble = ink(scheme.surfaceContainerHighest, 0.10f),
-        codeBg = ink(scheme.surfaceContainerLowest, 0.04f),
+        userBubble = surfaceHigh,
+        codeBg = surface,
         scrim = scheme.scrim.copy(alpha = if (dark) 0.72f else 0.4f),
     )
 }

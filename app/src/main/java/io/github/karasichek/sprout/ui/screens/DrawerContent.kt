@@ -104,7 +104,7 @@ fun DrawerContent(nav: Nav, shown: Boolean = true, close: () -> Unit) {
             }
                 // the list is cut (Settings → Side menu → Recent chats): the next ones open right here, like in Claude
                 if (loaded && recent.size < rest) item {
-                    Txt("Show more", Modifier.padding(horizontal = 10.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 15.dp), size = 16.sp, color = c.textDim)
+                    Txt("Show more", Modifier.padding(horizontal = 10.dp).fillMaxWidth().clip(Oc.round(12.dp)).tap(scale = 1f) { more += 20 }.padding(horizontal = 14.dp, vertical = 16.dp), size = 16.sp, color = c.textDim)
                 }
             if (loaded && recent.isEmpty() && pinned.isEmpty()) item { Txt("No sessions yet", Modifier.padding(start = 24.dp, top = 8.dp), size = 16.sp, color = c.textDim) }
         }

@@ -164,10 +164,10 @@ fun HomeScreen(nav: Nav, onMenu: () -> Unit, code: Boolean = false) {
         ) {
             // no quick chips above the field (New project, Code, Scheduled…): the home screen stays clean.
             // A code chat shows its folder and branch here, as in the chat; a tap picks another folder.
-            if (code && Graph.prefs.composerChips) Box(Modifier.padding(bottom = 6.dp)) { ComposerChips(Graph.prefs.currentDir, git = !Graph.devices.isRemote) { picker = true } }
             ComposerHost(
                 state = state, nav = nav, busy = sending, dashed = ghost,
                 placeholder = if (code) "Describe a task" else "Ask anything",
+                leadingChips = if (code && Graph.prefs.composerChips) ({ ComposerChips(Graph.prefs.currentDir, git = !Graph.devices.isRemote, modifier = Modifier) { picker = true } }) else null,
                 onStop = {},
                 onVoice = if (code || ghost) null else ({ voiceHome = true }),
                 onSend = {

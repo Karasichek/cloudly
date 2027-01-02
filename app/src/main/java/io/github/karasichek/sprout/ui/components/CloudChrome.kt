@@ -5,12 +5,10 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -27,12 +25,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,41 +72,39 @@ import kotlinx.coroutines.launch
 
 val LocalInTopBar = compositionLocalOf { false }
 
-/** Round outlined button used in the top bar. */
+/** Round tonal button used in the top bar and side menu. */
 @Composable
 fun CloudCircleBtn(icon: ImageVector, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 48.dp, tint: Color = Oc.c.text, contentDescription: String? = io.github.karasichek.sprout.ui.theme.iconLabel(icon)) {
     val c = Oc.c
-    Surface(
+    androidx.compose.material3.FilledIconButton(
         onClick = onClick,
         modifier = Modifier.size(size).semantics { if (contentDescription != null) this.contentDescription = contentDescription },
         shape = CircleShape,
-        color = c.surfaceHigh,
-        border = BorderStroke(1.dp, c.border),
-    ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { TopBarIcon(icon, tint, 22.dp) } }
+        colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = c.boxBar, contentColor = tint),
+    ) { TopBarIcon(icon, tint, 22.dp) }
 }
 
-/** Model pill in the header: just the model in grey, like "Kimi K2.8 Preview". */
+/** Model pill in the header: the same tonal fill as the message box. */
 @Composable
 fun CloudModelPill(onClick: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
     val name = providers.firstOrNull { it.id == prefs.providerId }?.models?.get(prefs.modelId)?.name?.takeIf { it.isNotBlank() } ?: prefs.modelId.ifBlank { "Model" }
-    Surface(
+    androidx.compose.material3.Button(
         onClick = onClick,
-        modifier = Modifier.padding(start = 8.dp).height(48.dp).widthIn(max = 196.dp),
-        shape = CircleShape,
-        color = if (Oc.almost) Color.Transparent else c.surfaceHigh,
-        border = BorderStroke(1.dp, c.border),
+        modifier = Modifier.padding(start = 8.dp).height(48.dp),
+        shapes = androidx.compose.material3.ButtonDefaults.shapes(shape = CircleShape, pressedShape = Oc.round(20.dp)),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = c.boxBar, contentColor = c.text),
+        elevation = null,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp, vertical = 0.dp),
     ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (prefs.megaArmed) {
-                Txt("Deep research", size = 17.sp, maxLines = 1)
-                Spacer(Modifier.width(7.dp))
-                Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
-            } else {
-                Txt(name.removeSuffix(" Free"), Modifier.weight(1f, fill = false), size = 17.sp, maxLines = 1)
-            }
+        if (prefs.megaArmed) {
+            Txt("Deep research", size = 17.sp, maxLines = 1)
+            Spacer(Modifier.width(7.dp))
+            Txt("beta", size = 15.sp, color = c.textDim, maxLines = 1)
+        } else {
+            Txt(name.removeSuffix(" Free"), size = 17.sp, maxLines = 1)
         }
     }
 }
@@ -118,7 +112,7 @@ fun CloudModelPill(onClick: () -> Unit) {
 // ---------- model picker: a card drops from the top ----------
 
 @Composable
-fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Unit)? = null) {
+fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit) {
     val c = Oc.c
     val prefs = Graph.prefs
     val providers by Graph.catalog.providers.collectAsState()
@@ -161,7 +155,7 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
             Column(
                 Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * -24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f) }
-                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),
@@ -174,12 +168,8 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                         (androidx.compose.animation.slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 3 * dir } + androidx.compose.animation.fadeOut(tween(140)))
                 }) { pg ->
                     Column {
-                        if (pg != "main") PanelBackRow(when (pg) { "effort" -> "Reasoning level"; "agent" -> "Mode"; "team" -> "Sub-agents"; else -> "More models" }) { page = "main" }
+                        if (pg != "main") PanelBackRow(when (pg) { "agent" -> "Mode"; else -> "More models" }) { page = "main" }
                         when (pg) {
-                            "team" -> Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) { io.github.karasichek.sprout.ui.screens.TeamPanel(onAll = onTeam, onCreated = onDismiss) }
-                            "effort" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
-                                EffortMenu(onPicked = { page = "main" }, pad = 28.dp) { if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
-                            }
                             "agent" -> Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState())) {
                                 // only primary agents; until the list comes from the server, Build and Plan
                                 val list = agents.filter { it.mode != "subagent" && !it.hidden }.map { it.name to it.description }
@@ -228,25 +218,26 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                                 PanelDivider()
                                 PanelNavRow("More models", null) { page = "all" }
                                 PanelDivider()
-                                PanelNavRow("Sub-agents", teamLabel()) { page = "team" }; PanelDivider()
-                                if (current != null && (current.variantNames.isNotEmpty() || current.reasoning))
-                                    PanelNavRow("Reasoning level", io.github.karasichek.sprout.data.Levels.title(prefs.variant)) { drop = "effort" }
-                                if (current != null && (current.variantNames.isNotEmpty() || current.reasoning)) PanelDivider()
                                 PanelNavRow("Mode", prefs.agent.replaceFirstChar { it.uppercase() }) { drop = "agent" }
+                                PanelDivider()
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Txt("Deep research", size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
+                                        Txt("Searches the web for a long time, up to your limits", Modifier.padding(top = 4.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp, maxLines = 2)
+                                    }
+                                    Spacer(Modifier.width(12.dp))
+                                    OcSwitch(prefs.megaArmed) { prefs.megaArmed = it }
+                                }
                             }
                             // a tap on the dimmed list closes the choice
                             if (drop != null) Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, null) { drop = null })
-                            var shownDrop by remember { mutableStateOf("effort") }
-                            drop?.let { shownDrop = it }
                             androidx.compose.animation.AnimatedVisibility(
                                 drop != null, Modifier.align(Alignment.BottomCenter),
                                 enter = androidx.compose.animation.slideInVertically(tween(180, easing = FastOutSlowInEasing)) { it / 3 } + androidx.compose.animation.fadeIn(tween(140)),
                                 exit = androidx.compose.animation.slideOutVertically(tween(140)) { it / 3 } + androidx.compose.animation.fadeOut(tween(100)),
                             ) {
-                                val effort = shownDrop == "effort"
                                 Column(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(c.surfaceHigh)
-                                        .border(1.dp, c.border, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                                         .clickable(remember { MutableInteractionSource() }, null) {}.padding(bottom = 6.dp),
                                 ) {
                                     // the same row, now open: a tap folds it back
@@ -254,29 +245,14 @@ fun CloudModelPanel(onDismiss: () -> Unit, onMore: () -> Unit, onTeam: (() -> Un
                                         Modifier.fillMaxWidth().tap(scale = 1f) { drop = null }.padding(horizontal = 28.dp, vertical = 18.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Txt(if (effort) "Reasoning level" else "Mode", Modifier.weight(1f), size = 17.sp, weight = FontWeight.Medium, maxLines = 1)
-                                        Txt(if (effort) io.github.karasichek.sprout.data.Levels.title(prefs.variant) else prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
+                                        Txt("Mode", Modifier.weight(1f), size = 17.sp, weight = FontWeight.Medium, maxLines = 1)
+                                        Txt(prefs.agent.replaceFirstChar { it.uppercase() }, size = 17.sp, color = c.textDim, maxLines = 1)
                                         Spacer(Modifier.width(10.dp)); Ico(Ic.ChevronDown, tint = c.textDim, size = 20.dp)
                                     }
                                     PanelDivider()
-                                    // the choices scroll: with five levels and Auto they ran past the panel and the last
-                                    // ones (xhigh, max) were cut off
-                                    Column(Modifier.heightIn(max = if (effort) 460.dp else 300.dp).verticalScroll(rememberScrollState())) {
-                                        if (effort) {
-                                            EffortMenu(onPicked = { drop = null }, pad = 28.dp) { if (Winter.flake) Flake(Modifier.size(26.dp)) else Moon(Modifier.size(26.dp)) }
-                                        } else {
-                                            agentList.forEach { (name, desc) ->
-                                                PanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
-                                            }
-                                            PanelDivider()
-                                            Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                                Column(Modifier.weight(1f)) {
-                                                    Txt("Deep research", size = 19.sp, weight = FontWeight.Medium, maxLines = 1)
-                                                    Txt("Searches the web for a long time, up to your limits", Modifier.padding(top = 4.dp), size = 15.sp, color = c.textDim, lineHeight = 21.sp, maxLines = 2)
-                                                }
-                                                Spacer(Modifier.width(12.dp))
-                                                OcSwitch(prefs.megaArmed) { prefs.megaArmed = it }
-                                            }
+                                    Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
+                                        agentList.forEach { (name, desc) ->
+                                            PanelRow(name.replaceFirstChar { it.uppercase() }, desc, prefs.agent == name) { pickAgent(name); drop = null }
                                         }
                                     }
                                 }
@@ -403,8 +379,8 @@ fun CloudHero(code: Boolean, typing: Boolean = false, hint: Boolean = false) {
     val c = Oc.c
     val name = Graph.prefs.userName.trim().substringBefore(' ')
     Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (Graph.prefs.mascotOn) PixelCloud(Modifier.size(width = 124.dp, height = 84.dp), watching = typing)
-        Spacer(Modifier.height(22.dp))
+        if (Graph.prefs.mascotOn) PixelCloud(Modifier.size(width = 132.dp, height = 112.dp), watching = typing)
+        Spacer(Modifier.height(16.dp))
         // a new greeting every time
         val hello = remember(code) { Greetings.pick(name, code) }
         Txt(
@@ -451,7 +427,7 @@ fun CloudAddPanel(
             Column(
                 Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                     .graphicsLayer { alpha = enter.value; translationY = (1 - enter.value) * 24.dp.toPx(); scaleY = 0.96f + 0.04f * enter.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
-                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh).border(1.dp, c.border, RoundedCornerShape(28.dp))
+                    .clip(RoundedCornerShape(28.dp)).background(c.surfaceHigh)
                     .clickable(remember { MutableInteractionSource() }, null) {}
                     .animateContentSize(tween(240, easing = FastOutSlowInEasing))
                     .padding(vertical = 10.dp),

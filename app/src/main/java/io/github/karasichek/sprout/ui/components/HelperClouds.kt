@@ -10,7 +10,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -156,7 +155,7 @@ fun HelperClouds(sessionId: String) {
         Modifier.fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
             .clip(Oc.round(20.dp))
-            .background(c.surface)
+            .background(c.surfaceHigh)
             .horizontalScroll(rememberScrollState())
             .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom,
@@ -342,7 +341,7 @@ private fun HelperCard(r: HelperRun, variant: Int, close: () -> Unit) {
                     if (r.prompt.isNotBlank()) {
                         var full by remember { mutableStateOf(false) }
                         Spacer(Modifier.height(10.dp))
-                        Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).background(c.surface).clickable { full = !full }.padding(14.dp)) {
+                        Column(Modifier.fillMaxWidth().clip(Oc.round(12.dp)).background(c.surfaceHigh).clickable { full = !full }.padding(14.dp)) {
                             Txt(if (full || r.prompt.length <= 240) r.prompt else r.prompt.take(240) + "…", size = 14.sp, color = c.textDim, lineHeight = 20.sp)
                             if (r.prompt.length > 240) Txt(if (full) "Show less" else "Show the whole brief", size = 13.sp, color = c.link, modifier = Modifier.padding(top = 6.dp))
                         }
@@ -380,7 +379,7 @@ fun TaskPermissionPanel(r: PermissionReq, directory: String?) {
         Graph.chats.permissions.value = Graph.chats.permissions.value.filterNot { it.id == r.id }
         scope.launch { runCatching { Graph.api.replyPermission(r.id, directory, kind) } }
     }
-    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surface).border(1.dp, c.accent.copy(alpha = 0.5f), Oc.round(20.dp)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(Oc.round(20.dp)).background(c.surfaceHigh).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             HelperGlyph("asking", 32.dp, agent)
             Spacer(Modifier.width(12.dp))

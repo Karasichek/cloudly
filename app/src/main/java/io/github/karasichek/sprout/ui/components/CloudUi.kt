@@ -72,9 +72,47 @@ import kotlin.math.sin
 // icon geometry in its original units (sprout 754 x 442; the 32 x 32 sprout sits centered inside)
 internal const val CW = 754f
 internal const val CH = 442f
-private const val CELL = CH / 32f
+internal const val CELL = CH / 32f
 private const val GRID_W = 32
-private const val X0 = (CW - GRID_W * CELL) / 2f
+internal val X0 = (CW - GRID_W * CELL) / 2f
+
+// the sprout's visible cells on the 32 x 32 grid, plus the box around it (room for a hat above).
+// The mascot is sized from [STAGE] rather than the padded frame, so it fills its modifier instead
+// of swimming in the transparent icon margins.
+private const val ART_C0 = 4f
+private const val ART_R0 = 7f
+private const val ART_C1 = 26f
+private const val ART_R1 = 28f
+private const val STAGE_C0 = 3f
+private const val STAGE_R0 = 2f
+private const val STAGE_C1 = 27f
+private const val STAGE_R1 = 28.6f
+internal val CONTENT_L = X0 + ART_C0 * CELL
+internal val CONTENT_T = ART_R0 * CELL
+internal val CONTENT_R = X0 + ART_C1 * CELL
+internal val CONTENT_B = ART_R1 * CELL
+private val STAGE_L = X0 + STAGE_C0 * CELL
+private val STAGE_T = STAGE_R0 * CELL
+private val STAGE_R = X0 + STAGE_C1 * CELL
+private val STAGE_B = STAGE_R1 * CELL
+
+private class Fit(val x: Float, val y: Float, val k: Float)
+
+/** Places the virtual origin so [STAGE] is centered and fully visible in a [w] x [h] box. */
+private fun sproutFit(w: Float, h: Float): Fit {
+    val k = minOf(w / (STAGE_R - STAGE_L), h / (STAGE_B - STAGE_T))
+    return Fit((w - (STAGE_R - STAGE_L) * k) / 2f - STAGE_L * k, (h - (STAGE_B - STAGE_T) * k) / 2f - STAGE_T * k, k)
+}
+
+/** Draws one cell on the same grid as [drawIconCloud], so outfits line up pixel for pixel. */
+internal fun DrawScope.drawGridRect(x: Float, y: Float, k: Float, c: Float, r: Float, col: Color) {
+    val x0 = x.roundToInt(); val y0 = y.roundToInt()
+    val left = x0 + ((X0 + c * CELL) * k).roundToInt().toFloat()
+    val top = y0 + (r * CELL * k).roundToInt().toFloat()
+    val right = x0 + ((X0 + (c + 1f) * CELL) * k).roundToInt().toFloat()
+    val bottom = y0 + ((r + 1f) * CELL * k).roundToInt().toFloat()
+    drawRect(col, Offset(left, top), Size(right - left, bottom - top))
+}
 private val WHITE = Color(0xFFFFFFFF)
 private val GREY = Color(0xFFBABABC)
 internal val INK = Color(0xFF18181A)
@@ -241,8 +279,8 @@ private fun rememberIdleMotion(): IdleMotion {
     // looks around rarely and calmly: every 12 seconds to the left, then right, and back
     val lookT = t.animateFloat(0f, 0f, infiniteRepeatable(keyframes {
         durationMillis = 12000
-        0f at 0; 0f at 6000; -1f at 6400 using androidx.compose.animation.core.FastOutSlowInEasing; -1f at 7600
-        1f at 8200 using androidx.compose.animation.core.FastOutSlowInEasing; 1f at 9400; 0f at 9800 using androidx.compose.animation.core.FastOutSlowInEasing
+        0f at 0; 0f at 6000; -1f at 6280 using androidx.compose.animation.core.FastOutSlowInEasing; -1f at 7600
+        1f at 7880 using androidx.compose.animation.core.FastOutSlowInEasing; 1f at 9400; 0f at 9680 using androidx.compose.animation.core.FastOutSlowInEasing
     }), label = "look")
     val bob = t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
     return remember { IdleMotion(blinkT, lookT, bob) }
@@ -292,8 +330,8 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var clock by remember { mutableStateOf(0L) }
     fun calm(ms: Long) {
-        // an interrupted reaction must not leave the eyes off to the side or the cloud turned around
-        if (calmJob?.isActive == true) scope.launch { dartX.snapTo(0f); dartY.snapTo(0f); flip.snapTo(1f) }
+        // an interrupted reaction must not leave the eyes off to the side, the cloud turned or tilted
+        if (calmJob?.isActive == true) scope.launch { dartX.snapTo(0f); dartY.snapTo(0f); flip.snapTo(1f); shake.snapTo(0f) }
         calmJob?.cancel(); calmJob = scope.launch { delay(ms); mood = CloudMood.Idle }
     }
     fun set(m: CloudMood, ms: Long) { mood = m; calm(ms) }
@@ -389,7 +427,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
     }
     // phone turned over: it stares and shakes until turned back
     LaunchedEffect(upside) {
-        if (!upside) { if (mood == CloudMood.Surprised) mood = CloudMood.Idle; return@LaunchedEffect }
+        if (!upside) { shake.snapTo(0f); if (mood == CloudMood.Surprised) mood = CloudMood.Idle; return@LaunchedEffect }
         calmJob?.cancel(); mood = CloudMood.Surprised; haptic()
         while (true) { shake.animateTo(0.02f, tween(40)); shake.animateTo(-0.02f, tween(40)) }
     }
@@ -482,7 +520,7 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
         onDispose { sm.unregisterListener(l) }
     }
 
-    val frameS = rememberSteps(if (thinking) 130 else 240)
+    val frameS = rememberSteps(when { thinking -> 130; mood == CloudMood.Dizzy -> 90; else -> 240 })
     val idleMotion = if (motion) rememberIdleMotion() else null
     val down by androidx.compose.animation.core.animateFloatAsState(if (watching) 1f else 0f, tween(200), label = "down")
     val tiltA by androidx.compose.animation.core.animateFloatAsState(tilt, tween(150), label = "tilt")
@@ -494,7 +532,12 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 scaleX = (2f - squash.value) * flip.value; scaleY = squash.value
                 translationX = shake.value * size.width + pullX.value * size.width
                 translationY = pullY.value * size.height + jump.value * size.height
-                transformOrigin = TransformOrigin(0.5f, 0.75f)
+                // squash and flip pivot on the pot's base and center, not the padded frame's
+                val f = sproutFit(size.width.toFloat(), size.height.toFloat())
+                transformOrigin = TransformOrigin(
+                    ((f.x + (CONTENT_L + CONTENT_R) / 2f * f.k) / size.width).coerceIn(0f, 1f),
+                    ((f.y + CONTENT_B * f.k) / size.height).coerceIn(0f, 1f),
+                )
             }
             .then(if (!interactive) Modifier else Modifier.pointerInput(Unit) {
                 awaitEachGesture {
@@ -587,17 +630,22 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
                 }
             }),
     ) {
-        // the cloud is centered; rain, "z" and hearts are drawn beyond the canvas edges
+        // the sprout sits in its stage; rain, "z" and hearts are drawn beyond the canvas edges
         val frame = frameS.value
         val blinkT = idleMotion?.blink?.value ?: 0f
         val lookT = idleMotion?.look?.value ?: 0f
         val bob = idleMotion?.bob?.value ?: 0f
-        val w = minOf(size.width * 0.9f, size.height * 0.85f * CW / CH)
-        val k = w / CW
+        val fit = sproutFit(size.width.toFloat(), size.height.toFloat())
+        val k = fit.k
         val step = floor(CELL * k).coerceAtLeast(1f)          // the sprout's "pixel"
-        val lift = if (mood == CloudMood.Sleep) 0f else bob * step * 1.5f
-        val x = (size.width - w) / 2
-        val y = (size.height - CH * k) / 2 + step * 0.75f - lift
+        val lift = bob * step * 1.5f
+        val x = fit.x
+        val y = fit.y - lift
+        val w = CW * k
+        // the drawn sprout, used to anchor hats, rain and particles instead of the padded icon frame
+        val cL = x + CONTENT_L * k; val cR = x + CONTENT_R * k
+        val cT = y + CONTENT_T * k; val cB = y + CONTENT_B * k
+        val cW = cR - cL; val cH = cB - cT
         // at night or on low battery it's drowsy, but not while you type to it
         val shown = if (mood == CloudMood.Idle && (night || lowBattery) && !watching) CloudMood.Drowsy else mood
         val tl = touchLook
@@ -614,39 +662,38 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
             eyeDy = if (tl != null) tl.y * 0.05f else if (listening) 0.07f else down * 0.07f + dartY.value * 0.04f, outline = if (c.isDark) null else INK,
         )
 
-        val bottom = y + CH * k
         if (thinking) for (i in 0..3) {
             val s = (frame + i * 3) % 6
-            if (s < 5) drawRect(GREY.copy(alpha = 1f - s * 0.18f), Offset(x + (110f + i * 170f) * k, bottom + (s * 1.4f + 0.6f) * step), Size(step, step * 1.6f))
+            if (s < 5) drawRect(GREY.copy(alpha = 1f - s * 0.18f), Offset(cL + (0.14f + i * 0.24f) * cW, cB + (s * 1.4f + 0.6f) * step), Size(step, step * 1.6f))
         }
         // "z" only during real sleep, not when it squints for a moment (peekaboo, sneeze)
         if (mood == CloudMood.Sleep && calmJob?.isActive != true) for (n in 0..2) {
             val s = (frame + n * 4) % 12
             val glyph = SLEEP_Z[s / 4]
-            val zx = x + w * 0.8f + (s / 2) * step
-            val zy = y - glyph.size * step - s * step
+            val zx = cR - cW * 0.02f + (s / 2) * step
+            val zy = cT - glyph.size * step - s * step
             val col = GREY.copy(alpha = 1f - (s / 12f) * (s / 12f))
             glyph.forEachIndexed { r, row -> row.forEachIndexed { cI, ch -> if (ch == 'x') drawRect(col, Offset(zx + cI * step, zy + r * step), Size(step, step)) } }
         }
         // woke up: "!" above its head
         if (mood == CloudMood.Surprised) {
-            val ex = x + w * 0.86f; val ey = y - step * 6
+            val ex = cR - cW * 0.04f; val ey = cT - step * 6
             drawRect(Color(LILAC), Offset(ex, ey), Size(step, step * 3)); drawRect(Color(LILAC), Offset(ex, ey + step * 4), Size(step, step))
         }
         // dizzy: a dot runs in a circle above its head
         if (mood == CloudMood.Dizzy) {
-            val a = frame * 1.3f
+            val a = frame * 0.8f
             for (n in 0..2) {
                 val ang = a + n * 2.1f
-                drawRect(GREY, Offset(x + w * 0.5f + kotlin.math.cos(ang) * w * 0.28f - step / 2, y - step * 2.5f + kotlin.math.sin(ang) * step * 1.2f), Size(step, step))
+                drawRect(GREY, Offset((cL + cR) / 2f + kotlin.math.cos(ang) * cW * 0.3f - step / 2, cT - step * 2.5f + kotlin.math.sin(ang) * step * 1.2f), Size(step, step))
             }
         }
-        holiday?.let { drawOutfit(it, x, y, k, step) }
+        holiday?.let { drawOutfit(it, x, y, k) }
         if (listening) {
             val lv = MascotSignals.level.coerceIn(0f, 1f)
             listOf(0.6f, 1f, 0.75f).forEachIndexed { i, f ->
                 val hgt = floor(step * (1 + (lv * f * 4 + ((frame + i) % 3) * 0.5f)))
-                drawRect(Color(LILAC), Offset(x + w + step * (0.6f + i * 1.6f), y - hgt + step * 2), Size(step, hgt))
+                drawRect(Color(LILAC), Offset(cR + step * (0.6f + i * 1.6f), cT + step * 2f - hgt), Size(step, hgt))
             }
         }
         // particles: hearts and notes float up, sparkles flash around, drops fall, "?" hangs above its head
@@ -654,18 +701,18 @@ fun PixelCloud(modifier: Modifier, thinking: Boolean = false, interactive: Boole
         hearts.forEach { b ->
             val age = ((clock - b.born).toFloat() / b.life).coerceIn(0f, 1f)
             if (clock < b.born) return@forEach
-            val fall = CH * k * 1.4f
+            val fall = cH * 1.4f
             val conf = listOf(Color(LILAC), Color(0xFFF2C94C), Color(0xFFF08DB0), Color(0xFF7FD1C7))
             val (px, py, col) = when (b.kind) {
-                'f' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 6f + b.x * 9f) * step), floor(y - CH * k * 0.5f + age * fall), (if (c.isDark) Color.White else Color(0xFF8FA8C8)).copy(alpha = 0.75f * (1f - age)))
-                'c' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 10f + b.x * 31f) * step * 1.5f), floor(y - CH * k * 0.5f + age * fall), conf[((b.x * 997).toInt() and 3)].copy(alpha = 1f - age * age))
-                'l' -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 7f + b.x * 13f) * step * 2f), floor(y - CH * k * 0.4f + age * fall), Color(0xFFE09A4F).copy(alpha = 0.9f * (1f - age)))
-                'b' -> Triple(floor(x - w * 0.4f + age * w * 1.8f), floor(y - step * 4 + kotlin.math.sin(age * 12f) * step * 1.5f), GREY.copy(alpha = if (age < 0.85f) 0.9f else (1f - age) * 6f))
-                'z' -> Triple(floor(x + b.x * w), floor(y - step * 5 - age * step * 2), Color(0xFFF2C94C).copy(alpha = 1f - age * age))
-                's' -> Triple(floor(x + b.x * w - step), floor(y + (if (b.x in 0.3f..0.7f) -step * 3 else CH * k * 0.35f) - age * step * 2), Color(LILAC).copy(alpha = if (age < 0.5f) 1f else 2f - age * 2))
-                'd' -> Triple(floor(x + b.x * w), floor(y + CH * k + age * CH * k * 0.9f), GREY.copy(alpha = 1f - age))
-                'q' -> Triple(floor(x + b.x * w), floor(y - step * 6), Color(LILAC).copy(alpha = if (age < 0.8f) 1f else 5f - age * 5))
-                else -> Triple(floor(x + b.x * w + kotlin.math.sin(age * 9f + b.x * 20f) * step), floor(y - step - age * CH * k * 0.9f), (if (b.kind == 'n') GREY else Color(LILAC)).copy(alpha = 1f - age * age))
+                'f' -> Triple(floor(cL + b.x * cW + kotlin.math.sin(age * 6f + b.x * 9f) * step), floor(cT - cH * 0.5f + age * fall), (if (c.isDark) Color.White else Color(0xFF8FA8C8)).copy(alpha = 0.75f * (1f - age)))
+                'c' -> Triple(floor(cL + b.x * cW + kotlin.math.sin(age * 10f + b.x * 31f) * step * 1.5f), floor(cT - cH * 0.5f + age * fall), conf[((b.x * 997).toInt() and 3)].copy(alpha = 1f - age * age))
+                'l' -> Triple(floor(cL + b.x * cW + kotlin.math.sin(age * 7f + b.x * 13f) * step * 2f), floor(cT - cH * 0.4f + age * fall), Color(0xFFE09A4F).copy(alpha = 0.9f * (1f - age)))
+                'b' -> Triple(floor(cL - cW * 0.4f + age * cW * 1.8f), floor(cT - step * 4 + kotlin.math.sin(age * 12f) * step * 1.5f), GREY.copy(alpha = if (age < 0.85f) 0.9f else (1f - age) * 6f))
+                'z' -> Triple(floor(cL + b.x * cW), floor(cT - step * 5 - age * step * 2), Color(0xFFF2C94C).copy(alpha = 1f - age * age))
+                's' -> Triple(floor(cL + b.x * cW - step), floor(cT + (if (b.x in 0.3f..0.7f) -step * 3 else cH * 0.35f) - age * step * 2), Color(LILAC).copy(alpha = if (age < 0.5f) 1f else 2f - age * 2))
+                'd' -> Triple(floor(cL + b.x * cW), floor(cB + age * cH * 0.9f), GREY.copy(alpha = 1f - age))
+                'q' -> Triple(floor(cL + b.x * cW), floor(cT - step * 6), Color(LILAC).copy(alpha = if (age < 0.8f) 1f else 5f - age * 5))
+                else -> Triple(floor(cL + b.x * cW + kotlin.math.sin(age * 9f + b.x * 20f) * step), floor(cT - step - age * cH * 0.9f), (if (b.kind == 'n') GREY else Color(LILAC)).copy(alpha = 1f - age * age))
             }
             val pic = when (b.kind) {
                 'n' -> NOTE; 's' -> STAR; 'd' -> DROP; 'q' -> QUESTION; 'f' -> FLAKE; 'c' -> if ((clock / 150) % 2 == 0L) CONF_A else CONF_B
@@ -1247,8 +1294,32 @@ fun MiniCloudIcon(size: androidx.compose.ui.unit.Dp, mood: MiniMood) {
 
 // ---------- anonymous chat ----------
 
+/** Closed pixel contours of the sprout's silhouette, built once from its grid. */
+private val GHOST_CONTOURS: List<List<Pair<Int, Int>>> = buildList {
+    val edges = HashMap<Pair<Int, Int>, Pair<Int, Int>>()
+    fun filled(c: Int, r: Int) = r in 0 until GRID_W && c in 0 until GRID_W && SPROUT[r][c] != '.'
+    for (r in 0 until GRID_W) for (c in 0 until GRID_W) {
+        if (!filled(c, r)) continue
+        if (!filled(c, r - 1)) edges[c to r] = (c + 1) to r
+        if (!filled(c + 1, r)) edges[(c + 1) to r] = (c + 1) to (r + 1)
+        if (!filled(c, r + 1)) edges[(c + 1) to (r + 1)] = c to (r + 1)
+        if (!filled(c - 1, r)) edges[c to (r + 1)] = c to r
+    }
+    while (edges.isNotEmpty()) {
+        val start = edges.keys.first()
+        val pts = mutableListOf(start)
+        var cur = start
+        while (true) {
+            val next = edges.remove(cur) ?: break
+            pts.add(next); cur = next
+            if (cur == start) break
+        }
+        add(pts)
+    }
+}
+
 /**
- * A ghost cloud for anonymous chat: a transparent body, only a dashed outline and white eyes.
+ * A ghost sprout for anonymous chat: a transparent body, only a dashed outline and white eyes.
  * [active] means anonymous mode is on: the outline is brighter. [blinks] blinks (not in the header button).
  * In the light theme the eyes are dark, otherwise they're invisible.
  */
@@ -1259,32 +1330,31 @@ fun GhostCloud(size: androidx.compose.ui.unit.Dp, active: Boolean = true, eyesLo
     val eye = if (c.isDark) Color.White else c.text
     val t = rememberInfiniteTransition(label = "ghost")
     val blinkT by t.animateFloat(0f, 1f, infiniteRepeatable(keyframes { durationMillis = 5200; 0f at 0; 0f at 4900; 1f at 4980; 1f at 5080; 0f at 5160 }), label = "gblink")
-    Canvas(Modifier.size(width = size, height = size * CH / CW)) {
-        val k = this.size.width / CW
-        val sw = (this.size.width / 22f).coerceAtLeast(1.5f)
-        val inset = sw / 2
-        fun X(v: Float) = v * k
-        // the icon cloud's outline as one path, pixel by pixel, stroked
+    Canvas(Modifier.size(size)) {
+        val k = minOf(this.size.width / ((ART_C1 - ART_C0) * CELL), this.size.height / ((ART_R1 - ART_R0) * CELL)) * 0.92f
+        val x0 = (this.size.width / 2f - (X0 + (ART_C0 + ART_C1) / 2f * CELL) * k).roundToInt()
+        val y0 = (this.size.height / 2f - (ART_R0 + ART_R1) / 2f * CELL * k).roundToInt()
+        fun xAt(gx: Int) = x0 + ((X0 + gx * CELL) * k).roundToInt().toFloat()
+        fun yAt(gy: Int) = y0 + (gy * CELL * k).roundToInt().toFloat()
         val p = androidx.compose.ui.graphics.Path()
-        p.moveTo(inset, X(113f))
-        p.lineTo(X(152f), X(113f))
-        p.lineTo(X(152f), inset)
-        p.lineTo(X(635f), inset)
-        p.lineTo(X(635f), X(113f))
-        p.lineTo(this.size.width - inset, X(113f))
-        p.lineTo(this.size.width - inset, this.size.height - inset)
-        p.lineTo(inset, this.size.height - inset)
-        p.close()
+        for (contour in GHOST_CONTOURS) {
+            p.moveTo(xAt(contour.first().first), yAt(contour.first().second))
+            for (pt in contour) p.lineTo(xAt(pt.first), yAt(pt.second))
+        }
+        val sw = (k * CELL * 0.22f).coerceAtLeast(1.5f)
         val dash = sw * 1.6f
         drawPath(p, line, style = androidx.compose.ui.graphics.drawscope.Stroke(sw, join = androidx.compose.ui.graphics.StrokeJoin.Miter,
             pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(dash, dash * 0.8f))))
-        val ew = X(68f); val eh = X(198f) * (if (blinks && blinkT > 0.5f) 0.15f else 1f)
-        val dx = if (eyesLook) X(20f) else 0f
-        for (ex in floatArrayOf(245f, 430f)) drawRect(eye, Offset(X(ex) + dx, X(110f) + X(198f) - eh), Size(ew, eh))
+        val dx = if (eyesLook) 1 else 0
+        val eh = if (blinks && blinkT > 0.5f) 1 else 2
+        for (ex in intArrayOf(13, 17)) {
+            val c0 = (ex + dx).coerceIn(12, 18)
+            drawRect(eye, Offset(xAt(c0), yAt(25 - eh)), Size(xAt(c0 + 2) - xAt(c0), yAt(25) - yAt(25 - eh)))
+        }
     }
 }
 
-/** Round header button with the ghost cloud: turns anonymous chat on and off. */
+/** Round header button with the ghost sprout: turns anonymous chat on and off. */
 @Composable
 fun GhostCloudButton(active: Boolean, onClick: () -> Unit) {
     val c = Oc.c
