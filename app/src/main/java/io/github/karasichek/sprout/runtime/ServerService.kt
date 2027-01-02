@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
@@ -51,22 +52,23 @@ class ServerService : Service() {
             return START_NOT_STICKY
         }
         applyWake()
-        if (intent?.action == ACTION_WAKE && job != null) return START_STICKY
-        if (job == null) {
-            job = scope.launch {
-                launch {
-                    Graph.runtime.state.collect { s ->
-                        val text = when (s) {
-                            is RuntimeState.Running -> "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
-                            is RuntimeState.Crashed -> io.github.karasichek.sprout.data.I18n.t("Server crashed")
-                            else -> io.github.karasichek.sprout.data.I18n.t("Starting server…")
-                        }
-                        getSystemService(NotificationManager::class.java).notify(ID, notification(text))
+        val prev = job
+        if (intent?.action == ACTION_WAKE && prev?.isActive == true) return START_STICKY
+        if (prev?.isActive == true && !Graph.runtime.stopPending) return START_STICKY
+        job = scope.launch {
+            prev?.cancelAndJoin()
+            launch {
+                Graph.runtime.state.collect { s ->
+                    val text = when (s) {
+                        is RuntimeState.Running -> "OpenCode ${s.version} · localhost:${Graph.prefs.serverPort}"
+                        is RuntimeState.Crashed -> io.github.karasichek.sprout.data.I18n.t("Server crashed")
+                        else -> io.github.karasichek.sprout.data.I18n.t("Starting server…")
                     }
+                    getSystemService(NotificationManager::class.java).notify(ID, notification(text))
                 }
-                Graph.runtime.supervise()
-                stopSelf()
             }
+            Graph.runtime.supervise()
+            stopSelf(startId)
         }
         return START_STICKY
     }

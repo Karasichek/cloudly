@@ -5,7 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.karasichek.sprout.Graph
 import io.github.karasichek.sprout.data.I18n
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -22,6 +25,7 @@ import okhttp3.Request
 import java.io.File
 import java.net.ServerSocket
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.coroutineContext
 
 /**
  * OpenCode keeps itself up to date, like on the computer: once a day GitHub is asked for a newer
@@ -34,6 +38,7 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
     /** What it's doing right now, for Settings; null when nothing. */
     var busy by mutableStateOf<String?>(null)
         private set
+    private var checkJob: Job? = null
 
     private val prefs get() = Graph.prefs
     private val major = RuntimeController.OC_VERSION.substringBefore('.')
@@ -50,7 +55,11 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
             delay(180_000)
             while (true) {
                 dropPrevious()
-                if (System.currentTimeMillis() - prefs.ocChecked > 24 * 3600_000L) check()
+                if (System.currentTimeMillis() - prefs.ocChecked > 24 * 3600_000L) {
+                    val job = launch { check() }
+                    checkJob = job
+                    job.join()
+                }
                 delay(3600_000)
             }
         }
@@ -58,17 +67,19 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
 
     /** One pass: look, fetch, wait for a quiet moment, test, switch. */
     suspend fun check(manual: Boolean = false) {
-        if (busy != null || Graph.devices.active() != null || !rt.paths.localSupported || !prefs.runtimeReady) return
+        if (rt.userStopped || busy != null || Graph.devices.active() != null || !rt.paths.localSupported || !prefs.runtimeReady) return
+        checkJob = coroutineContext[Job]
         try {
             busy = "Checking for a new OpenCode…"
             val found = withContext(Sandbox.dispatcher) { latest() }
             prefs.ocChecked = System.currentTimeMillis()
             if (found == null) { if (manual) prefs.ocUpdateError = ""; return }
             val (v, url, sha) = found
+            if (rt.userStopped) return
             busy = "Downloading OpenCode $v…"
             withContext(Sandbox.dispatcher) { fetch(url, sha) }
             busy = "OpenCode $v is waiting for the chats to finish"
-            waitQuiet()
+            if (!waitQuiet() || rt.userStopped) return
             busy = "Testing OpenCode $v…"
             val why = withContext(Sandbox.dispatcher) { smoke(v) }
             if (why != null) {
@@ -76,21 +87,26 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
                 prefs.ocSkip = v; prefs.ocUpdateError = "OpenCode $v stays off: ${I18n.t(why)}"
                 return
             }
+            if (rt.userStopped) return
             busy = "Switching to OpenCode $v…"
             val fail = switch(next, v)
             if (fail != null) { prefs.ocSkip = v; prefs.ocUpdateError = "OpenCode $v did not start, back on the previous one: ${I18n.t(fail)}"; return }
             prefs.ocUpdateError = ""; prefs.ocNotice = v
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             prefs.ocUpdateError = "Could not update OpenCode: ${e.message ?: e.javaClass.simpleName}"
         } finally {
+            checkJob = null
             busy = null
         }
     }
 
     /** Back to opencode.prev. */
     suspend fun rollback() {
-        val v = previous ?: return
+        checkJob?.cancelAndJoin()
         if (busy != null) return
+        val v = previous ?: return
         busy = "Going back to OpenCode $v…"
         try {
             val cur = current
@@ -108,14 +124,18 @@ class OcUpdater(private val rt: RuntimeController, private val scope: CoroutineS
         prev.delete(); prefs.ocPrevVersion = ""
     }
 
-    /** Two quiet looks a minute apart: no chat working, the server up. */
-    private suspend fun waitQuiet() {
+    /** Two quiet looks a minute apart: no chat working, the server up. False when the user stopped the server or it took a day. */
+    private suspend fun waitQuiet(): Boolean {
         var quiet = 0
+        val until = System.currentTimeMillis() + 24 * 3600_000L
         while (quiet < 2) {
+            if (rt.userStopped || System.currentTimeMillis() > until) return false
             delay(60_000)
+            if (rt.userStopped || System.currentTimeMillis() > until) return false
             val idle = Graph.chats.statuses.value.values.none { it != "idle" }
             quiet = if (idle && rt.state.value is RuntimeState.Running) quiet + 1 else 0
         }
+        return true
     }
 
     private fun latest(): Triple<String, String, String>? {

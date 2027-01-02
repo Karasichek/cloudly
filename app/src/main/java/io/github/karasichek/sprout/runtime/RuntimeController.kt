@@ -19,6 +19,8 @@ import io.github.karasichek.sprout.data.MEMORY_DIR
 import io.github.karasichek.sprout.data.Prefs
 import io.github.karasichek.sprout.data.Skills
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -33,6 +35,8 @@ import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Guest directories the app expects from the first session. Memory, attachments, skills and integrations
@@ -85,19 +89,24 @@ class RuntimeController(
     )
     val log = MutableStateFlow<List<String>>(emptyList())
 
+    /** One supervise() run; its stop flag is not cleared by a newer run. */
+    private class Generation {
+        @Volatile var stop = false
+        @Volatile var job: Job? = null
+    }
+
     private val proot = ProotCommand(paths, prefs)
     @Volatile private var process: Process? = null
-    @Volatile private var stopRequested = false
-    @Volatile private var installing = false
-    @Volatile private var resetting = false
+    private val busy = AtomicBoolean(false) // install() or resetRuntime() running
+    private val generation = AtomicReference<Generation?>(null)
+    @Volatile private var adoptedPids: List<Int> = emptyList()
 
     fun logLine(s: String) = log.update { (it + s).takeLast(600) }
 
     // ---------- install ----------
 
     suspend fun install() = withContext(Sandbox.dispatcher) {
-        if (installing || resetting || !paths.localSupported) return@withContext
-        installing = true
+        if (!paths.localSupported || !busy.compareAndSet(false, true)) return@withContext
         try {
             step("Preparing", null)
             paths.libDir.mkdirs()
@@ -134,7 +143,7 @@ class RuntimeController(
             logLine("Install failed: ${e.message}") // i18n-ignore
             state.value = RuntimeState.InstallFailed(e.message ?: e.javaClass.simpleName)
         } finally {
-            installing = false
+            busy.set(false)
         }
     }
 
@@ -143,7 +152,7 @@ class RuntimeController(
      * is replaced; Ubuntu and everything under /root (chats, projects, sign-ins, memory) stay as they are.
      */
     suspend fun reinstallOpencode() = withContext(Dispatchers.IO) {
-        if (installing || !paths.localSupported) return@withContext
+        if (busy.get() || !paths.localSupported) return@withContext
         stopServer(byUser = false)
         kotlinx.coroutines.withTimeoutOrNull(15_000) { while (serverAlive) kotlinx.coroutines.delay(200) }
         logLine("Reinstalling OpenCode, chats and projects stay") // i18n-ignore
@@ -270,32 +279,39 @@ class RuntimeController(
     }
 
     suspend fun supervise() = withContext(Sandbox.dispatcher) {
+        val gen = Generation()
+        gen.job = coroutineContext[Job]
+        val previous = generation.getAndSet(gen)
+        previous?.let { it.stop = true; it.job?.cancelAndJoin() }
+        adoptedPids = emptyList()
         // the server may be started on an environment configured before this list existed
         ensureRootDirs()
         tidy()
-        stopRequested = false
         Storage.slimApt(paths)
         Dns.watch(app, paths)
         var failures = 0
         var windowStart = System.currentTimeMillis()
-        while (isActive && !stopRequested) {
+        while (isActive && !gen.stop) {
             // After an app update the previous server can still be alive on the same port. Adopt it
             // instead of spawning a second proot, which would exit with code 1 and restart forever.
             val existing = runCatching { localHealthVersion() }.getOrNull()
             if (existing != null) {
                 process = null
+                adoptedPids = runCatching { strays.find(prefs.serverPort).map { it.pid } }.getOrDefault(emptyList())
                 state.value = RuntimeState.Running(existing)
                 prefs.opencodeVersion = existing
                 logLine("Attached to the server already running on port ${prefs.serverPort}")
-                while (isActive && !stopRequested) {
+                while (isActive && !gen.stop) {
                     delay(15_000)
                     if (runCatching { localHealthVersion() }.getOrNull() == null) break
                 }
-                if (stopRequested) break
+                adoptedPids = emptyList()
+                if (gen.stop) break
             }
             state.value = RuntimeState.Starting
             runCatching { killStray() }
             freePort()
+            if (gen.stop) break
             val cmd = proot.build(
                 listOf(OC_BIN, "serve", "--hostname", "127.0.0.1", "--port", prefs.serverPort),
                 cwd = "/root/work",
@@ -311,6 +327,7 @@ class RuntimeController(
                 return@withContext
             }
             process = p
+            if (gen.stop) { runCatching { p.destroy() }; if (process === p) process = null; break }
             val runLog = java.util.Collections.synchronizedList(mutableListOf<String>())
             val reader = launch {
                 runCatching {
@@ -323,7 +340,7 @@ class RuntimeController(
             try {
                 var version: String? = null
                 val deadline = System.currentTimeMillis() + 120_000
-                while (isActive && p.isAlive && System.currentTimeMillis() < deadline && version == null) {
+                while (isActive && p.isAlive && !gen.stop && System.currentTimeMillis() < deadline && version == null) {
                     val t0 = System.currentTimeMillis()
                     version = try { localHealthVersion() } catch (e: Exception) { android.util.Log.d("ocm-health", "err ${e.javaClass.simpleName} ${e.message}"); logLine("health: ${e.javaClass.simpleName} ${e.message}"); null }
                     android.util.Log.d("ocm-health", "version=$version in ${System.currentTimeMillis() - t0}ms")
@@ -367,7 +384,7 @@ class RuntimeController(
                 runCatching { kotlinx.coroutines.withTimeoutOrNull(2_000) { reader.join() } }
                 reader.cancel()
             }
-            if (stopRequested) break
+            if (gen.stop) break
             val code = runCatching { p.exitValue() }.getOrDefault(-1)
             logLine("Server exited (code $code)") // i18n-ignore
             val now = System.currentTimeMillis()
@@ -385,7 +402,10 @@ class RuntimeController(
                 delay((1500L * failures).coerceAtMost(30_000))
             }
         }
-        state.value = RuntimeState.Stopped
+        if (generation.get() === gen) {
+            adoptedPids = emptyList()
+            state.value = RuntimeState.Stopped
+        }
     }
 
     private val strays by lazy { Strays(android.os.Process.myPid(), android.os.Process.myUid(), app.packageName) }
@@ -458,17 +478,27 @@ class RuntimeController(
         set(value) { prefs.serverStoppedByUser = value }
 
     /** The server process is still alive (after stopServer it doesn't exit right away). */
-    val serverAlive get() = process != null
+    val serverAlive get() = process != null || adoptedPids.isNotEmpty()
+
+    /** A stop was requested and no newer supervise() run has taken over yet. */
+    val stopPending get() = generation.get()?.stop == true
 
     fun requestStop() {
-        stopRequested = true
+        generation.get()?.stop = true
         process?.destroy()
+        killAdopted()
+    }
+
+    private fun killAdopted() {
+        val pids = adoptedPids
+        adoptedPids = emptyList()
+        pids.forEach { runCatching { android.os.Process.sendSignal(it, 9) } }
     }
 
     /** Start the server through a foreground service, otherwise Android kills the process in the background. */
     fun startServer() {
         val s = state.value
-        if (!paths.localSupported || resetting) return
+        if (!paths.localSupported || busy.get()) return
         if (s is RuntimeState.NotInstalled || s is RuntimeState.Installing || s is RuntimeState.InstallFailed) return
         userStopped = false
         resting = false
@@ -569,7 +599,7 @@ class RuntimeController(
     suspend fun tidy(force: Boolean = false): Unit = withContext(Sandbox.dispatcher) {
         if (!paths.rootfsReady) return@withContext
         val marker = File(paths.rootfs, ".oc-lean")
-        if (!force && (installing || resetting || marker.exists())) return@withContext
+        if (!force && (busy.get() || marker.exists())) return@withContext
         runCatching {
             val rc = runGuest(listOf("/bin/bash", "-lc", APT_CLEAN), timeoutSec = 120) { logLine("cleanup: $it") }
             if (rc == 0) marker.writeText("1") else logLine("cleanup: exit $rc")
@@ -579,8 +609,7 @@ class RuntimeController(
 
     /** Deletes the environment on the sandbox threads: the UI keeps drawing while the tree goes. */
     suspend fun resetRuntime() = withContext(Sandbox.dispatcher) {
-        if (resetting) return@withContext
-        resetting = true
+        if (!busy.compareAndSet(false, true)) return@withContext
         try {
             stopServer(byUser = false)
             Vault.save()
@@ -588,8 +617,8 @@ class RuntimeController(
             paths.downloads.deleteRecursively()
             prefs.runtimeReady = false
         } finally {
-            resetting = false
             state.value = RuntimeState.NotInstalled
+            busy.set(false)
         }
     }
 }

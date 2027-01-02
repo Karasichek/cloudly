@@ -120,6 +120,12 @@ object Backup {
             state.value = State.Working("Copying the backup")
             val tmp = Graph.paths.host(TMP).apply { parentFile?.mkdirs() }
             ctx.contentResolver.openInputStream(uri)?.use { i -> tmp.outputStream().use { i.copyTo(it) } } ?: error("Could not read the file")
+            state.value = State.Working("Checking the backup")
+            val listing = mutableListOf<String>()
+            val lrc = Graph.runtime.runGuest(listOf("/bin/bash", "-lc", "tar -tzvf $TMP"), timeoutSec = 300) { listing.add(it) }
+            if (lrc != 0) error("tar failed: " + listing.takeLast(3).joinToString(" "))
+            val bad = listing.firstOrNull { " -> " in it || " link to " in it || ".." in it }
+            if (bad != null) error("Backup contains a link or an unsafe path: " + bad.take(200))
             state.value = State.Working("Stopping the server")
             withServerStopped {
                 state.value = State.Working("Unpacking")

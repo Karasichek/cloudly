@@ -64,7 +64,9 @@ object BugReport {
     /** Removes the server password and anything that looks like keys and tokens from log lines. */
     private fun clean(lines: List<String>): List<String> {
         val pass = runCatching { Graph.prefs.serverPassword }.getOrDefault("")
-        return lines.map { redactLogLine(it, pass) }
+        val phone = runCatching { Graph.prefs.phoneToken }.getOrDefault("")
+        val preview = runCatching { Graph.prefs.previewToken }.getOrDefault("")
+        return lines.map { redactLogLine(it, pass, phone, preview) }
     }
 
     fun open(ctx: Context, title: String, what: String, withLog: Boolean) {
@@ -95,11 +97,14 @@ object BugReport {
 private val authScheme = Regex("""(?i)\b(bearer|basic)[ \t]+\S+""")
 private val secretLike = Regex("""(?i)(password|passwd|token|secret|api[_-]?key|authorization)(["'\s:=]+)(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\r\n]*)""")
 private val keyLike = Regex("""\b(sk|ghp|gho|ghu|github_pat|xox[abp])[-_][A-Za-z0-9_\-]{8,}""")
+private val bridgeToken = Regex("""(?i)/(llm|preview)/[0-9a-f]{36}""")
 
 /** Removes passwords, tokens and key-like values from one log line. */
-fun redactLogLine(line: String, password: String = ""): String {
-    var s = if (password.isNotEmpty()) line.replace(password, "***") else line
+fun redactLogLine(line: String, password: String = "", phoneToken: String = "", previewToken: String = ""): String {
+    var s = line
+    listOf(password, phoneToken, previewToken).filter { it.isNotEmpty() }.forEach { s = s.replace(it, "***") }
     s = authScheme.replace(s) { it.groupValues[1] + " ***" }
     s = secretLike.replace(s) { it.groupValues[1] + it.groupValues[2] + "***" }
+    s = bridgeToken.replace(s) { "/" + it.groupValues[1] + "/***" }
     return keyLike.replace(s, "***")
 }

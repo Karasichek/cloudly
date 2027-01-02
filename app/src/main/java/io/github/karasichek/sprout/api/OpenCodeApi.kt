@@ -9,10 +9,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -34,10 +36,23 @@ import kotlin.coroutines.resumeWithException
 
 class ApiException(val code: Int, message: String) : IOException(message)
 
+private val StrictJson = Json(from = OcJson) { isLenient = false }
+
 /** A 2xx with a non-JSON body is a server/proxy error, not an empty result. */
-fun parseApiResponse(text: String, code: Int): JsonElement? =
-    if (text.isBlank()) null else (runCatching { OcJson.parseToJsonElement(text) }.getOrNull()
-        ?: throw ApiException(code, "Invalid response: ${text.take(200)}"))
+fun parseApiResponse(text: String, code: Int): JsonElement? {
+    if (text.isBlank()) return null
+    val el = runCatching { StrictJson.parseToJsonElement(text) }.getOrNull() ?: throw ApiException(code, "Invalid response: ${text.take(200)}")
+    // an object or array, or the bare boolean abort and dispose answer with; lenient parsing took "OK" for a string
+    if (el is JsonObject || el is JsonArray || (el as? JsonPrimitive)?.booleanOrNull != null) return el
+    throw ApiException(code, "Invalid response: ${text.take(200)}")
+}
+
+/** A 200 with `healthy:false` (a server after sleep) is not usable: the caller must see a failure and restart it. */
+fun parseHealth(text: String, code: Int): String? {
+    val o = runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull()
+    if (o?.bool("healthy") != true) throw ApiException(code, "unhealthy")
+    return o.str("version")
+}
 
 /** Free-text MCP names must be encoded before becoming part of a request path. */
 fun mcpActionUrl(baseUrl: String, name: String, action: String): String =
@@ -123,7 +138,7 @@ class OpenCodeApi(private val prefs: Prefs) {
     suspend fun healthVersionOrThrow(patient: Boolean = false): String? = (if (patient) patientHealthHttp else healthHttp).newCall(request("/global/health").build()).read { r ->
         val text = withContext(Dispatchers.IO) { r.body.string() }
         if (!r.isSuccessful) throw ApiException(r.code, "health ${r.code}")
-        (runCatching { OcJson.parseToJsonElement(text) as? JsonObject }.getOrNull())?.takeIf { it.bool("healthy") == true }?.str("version")
+        parseHealth(text, r.code)
     }
 
     /** Checks another server before switching to it: does it answer and does the password fit. null means fine, otherwise the reason. */

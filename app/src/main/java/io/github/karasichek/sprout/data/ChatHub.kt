@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
@@ -83,6 +85,7 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     val toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     private val chats = LinkedHashMap<String, Chat>()
+    private val refreshLock = Mutex()
     /** An "idle" that arrives while REST snapshots are in flight must not come back as busy from them. */
     private var fetching = false
     private val idleDuringFetch = HashSet<String>()
@@ -201,43 +204,45 @@ class ChatHub(private val api: OpenCodeApi, private val events: EventHub, privat
     }
 
     suspend fun refreshSessions() {
-        try {
-            // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
-            // (each repo is a project of its own), so every project is also asked by its folder
-            val repos = runCatching { api.projects() }.getOrNull().orEmpty()
-                .mapNotNull { (it as? JsonObject)?.str("worktree") }.filter { it != "/" }.distinct().take(24)
-            // the chats by themselves: asked together with the helpers, a busy agent's helpers filled the 500 and
-            // older chats dropped off the list as if deleted. The recent ones with helpers are for showing those.
-            val list = (api.listSessions(limit = 500, roots = true) + api.listSessions(limit = 300) +
-                repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 500, roots = true) + api.listSessions(directory = d, limit = 100) }.getOrDefault(emptyList()) })
-                .distinctBy { it.id }
-            all.value = list.associateBy { it.id }
-            publish()
-            loaded.value = true
-            // fetch what's waiting for an answer in every project that has sessions
-            idleDuringFetch.clear()
-            answeredDuringFetch.clear()
-            fetching = true
-            val dirs = list.map { it.directory }.distinct().take(12)
-            val perms = ArrayList<PermissionReq>()
-            val qs = ArrayList<QuestionReq>()
-            val st = HashMap<String, String>()
-            for (d in dirs) {
-                runCatching { perms += api.permissions(d) }
-                runCatching { qs += api.questions(d) }
-                runCatching { api.statuses(d).forEach { (k, v) -> v.str("type")?.takeIf { it != "idle" }?.let { t -> st[k] = t } } }
-            }
-            fetching = false
-            val (auto, manual) = perms.partition { autoAllows(it) }
-            // the REST snapshots are older than events that arrived while we waited: keep those, merge the rest by id
-            permissions.update { cur -> (cur + manual.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
-            auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once") } } }
-            questions.update { cur -> (cur + qs.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
-            val nowBusy = st - idleDuringFetch
-            findInterrupted(nowBusy.keys)
-            statuses.update { cur -> nowBusy + cur.filterKeys { it !in st } }
-            saveBusy()
-        } catch (_: Exception) { fetching = false }
+        refreshLock.withLock {
+            try {
+                // OpenCode answers per project: without a folder it leaves out the sessions of git repositories
+                // (each repo is a project of its own), so every project is also asked by its folder
+                val repos = runCatching { api.projects() }.getOrNull().orEmpty()
+                    .mapNotNull { (it as? JsonObject)?.str("worktree") }.filter { it != "/" }.distinct().take(24)
+                // the chats by themselves: asked together with the helpers, a busy agent's helpers filled the 500 and
+                // older chats dropped off the list as if deleted. The recent ones with helpers are for showing those.
+                val list = (api.listSessions(limit = 500, roots = true) + api.listSessions(limit = 300) +
+                    repos.flatMap { d -> runCatching { api.listSessions(directory = d, limit = 500, roots = true) + api.listSessions(directory = d, limit = 100) }.getOrDefault(emptyList()) })
+                    .distinctBy { it.id }
+                all.value = list.associateBy { it.id }
+                publish()
+                loaded.value = true
+                // fetch what's waiting for an answer in every project that has sessions
+                idleDuringFetch.clear()
+                answeredDuringFetch.clear()
+                fetching = true
+                val dirs = list.map { it.directory }.distinct().take(12)
+                val perms = ArrayList<PermissionReq>()
+                val qs = ArrayList<QuestionReq>()
+                val st = HashMap<String, String>()
+                for (d in dirs) {
+                    runCatching { perms += api.permissions(d) }
+                    runCatching { qs += api.questions(d) }
+                    runCatching { api.statuses(d).forEach { (k, v) -> v.str("type")?.takeIf { it != "idle" }?.let { t -> st[k] = t } } }
+                }
+                fetching = false
+                val (auto, manual) = perms.partition { autoAllows(it) }
+                // the REST snapshots are older than events that arrived while we waited: keep those, merge the rest by id
+                permissions.update { cur -> (cur + manual.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
+                auto.forEach { r -> Graph.scope.launch { runCatching { api.replyPermission(r.id, session(r.sessionID)?.directory, "once") } } }
+                questions.update { cur -> (cur + qs.filterNot { it.id in answeredDuringFetch }).distinctBy { it.id } }
+                val nowBusy = st - idleDuringFetch
+                findInterrupted(nowBusy.keys)
+                statuses.update { cur -> nowBusy + cur.filterKeys { it !in st } }
+                saveBusy()
+            } catch (_: Exception) { fetching = false }
+        }
     }
 
     fun incognitoSet(): Set<String> = prefs.incognitoIds.split(',').filter { it.isNotBlank() }.toSet()

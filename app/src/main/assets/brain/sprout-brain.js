@@ -13,7 +13,7 @@
 //  - a helper starts knowing the conversation: before each task call its brief gets what the user
 //    wrote, what the lead answered and what the other helpers reported (newest first, cut to a size),
 //    so the helpers and the lead work as one team instead of strangers.
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs"
+import { readFileSync, mkdirSync, chmodSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -166,9 +166,10 @@ export const SproutBrain = async ({ client } = {}) => {
       const text = output.output
       if (limit > 0 && text.length > limit && input.tool !== "read") {
         try {
-          mkdirSync(spillDir, { recursive: true })
+          mkdirSync(spillDir, { recursive: true, mode: 0o700 })
+          chmodSync(spillDir, 0o700) // an older version may have created it 0755
           const file = join(spillDir, `${input.sessionID}-${input.callID}.txt`)
-          writeFileSync(file, text)
+          writeFileSync(file, text, { mode: 0o600 })
           const head = Math.floor(limit * 0.6), tail = Math.floor(limit * 0.3)
           output.output = text.slice(0, head) +
             `\n\n[… ${text.length - head - tail} characters cut. The full output is in ${file}; read the lines you need from it (grep or read with an offset) …]\n\n` +

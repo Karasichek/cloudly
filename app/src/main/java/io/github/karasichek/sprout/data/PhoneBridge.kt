@@ -47,6 +47,7 @@ import kotlinx.serialization.json.putJsonObject
 import java.io.BufferedInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -143,9 +144,10 @@ object PhoneBridge {
         val lines = head.split("\r\n")
         val (method, rawPath) = lines.first().split(" ").let { (it.getOrNull(0) ?: "") to (it.getOrNull(1) ?: "/") }
         val headers = lines.drop(1).mapNotNull { l -> l.indexOf(':').takeIf { it > 0 }?.let { l.substring(0, it).trim().lowercase() to l.substring(it + 1).trim() } }.toMap()
-        val len = headers["content-length"]?.toIntOrNull() ?: 0
-        val body = ByteArray(len).also { var off = 0; while (off < len) { val n = inp.read(it, off, len - off); if (n < 0) break; off += n } }
         val out = sock.getOutputStream()
+        val maxLen = if (rawPath.startsWith("/llm/")) 32_000_000 else 8_000_000
+        val len = headers["content-length"]?.let { it.toIntOrNull()?.takeIf { n -> n in 0..maxLen } ?: return respond(out, 413, "text/plain", ByteArray(0)) } ?: 0
+        val body = ByteArray(len).also { var off = 0; while (off < len) { val n = inp.read(it, off, len - off); if (n < 0) break; off += n } }
         val path = rawPath.substringBefore('?')
         val pt = previewToken
         when {
@@ -176,10 +178,13 @@ object PhoneBridge {
         }
     }
 
-    private fun respond(out: OutputStream, code: Int, type: String, body: ByteArray, extra: String = "") {
-        val reason = mapOf(200 to "OK", 202 to "Accepted", 401 to "Unauthorized", 404 to "Not Found", 405 to "Method Not Allowed")[code] ?: "OK"
-        out.write(("HTTP/1.1 $code $reason\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\nCache-Control: no-store\r\n${extra}Connection: close\r\n\r\n").toByteArray())
-        out.write(body); out.flush()
+    private fun respond(out: OutputStream, code: Int, type: String, body: ByteArray, extra: String = "") =
+        respond(out, code, type, body.size.toLong(), body.inputStream(), extra)
+
+    private fun respond(out: OutputStream, code: Int, type: String, length: Long, body: InputStream, extra: String = "") {
+        val reason = mapOf(200 to "OK", 202 to "Accepted", 401 to "Unauthorized", 404 to "Not Found", 405 to "Method Not Allowed", 413 to "Payload Too Large")[code] ?: "OK"
+        out.write(("HTTP/1.1 $code $reason\r\nContent-Type: $type\r\nContent-Length: $length\r\nCache-Control: no-store\r\n${extra}Connection: close\r\n\r\n").toByteArray())
+        body.use { it.copyTo(out) }; out.flush()
     }
 
     private val mime = mapOf(
@@ -198,7 +203,7 @@ object PhoneBridge {
         var file = f
         if (file.isDirectory) file = File(file, "index.html")
         if (!file.isFile) return respond(out, 404, "text/plain", "not found".toByteArray())
-        respond(out, 200, mime[file.extension.lowercase()] ?: "application/octet-stream", file.readBytes())
+        respond(out, 200, mime[file.extension.lowercase()] ?: "application/octet-stream", file.length(), file.inputStream())
     }
 
     // ---------- MCP ----------

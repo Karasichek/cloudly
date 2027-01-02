@@ -7,10 +7,19 @@ plugins {
 }
 
 // Release signing key: sprout-release.keystore + key.properties in the repo root (both gitignored).
-// CI writes the same files from the SIGNING_* secrets; without them a local release falls back to debug.
+// CI writes the same files from the SIGNING_* secrets; without them a release build fails instead of
+// publishing a debug-signed APK (which can never be updated in place).
 val keyPropsFile = rootProject.file("key.properties")
 val keyProps = Properties().apply { if (keyPropsFile.exists()) keyPropsFile.inputStream().use { load(it) } }
 val hasReleaseKey = keyProps.getProperty("storeFile") != null
+
+val releaseRequested = gradle.startParameter.taskNames.any { task ->
+    val name = task.substringAfterLast(':')
+    name == "build" || name.matches(Regex("(assemble|bundle|package|install)Release"))
+}
+if (!hasReleaseKey && releaseRequested) {
+    throw GradleException("Release build requires key.properties and its keystore (see docs/DEVELOPERS.md); refusing to fall back to the debug key.")
+}
 
 android {
     namespace = "io.github.karasichek.sprout"
